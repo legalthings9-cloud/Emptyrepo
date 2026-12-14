@@ -1,7 +1,9 @@
-# Pace Fitness 3.5 Standard
+# Pace Fitness 3.6 Standard
 
-- Replaces mixed web photos and missing placeholders with AI-generated illustrations for all 1,079 foods.
-- Bundles 192 × 192 WebP images locally; no image API key, network request, or AI quota is used to browse them.
-- The complete image set adds about 4.8 MB of WebP artwork.
+- Pick exercises when scheduling a custom workout and save new exercise guides manually or through Coach review.
+- Swipe left or use row actions. Delete requires confirmation.
+- Find 24 new everyday foods with offline illustrations and linked USDA values.
+- Get a useful plain milk answer using the bundled USDA reference. Coach replies support headings, bullets, bold, underline and color.
+- The existing NVIDIA model uses thinking for Coach requests with a compatibility fallback.
 
-Install over Pace 3.4 to keep your journal. The APK uses the existing Pace signing certificate. The source contains no signing keys or API credentials.
+Install over 3.5 Standard to keep your journal.

@@ -29,7 +29,9 @@ function chatBubble(message,index){
  const reply=message.role==='coach'
  const review=message.proposal&&!message.applied
  return '<article class="chatBubble '+(reply?'coachBubble':'userBubble')+'"><small>'+(reply?'Pace Coach':'You')+
-  (message.photo?' · Photo attached':'')+'</small><p>'+esc(message.text)+'</p>'+
+  (message.photo?' · Photo attached':'')+'</small>'+
+  (message.typicalEstimate?'<small>Typical estimate · no verified nutrition source</small>':'')+
+  renderCoachText(message.text,reply?message.format:null)+(reply?nutritionLinks(message.nutritionSources):'')+
   (message.localPanel?btn('Open '+({food:'food diary',activity:'activity',focus:'Focus',training:'training log'}[message.localPanel]),'openLocalChatRecord('+index+')','soft'):'')+
   (message.applied?'<small>Changes saved</small>':review?btn('Review proposal','openChatProposal('+index+')','soft'):'')+
   (message.sources?.length?'<details><summary>Records used</summary><small>'+esc(message.sources.join(' · '))+'</small></details>':'')+'</article>'
@@ -94,10 +96,10 @@ function sendCoachChat(){
  if(chatComposer.loading)return toast('Wait for the photo to load')
  const provider=aiProvider(),message=chatComposer.text.trim(),photo=chatComposer.image
  if(!message&&!photo)return toast('Add a message or photo')
- const local=photo?null:diaryQuestion(message)
+ const local=photo?null:diaryQuestion(message)||plainMilkAnswer(message)
  if(local){
   addCoachMessage({role:'user',text:message,localOnly:true})
-  addCoachMessage({role:'coach',date:local.date,text:local.text,localPanel:local.panel,localOnly:true})
+  addCoachMessage({role:'coach',date:local.date,text:local.text,localPanel:local.panel,nutritionSources:local.nutritionSources,localOnly:true})
   chatComposer.text=''
   save()
   refreshCoachChat()
@@ -114,7 +116,7 @@ function sendCoachChat(){
  const prompt=coachRules+' Today '+today()+'. Selected date '+day+
   '. Treat earlier conversation as context. Make proposals only for the latest request. Earlier proposals with applied=true were already saved. If the user wants to change a saved entry, explain how to open it unless you can safely propose a supported change.\n'+
   JSON.stringify({recentConversation:context,latestRequest:message||'Describe this photo and offer help.'})
- const request={kind:'coach',chat:true,day,provider,...startRead(prompt,false)}
+ const request={kind:'coach',chat:true,day,provider,message,...startRead(prompt,false)}
  primeCoachDiary(request,message)
  if(photo)request.images=[{id:'chat-photo',data:photo}]
  requestCredentials.set(request,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:sessionKey,model:db.model})
@@ -132,8 +134,8 @@ function sendChatRequest(request){
 }
 function captureChatReply(request,data){
  const proposal=checkCoach(data,request.day)
- const {text,...changes}=proposal
- addCoachMessage({role:'coach',date:request.day,text:text||'Review the suggested changes.',
+ const {text,format,typicalEstimate,nutritionSources,...changes}=proposal
+ addCoachMessage({role:'coach',date:request.day,text:text||'Review the suggested changes.',format,typicalEstimate,nutritionSources,
   sources:[...new Set(request.sources)],proposal:Object.keys(changes).length?proposal:null})
  pending=null
  save()

@@ -155,7 +155,7 @@ async function lookup(p,q){
   .filter(r=>!q.date||(r.date>=d&&r.date<=shift(d,n-1))).slice(0,25)
   .map(r=>({...r,title:calculators[r.id].title,method:calculators[r.id].method}))
  else if(k==='dates')value=Object.keys(db.days).sort().reverse().filter(a=>{const x=get(a);return x.food.length||x.logs.length||x.plan||x.menu||x.water||x.status}).map(a=>({date:a,foods:get(a).food.length,activities:get(a).logs.length,scheduled:!!get(a).plan}))
- else if(k==='settings')value={goals:db.goals,accountability:db.mode,model:db.model}
+ else if(k==='settings')value={goals:db.goals,accountability:db.mode,model:db.model,exerciseOptions:{muscle:exerciseMuscles,equipment:exerciseEquipment,level:exerciseLevels,category:exerciseTypes}}
  else if(k==='focus')value=focusCoachData(d,n)
  else if(k==='library')value={workouts:routines.map((_,i)=>routine(i)),exerciseInstructions:cues,foods}
  else if(k==='photos'||k==='image'){

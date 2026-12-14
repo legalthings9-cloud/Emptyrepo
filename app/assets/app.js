@@ -8,6 +8,7 @@ const date=d=>new Date(d+'T12:00:00'),key=d=>[d.getFullYear(),String(d.getMonth(
 let day=today(),page=0,db=JSON.parse(localStorage.pace||'null')||{days:{},goals:{kcal:2100,p:120,c:250,f:70,water:2000,steps:8000},mode:'Firm',model:liteModel},sessionKey=keyRing.current(),toastTime
 if(!db.model||(!db.modelVersion&&db.model==='gemini-flash-latest'))db.model=liteModel
 db.modelVersion=1
+loadCustomExercises()
 const get=d=>db.days[d]||{food:[],logs:[],water:0},D=()=>db.days[day]??=(get(day)),save=()=>{localStorage.pace=JSON.stringify(db);publishDashboard()}
 function toast(s){$('#toast').textContent=s;clearTimeout(toastTime);toastTime=setTimeout(()=>$('#toast').textContent='',3600)}
 function closeSheet(){paceMotion.cancelDismiss();photo="";selectedImage=null;if(pending&&!pending.chat)pending.discard=true;dlg.close();dlg.innerHTML=''}
@@ -163,7 +164,7 @@ const foods=[
 ['Egg · large',72,6,0.4,5],['Oats · 40 g dry',152,5,27,3],['Banana · medium',105,1,27,0.4],['Greek yogurt · plain nonfat 170 g',100,17,6,0],['Chicken breast · cooked 100 g',165,31,0,4],['White rice · cooked 1 cup',205,4,45,0.4],['Apple · medium',95,0.5,25,0.3],['Avocado · 100 g',160,2,9,15],['Whole milk · 1 cup',149,8,12,8],['Wheat toast · 1 slice',80,4,14,1],['Peanut butter · 2 tbsp',190,7,7,16],['Salmon · cooked 100 g',206,22,0,12],['Firm tofu · 100 g',144,17,3,9],['Lentils · cooked 1 cup',230,18,40,1],['Roti · 1 medium',110,3,21,2],['Almonds · 28 g',164,6,6,14],['Olive oil · 1 tbsp',119,0,0,14],['Broccoli · cooked 100 g',35,2,7,0.4],['Coffee · black 1 cup',2,0,0,0],['Orange · medium',62,1,15,0],['Chickpeas · cooked 1 cup',269,15,45,4],['Potato · baked 180 g',168,5,38,0],['Paneer · 100 g',265,18,2,21],['Pasta · cooked 1 cup',220,8,43,1]
 ].map(([name,kcal,p,c,f])=>({name,kcal,p,c,f}))
 const meals=['Breakfast','Lunch','Dinner','Snacks']
-function food(){return libButton(true)+btn(I('calendar-days')+' Copy a meal','copyMenu()','soft full')+energy()+'<div class="grid">'+btn(I('salad')+' Plan meals','mealWizard()','soft')+btn(I('book-open')+' Recipes','kitchenSheet()','soft')+'</div>'+dietCard()+`<div class="grid">${btn('+ Log food','addFood()','dark')}${btn(I('camera')+' Estimate',"ai('meal')",'soft')}</div>`+meals.map((m,i)=>`<section class="card mealCard"><div class="between"><h3 class="row">${I(['coffee','sandwich','utensils','apple'][i])}${m}</h3><div class="row small">${fmt(D().food.filter(x=>x.meal===m).reduce((s,x)=>s+x.kcal,0))} kcal ${btn(I('plus'),`addFood(${i})`,'clear')}</div></div>${D().food.map((x,j)=>x.meal===m?foodRow(x,`editFood(D().food[${j}],${j})`):'').join('')}</section>`).join('')+btn(I('wand-sparkles')+' Suggest my next meal',"ai('recipe')",'primary')+btn('Log water','water()','soft')}
+function food(){return libButton(true)+btn(I('calendar-days')+' Copy a meal','copyMenu()','soft full')+energy()+'<div class="grid">'+btn(I('salad')+' Plan meals','mealWizard()','soft')+btn(I('book-open')+' Recipes','kitchenSheet()','soft')+'</div>'+dietCard()+`<div class="grid">${btn('+ Log food','addFood()','dark')}${btn(I('camera')+' Estimate',"ai('meal')",'soft')}</div>`+meals.map((m,i)=>`<section class="card mealCard"><div class="between"><h3 class="row">${I(['coffee','sandwich','utensils','apple'][i])}${m}</h3><div class="row small">${fmt(D().food.filter(x=>x.meal===m).reduce((s,x)=>s+x.kcal,0))} kcal ${btn(I('plus'),`addFood(${i})`,'clear')}</div></div>${D().food.map((x,j)=>x.meal===m?actionRow(foodRow(x,`editFood(D().food[${j}],${j})`),x.name,[['Edit',`editFood(D().food[${j}],${j})`],['Delete',`deleteFood(${j})`,true]]):'').join('')}</section>`).join('')+btn(I('wand-sparkles')+' Suggest my next meal',"ai('recipe')",'primary')+btn('Log water','water()','soft')}
 function foodRow(x,fn){return btn(`<span class="fill">${esc(x.name)}</span><small>${fmt(x.kcal)} kcal</small>${I('chevron-right')}`,fn,'full left item')}
 let options=[],mealIndex=0
 function addFood(i=[0,0,1,1,2,2,3][Math.floor(new Date().getHours()/4)]){
@@ -182,7 +183,14 @@ function filterFood(s){
  if(!$('#foodlist').children.length)$('#foodlist').textContent='Try a custom food.'
 }
 function editFood(x,j=-1){
- sheet(j<0?'Review serving':'Edit entry',select('meal','Meal',meals,j<0?meals[mealIndex]:x.meal)+input('name','Food and portion',x.name,'text')+`<div class="grid">${input('kcal','Calories (kcal)',x.kcal)}${input('count','Servings',1)}</div><div class="grid three">${input('p','Protein (g)',x.p)}${input('c','Carbs (g)',x.c)}${input('f','Fat (g)',x.f)}</div><small>Estimates vary by recipe and serving. Check the portion before saving.</small>`+btn('Save food',`storeFood(${j})`,'primary')+(j<0?'':btn('Delete entry',`D().food.splice(${j},1);commit()`,'warn')))
+ sheet(j<0?'Review serving':'Edit entry',select('meal','Meal',meals,j<0?meals[mealIndex]:x.meal)+input('name','Food and portion',x.name,'text')+`<div class="grid">${input('kcal','Calories (kcal)',x.kcal)}${input('count','Servings',1)}</div><div class="grid three">${input('p','Protein (g)',x.p)}${input('c','Carbs (g)',x.c)}${input('f','Fat (g)',x.f)}</div><small>Estimates vary by recipe and serving. Check the portion before saving.</small>`+btn('Save food',`storeFood(${j})`,'primary')+(j<0?'':btn('Delete entry',`deleteFood(${j})`,'warn')))
+}
+function deleteFood(index){
+ const entry=D().food[index]
+ if(entry&&confirm('Delete '+entry.name+' from this diary?')){
+  D().food.splice(index,1)
+  commit('Food deleted')
+ }
 }
 function storeFood(j){let x={slot:D().food[j]?.slot,meal:val('meal'),name:val('name')},n=num('count')
  if(!x.name||!n||!val('kcal')||num('kcal')*n>100000)return alert('Enter a name, calories and serving size.')
@@ -208,14 +216,12 @@ function workCard(){
  let p=plan(),s=D().status
  return `<div class="work">${art}<div class="tag">${p.min?p.type+' · '+p.min+' min':'Recovery'}</div><h2>${esc(p.name)}</h2><div style="height:12px"></div>${btn(s==='done'?I('check')+' Complete':s==='skip'?'Revisit':p.min?I('play')+' Start session':'View day','session()','dark')}</div>`+(s==='skip'?`<div class="card stack"><b>${db.mode==='Firm'?'You skipped a commitment. Own the next step.':'Plans change. Pick a fresh time.'}</b><p>Rest if you need it, or move this session to another day.</p>${btn('Reschedule','movePlan()','soft')}</div>`:'')
 }
-function trainingTools(){return workCard()+libButton(false)+'<div class="grid">'+btn(I('calendar-days')+' Program','programSheet()','soft')+btn(I('dumbbell')+' Log sets','setsSheet()','soft')+'</div>'+menuRows([['activity','Personal records','recordSheet()'],['scale','Measurements','bodySheet()']])+coachButton('Create workout','workout')+`<div class="grid">${btn('Log activity','logActivity()','dark')}${btn('Sync activity','metrics()','soft')}</div>${head('Workout library','Custom','custom()')}<div class="card">${routines.map(([name,min,type],i)=>btn(`<span class="symbol">${I(type==='Strength'?'dumbbell':type==='Rest'?'moon':'activity')}</span><span class="fill">${name}<br><small>${type} · ${min} min</small></span>${I('chevron-right')}`,`preview(${i})`,'item full left')).join('')}</div>`}
+function trainingTools(){return workCard()+libButton(false)+'<div class="grid">'+btn(I('calendar-days')+' Program','programSheet()','soft')+btn(I('dumbbell')+' Log sets','setsSheet()','soft')+'</div>'+menuRows([['activity','Personal records','recordSheet()'],['scale','Measurements','bodySheet()']])+coachButton('Create workout','workout')+`<div class="grid">${btn('Log activity','logActivity()','dark')}${btn('Sync activity','metrics()','soft')}</div>${head('Workout library','Add custom workout','custom()')}<div class="card">${routines.map(([name,min,type],i)=>btn(`<span class="symbol">${I(type==='Strength'?'dumbbell':type==='Rest'?'moon':'activity')}</span><span class="fill">${name}<br><small>${type} · ${min} min</small></span>${I('chevron-right')}`,`preview(${i})`,'item full left')).join('')}</div>`}
 function foodRowActivity(x,i){return btn(`<span class="fill">${esc(x.name)}<br><small>${esc(x.notes)}</small></span>${x.min} min ${I('pencil')}`,`logActivity(${i})`,'item full left')}
 function logActivity(i=-1){let x=D().logs[i]||{};sheet('Activity log',input('activity','Activity',x.name,'text')+input('minutes','Minutes',x.min)+input('notes','Sets, reps, load or distance',x.notes,'text')+btn('Save activity',`record(${i})`,'primary')+(i<0?'':btn('Delete',`if(D().logs[${i}].planned)delete D().status;D().logs.splice(${i},1);commit()`,'warn')))}
 function record(i){if(!val('activity')||!num('minutes'))return alert('Add activity and duration');D().logs[i<0?D().logs.length:i]={...D().logs[i],name:val('activity'),min:num('minutes'),notes:val('notes')};commit()}
 function assign(p){D().plan=p;delete D().status;delete D().timer;D().logs.forEach(x=>delete x.planned);commit('Session scheduled')}
 function preview(i){let p=routine(i);sheet(p.name,`<p>${p.moves.join(' • ')}</p>`+btn('Schedule for '+nice(day),`assign(routine(${i}))`,'primary'))}
-function custom(){sheet('New workout',input('activity','Workout name','','text')+input('minutes','Minutes',20)+input('moves','Exercises separated by commas','','text')+btn('Schedule','scheduleCustom()','primary'))}
-function scheduleCustom(){let moves=val('moves').split(',').map(x=>x.trim()).filter(Boolean);if(val('activity')&&moves.length&&num('minutes'))assign({name:val('activity'),min:num('minutes'),type:'Custom',moves});else alert('Complete all fields')}
 function movePlan(){sheet('Reschedule',input('when','Move workout to',shift(day,1),'date')+`<small>Swaps the two planned sessions. Completed sessions stay in place.</small>`+btn('Swap sessions','swap()','primary'))}
 function swap(){let d=val('when');if(!d||d===day||get(d).status||get(d).timer)return alert('Pick a different, unstarted day');let p=plan();D().plan=plan(d);delete D().status;delete D().timer;day=d;assign(p)}
 
@@ -337,6 +343,9 @@ document.addEventListener('change',event=>{
 })
 function sendAI(kind){
  if(pending)return
+ const message=val('request')
+ const local=kind==='coach'&&!photo?plainMilkAnswer(message):null
+ if(local)return coachReview(local)
  if(!window.Phone)return alert('AI requests run inside the Android app.')
  const provider=aiProvider()
  if(provider==='NVIDIA NIM'){
@@ -355,7 +364,7 @@ function sendAI(kind){
  if(!val('request')&&!photo&&['meal','coach'].includes(kind))return alert('Add a message or photo.')
  let journal=days(kind==='review'?shift(day,-6):day,kind==='review'?7:1).map(d=>[d,...['kcal','p','c','f'].map(k=>total(k,d)),get(d).logs.reduce((n,x)=>n+x.min,0)])
  let prompt='Respond in JSON only. General wellness only. Avoid diagnosis, restriction, shame and compensatory exercise. Respect recovery. '+(kind==='coach'?coachRules+' Today '+today()+' Selected date '+day+(previous?' Prior proposal '+JSON.stringify(previous):'')+calculationContext():tasks[kind][2])+(kind==='meal'?'':' Goals '+JSON.stringify(db.goals)+(kind==='coach'&&!$('#readLogs').checked?'':' Journal [date,kcal,protein,carbs,fat,exercise minutes] '+JSON.stringify(journal)))+' Request: '+val('request')
- pending={kind,day,provider};requestCredentials.set(pending,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:keyRing.request(),model:db.model})
+ pending={kind,day,provider,message};requestCredentials.set(pending,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:keyRing.request(),model:db.model})
  if(kind==='coach'){Object.assign(pending,startRead(prompt));selectedImage=null;askCoach(pending)}
  else sendProviderRequest(pending,prompt,photo)
  photo=''
@@ -381,6 +390,7 @@ function aiResult(s){
  const response=pending.provider==='NVIDIA NIM'?s.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i,'$1'):s
  let data=JSON.parse(response)
  if(kind==='coach'&&Array.isArray(data.read)&&data.read.length&&pending.round<3)return readPanels(pending,data.read)
+ if(kind==='coach')data=coachNutritionReply(pending,data)
  if(pending.chat)return captureChatReply(pending,data)
  day=pending.day;render()
  if(kind==='coach'){coachReview(data);showSources(pending)}else if(kind==='plan'){

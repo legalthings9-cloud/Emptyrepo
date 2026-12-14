@@ -24,11 +24,12 @@ function train(){
  const title=(day===today()?'Today · ':'')+nice(day,{weekday:'short',day:'numeric',month:'short'})
  const entries=names.map(name=>{
   const group=sets.filter(s=>s.name===name)
-  return btn('<span class="symbol">'+I('dumbbell')+'</span><span class="fill">'+esc(name)+'<br><small>'+group.map(liftText).join(' • ')+'</small></span>'+I('pencil'),'liftEditor('+sets.findIndex(s=>s.name===name)+')','item left full liftLine')
+  const index=sets.findIndex(s=>s.name===name)
+  return actionRow(btn('<span class="symbol">'+I('dumbbell')+'</span><span class="fill">'+esc(name)+'<br><small>'+group.map(liftText).join(' • ')+'</small></span>'+I('pencil'),'liftEditor('+index+')','item left full liftLine'),name,[['Edit','liftEditor('+index+')'],['Delete','deleteLift('+index+')',true]])
  }).join('')+x.logs.map((v,i)=>foodRowActivity(v,i)).join('')
  return trainMonth()+'<section class="card stack dayLog"><div class="between"><h2>'+title+'</h2>'+(future?'':link(I('scale')+' '+(x.weight?x.weight+' kg':'Body weight'),'bodySheet()'))+'</div>'+
  (sets.length?'<div class="liftSummary">'+names.length+' exercise'+(names.length===1?'':'s')+' · '+sets.length+' set'+(sets.length===1?'':'s')+' · '+Number(volume(day).toFixed(2))+' kg lifted</div>':'')+
- (future?btn('Plan workout','openLibrary("move")','primary'):'<div class="liftActions">'+btn(I('plus')+' Exercise','liftEditor()','primary')+btn('Activity','logActivity()','soft')+'</div>')+
+ (future?btn('Plan workout','custom()','primary'):'<div class="liftActions">'+btn(I('plus')+' Exercise','liftEditor()','primary')+btn('Activity','logActivity()','soft')+'</div>')+
  (future?'':'<div class="grid replayNav">'+btn(I('timer')+(x.replay?' Resume workout':' Repeat workout'),x.replay?'replaySheet()':'replayPick()','soft')+btn(I('chart-no-axes-column')+' Lift progress','progressSheet()','soft')+'</div>')+
  (entries?'<div>'+entries+'</div>':future?'<small>Schedule a workout below. Log sets on the day.</small>':'<small>No workouts logged. Add an exercise for weights and reps, or an activity for time and distance.</small>')+'</section>'+
  '<h3>'+(x.plan?'Scheduled workout':'Suggested workout')+'</h3>'+trainingTools()

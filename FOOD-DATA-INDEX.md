@@ -1,0 +1,18 @@
+# Pace food data index
+
+The searchable data file is `FOOD-DATA-INDEX.tsv` at the repository root. [Open the TSV](FOOD-DATA-INDEX.tsv). It records the 24 foods added in Pace 3.6 and four existing foods promoted to Everyday staples. The boiled egg and white rice rows use updated USDA values and reuse their existing illustrations. `FOOD-PHOTO-COVERAGE.csv` lists illustrations for the full catalog.
+
+## Tools and lookup
+
+- Search the index from the repository root by name or ID with `rg -in 'plain whole milk|PS001|ASC056' FOOD-DATA-INDEX.tsv`. The file is UTF-8 tab-separated text with a header. For the corresponding app record use `rg -n 'PS001:' app/assets/staples.js`.
+- The new values are in `app/assets/staples.js` under `stapleFoods.<ID>.dish`. The array fields are ID, name, kcal, protein g, carbs g, fat g, household portion, household portion weight in g, and fiber g. Energy and nutrients are per **100 g**, including drinks. Household weights are approximate. For volume questions the Coach uses about 240 mL per cup and the USDA cup weight for the stated milk type.
+- Pace Coach’s first food lookup is the existing `foodSearch` read panel, implemented by `catalogResults('foodSearch', query)` in `app/assets/coachactions.js` and ranked by `smartSearch.rank` in `app/assets/search.js`. The plain milk path in `app/assets/nutrition.js` uses the same lookup and can fall back to the bundled USDA records when no exact entry matches. The Coach links the USDA record when it uses one.
+- Codex used `curl` over HTTPS to retrieve the public [USDA FoodData Central SR Legacy April 2018 CSV archive](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip) and matched `food.csv`, `food_nutrient.csv` and `food_portion.csv` by `fdc_id` with Python. Nutrient IDs are 1008 for energy, 1003 for protein, 1005 for carbohydrate, 1004 for fat, and 1079 for fiber. The download needs internet access and works without an API key. The index links individual USDA records as well as the unchanged original source for the retained dal records. Codex used the included ImageGen tool in two batches for the new entries.
+- Pace can open linked [FoodData Central](https://fdc.nal.usda.gov/) records in the Android browser. That lookup uses the device’s internet connection and requires no API key. There is no external nutrition retrieval tool wired into the Coach. Its existing NVIDIA NIM and Gemini integrations require the configured provider credential and network access. When they answer with an unsourced typical estimate, Pace labels it and the Coach gives the assumed food type, preparation, serving size, and uncertainty. The offline plain milk answer uses verified reference data. Questions beyond bundled data require a configured online Coach. Journal changes still require user approval.
+- USDA values are reference values for specified preparations. Brand formulas vary, especially for whey powder. The index labels approximate household portions and identifies recipe estimates. Read the product label for brand-specific values. Artwork is illustrative.
+
+## NVIDIA NIM and formatting
+
+The current model `nvidia/nemotron-3.5-super-vl-120b-a12b` documents `chat_template_kwargs.enable_thinking` on the NVIDIA hosted chat endpoint. Pace enables it for Coach requests and retries once in compatibility mode if the setting is rejected. [NVIDIA model documentation](https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/modelcard)
+
+The Coach can send a plain text reply and optional structured headings, bullet items, and styled spans. Pace escapes text and allows bold, underline, and three theme-aware colors. Older replies and invalid formatting use the plain text reply.

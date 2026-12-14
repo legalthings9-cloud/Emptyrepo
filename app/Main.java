@@ -210,6 +210,17 @@ public class Main extends Activity {
    getSharedPreferences("focus",0).edit().putString("time",time).putBoolean("weekdays",weekdays).apply();
    StudyReminder.schedule(Main.this);
   }
+  @JavascriptInterface public void openNutritionSource(int id){
+   if(id<100000||id>9999999)return;
+   runOnUiThread(()->{
+    try{
+     startActivity(new Intent(Intent.ACTION_VIEW,
+      Uri.parse("https://fdc.nal.usda.gov/food-details/"+id+"/nutrients")));
+    }catch(ActivityNotFoundException e){
+     Toast.makeText(Main.this,"No browser available to open the nutrition source.",Toast.LENGTH_LONG).show();
+    }
+   });
+  }
   @JavascriptInterface public void studyReader(String url,String video){
    runOnUiThread(()->{
     Intent intent=new Intent(Main.this,StudyReader.class).setData(Uri.parse(url));
@@ -358,7 +369,7 @@ public class Main extends Activity {
     }
    });
   }
-  @JavascriptInterface public void askNvidia(String key,String prompt,String photo,boolean weeklyPlan){
+  @JavascriptInterface public void askNvidia(String key,String prompt,String photo,boolean weeklyPlan,boolean coach){
    worker.execute(()->{
     HttpsURLConnection connection=null;
     try{
@@ -372,21 +383,26 @@ public class Main extends Activity {
      }
      JSONObject message=new JSONObject().put("role","user").put("content",photo.isEmpty()?prompt:parts);
      JSONObject body=new JSONObject()
-      .put("model","nvidia/nemotron-3.5-super-vl-120b-a12b")
+      .put("model",NvidiaCoachPolicy.MODEL)
       .put("messages",new JSONArray().put(message))
-      .put("chat_template_kwargs",new JSONObject().put("enable_thinking",false))
       .put("temperature",0.1)
-      .put("max_tokens",weeklyPlan?2400:900)
       .put("stream",false);
-     connection=(HttpsURLConnection)new URL("https://integrate.api.nvidia.com/v1/chat/completions").openConnection();
-     connection.setInstanceFollowRedirects(false);
-     connection.setConnectTimeout(15000);
-     connection.setReadTimeout(60000);
-     connection.setRequestProperty("Authorization","Bearer "+key);
-     connection.setRequestProperty("Content-Type","application/json");
-     connection.setDoOutput(true);
-     try(OutputStream out=connection.getOutputStream()){out.write(body.toString().getBytes("UTF-8"));}
-     int status=connection.getResponseCode();
+     int status;
+     boolean thinking=coach;
+     boolean includeSetting=true;
+     for(;;){
+      if(includeSetting)body.put("chat_template_kwargs",new JSONObject().put("enable_thinking",thinking));
+      else body.remove("chat_template_kwargs");
+      body.put("max_tokens",NvidiaCoachPolicy.maxTokens(thinking,weeklyPlan));
+      connection=openNvidia(key,body);
+      status=connection.getResponseCode();
+      if(!thinking||(status!=400&&status!=422))break;
+      NvidiaCoachPolicy.Retry retry=NvidiaCoachPolicy.retryWithoutThinking(thinking,status,nvidiaErrorText(connection));
+      if(retry==NvidiaCoachPolicy.Retry.NONE)break;
+      includeSetting=retry!=NvidiaCoachPolicy.Retry.OMIT_SETTING;
+      connection.disconnect();
+      thinking=false;
+     }
      if(status!=200){
       String hint;
       switch(status){
@@ -403,7 +419,7 @@ public class Main extends Activity {
       StringBuilder payload=new StringBuilder();
       for(String line;(line=in.readLine())!=null;)payload.append(line);
       JSONObject choice=new JSONObject(payload.toString()).getJSONArray("choices").getJSONObject(0);
-      String content=choice.getJSONObject("message").optString("content","");
+      String content=NvidiaCoachPolicy.visibleContent(choice.getJSONObject("message").optString("content",""));
       if(content.trim().isEmpty()||"length".equals(choice.optString("finish_reason"))){
        emit("aiError","NVIDIA returned an incomplete reply. Try a shorter request.");
        return;
@@ -413,6 +429,31 @@ public class Main extends Activity {
     }catch(Exception e){emit("aiError","No usable NVIDIA NIM reply. Check your connection and try again.");}
     finally{if(connection!=null)connection.disconnect();}
    });
+  }
+  private HttpsURLConnection openNvidia(String key,JSONObject body)throws IOException{
+   HttpsURLConnection connection=(HttpsURLConnection)new URL(NvidiaCoachPolicy.ENDPOINT).openConnection();
+   connection.setInstanceFollowRedirects(false);
+   connection.setConnectTimeout(15000);
+   connection.setReadTimeout(60000);
+   connection.setRequestProperty("Authorization","Bearer "+key);
+   connection.setRequestProperty("Content-Type","application/json");
+   connection.setDoOutput(true);
+   try(OutputStream out=connection.getOutputStream()){
+    out.write(body.toString().getBytes("UTF-8"));
+   }catch(IOException e){
+    connection.disconnect();
+    throw e;
+   }
+   return connection;
+  }
+  private String nvidiaErrorText(HttpsURLConnection connection){
+   InputStream error=connection.getErrorStream();
+   if(error==null)return "";
+   try(Reader reader=new InputStreamReader(error,"UTF-8")){
+    char[] buffer=new char[4096];
+    int count=reader.read(buffer);
+    return count>0?new String(buffer,0,count):"";
+   }catch(IOException e){return "";}
   }
   @JavascriptInterface public void ask(String key,String model,String prompt,String photo,String schema){
    worker.execute(()->{

@@ -1,5 +1,7 @@
 const catalogActionRules=[
  'Use the foodSearch and exerciseSearch read panels to search Pace. Each lookup is {panel,query}. Ask for a specific food or movement name. Use returned identifiers when proposing catalog actions.',
+ 'For common nutrition questions look up the specific food in foodSearch first. A similar dish is not an exact match. If there is no relevant entry, give a clearly labeled typical estimate with an explicit food type, portion, preparation assumptions, and expected variation. No runtime web search is available. Do not invent citations or imply you verified a source outside the lookup results. Never present an estimate as a product label. Set typicalEstimate=true for an unsourced estimate. For a genuine match, set catalogFoodId to the returned food ID. Set nutritionSources to IDs of matching returned foods with a sourceUrl. Use only these sources. Never log or save an estimate automatically.',
+ 'For an explicitly requested new exercise, search exerciseSearch first. If no exact match, use createExercise with exercise, muscle, equipment, level, category and optional instructions. Get valid choices from settings. Offer it for review. Do not claim it is saved or schedule the new exercise before approval.',
  'actions is an optional array of up to 12 reviewed changes. Each action has a kind and only the fields needed for that kind:',
  'food uses foodId, grams, meal and date. Use a serving weight from search when the user asks for one serving. For an uncertain portion ask the user or clearly label the assumed grams. Never invent a foodId.',
  'planExercise uses exercise, date. This adds the exact exercise name returned by search to a planned workout. set uses exercise, reps, kg and date and only logs sets the user says they completed. Use 0 kg for bodyweight.',
@@ -9,9 +11,9 @@ const catalogActionRules=[
 ].join(' ')
 
 const actionSchema={type:'ARRAY',items:{type:'OBJECT',properties:{
- kind:{type:'STRING',enum:['food','planExercise','set','water','task','habit','goal','moveFood','removeFood','updateSet','removeSet']},
+ kind:{type:'STRING',enum:['food','planExercise','set','water','task','habit','goal','moveFood','removeFood','updateSet','removeSet','createExercise']},
  date:{type:'STRING'},entryRef:{type:'STRING'},foodId:{type:'STRING'},grams:{type:'NUMBER'},meal:{type:'STRING'},
- exercise:{type:'STRING'},reps:{type:'INTEGER'},kg:{type:'NUMBER'},ml:{type:'INTEGER'},
+ exercise:{type:'STRING'},muscle:{type:'STRING'},equipment:{type:'STRING'},level:{type:'STRING'},category:{type:'STRING'},instructions:{type:'STRING'},reps:{type:'INTEGER'},kg:{type:'NUMBER'},ml:{type:'INTEGER'},
  title:{type:'STRING'},minutes:{type:'INTEGER'},metric:{type:'STRING'},target:{type:'INTEGER'}
 },required:['kind']}}
 
@@ -20,7 +22,9 @@ function catalogResults(panel,query){
  if(typeof query!=='string'||!query.trim()||query.length>120)return {error:'Enter a search query up to 120 characters'}
  if(panel==='foodSearch')return smartSearch.rank(dishIndex,query,'dish',r=>dishes[r.i][1]).slice(0,8).map(({i})=>{
   const [foodId,name,kcal,protein,carbs,fat,unit,grams]=dishes[i]
-  return {foodId,name,per100g:{kcal,protein,carbs,fat},serving:{unit:unit||'grams',grams}}
+  const source=stapleFoods[foodId]
+  return {foodId,name,per100g:{kcal,protein,carbs,fat},serving:{unit:unit||'grams',grams},
+   ...(source?{sourceUrl:fdcUrl(source.fdc),valueType:'typical USDA reference'}:{})}
  })
  return smartSearch.rank(moveIndex,query,'move',r=>r.id).slice(0,8).map(({i})=>{
   const [exercise,primary,secondary,equipment,level,category]=movementDB[i]
@@ -72,6 +76,10 @@ function normalizeCoachActions(actions,selectedDay){
    if(!dishes.some(row=>row[0]===foodId)||!meals.includes(meal)||!numberBetween(grams,1,5000))throw Error('Invalid food')
    return {kind,date:d,foodId,meal,grams:Math.round(grams*10)/10}
   }
+  if(kind==='createExercise'){
+   const [exercise,[muscle],,equipment,level,category,steps]=validatedExercise(action)
+   return {kind,date:d,exercise,muscle,equipment,level,category,instructions:steps.join('\n')}
+  }
   if(kind==='planExercise'||kind==='set'){
    const {exercise,kg,reps}=action
    if(!movementDB.some(row=>row[0]===exercise))throw Error('Invalid exercise')
@@ -96,6 +104,7 @@ function describeCoachAction(action,index){
   const index=dishes.findIndex(row=>row[0]===action.foodId)
   description=dishes[index][1]+' · '+action.grams+' g · '+action.meal+' · '+fmt(portionValues(index,action.grams).kcal)+' kcal'
  }
+ if(kind==='createExercise')description='Create library exercise · '+action.exercise+' · '+[action.muscle,action.equipment,action.level,action.category].join(' · ')
  if(kind==='set')description=action.exercise+' · '+action.reps+' reps × '+action.kg+' kg'
  if(kind==='planExercise')description='Add to workout · '+action.exercise
  if(kind==='water')description='Log water · '+action.ml+' ml'
@@ -111,11 +120,11 @@ function describeCoachAction(action,index){
   if(kind==='updateSet')description=entry.name+' · '+entry.reps+' × '+entry.kg+' kg → '+action.reps+' × '+action.kg+' kg'
   if(kind==='removeSet')description='Remove set · '+entry.name+' · '+entry.reps+' × '+entry.kg+' kg'
  }
- const when=kind==='habit'||kind==='goal'?'Daily':nice(date,{day:'numeric',month:'short',year:'numeric'})
+ const when=kind==='createExercise'?'Exercise library':kind==='habit'||kind==='goal'?'Daily':nice(date,{day:'numeric',month:'short',year:'numeric'})
  const portion=kind==='food'?
   '<div class="grid">'+input('reviewGrams'+index,'Portion (g)',action.grams,'number')+
    select('reviewMeal'+index,'Meal',meals,action.meal)+'</div>':''
- return '<div class="item"><small>'+when+'</small><br><b>'+esc(description)+'</b>'+portion+'</div>'
+ return '<div class="item"><small>'+when+'</small><br><b>'+esc(description)+'</b>'+(kind==='createExercise'&&action.instructions?'<p class="coachPlain">'+esc(action.instructions)+'</p>':'')+portion+'</div>'
 }
 function reviewedCatalogActions(actions){
  return actions.map((action,index)=>{
@@ -130,7 +139,13 @@ function validateActionConflicts(actions,workouts){
   if(edits.has(ref))return 'This proposal tries to change the same entry twice.'
   edits.add(ref)
  }
+ const exercises=new Set()
  for(const action of actions){
+  if(action.kind==='createExercise'){
+   const name=action.exercise.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+   if(exercises.has(name))return 'This proposal creates the same exercise twice.'
+   exercises.add(name)
+  }
   if(action.kind==='planExercise'&&locked(action.date))return 'A workout in this proposal has started or is complete.'
   if(action.kind==='planExercise'&&workouts?.some(w=>w.date===action.date))return 'Ask the coach to combine the two workout changes for the same date.'
  }
@@ -152,6 +167,10 @@ function applyCatalogActions(actions){
  for(const action of actions){
   if(Object.hasOwn(coachEditKinds,action.kind))continue
   const {kind,date}=action
+  if(kind==='createExercise'){
+   persistExercise(validatedExercise(action))
+   continue
+  }
   if(kind==='goal'){
    db.goals[action.metric]=action.target
    continue

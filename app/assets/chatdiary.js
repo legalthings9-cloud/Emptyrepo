@@ -26,8 +26,9 @@ function diaryQuestion(message){
  const meal=meals.find(label=>new RegExp('\\b'+label.toLowerCase()+'\\b').test(q))
  const start=/^(can (?:u|you) tell me |tell me |show me )?what (did )?i (eat|ate|have|had)\b/
  const foodQuery=start.test(q)||/^(show (?:me )?)?(my )?(food diary|food log|meals)( (for )?(today|yesterday|\d{4}-\d{2}-\d{2}))?[?.!]*$/.test(q)||
-  (!!meal&&/^(what|show|and|tell me)\b/.test(q))
- const nutrition=/\b(calories|kcal|protein|carbs|carbohydrates|fat|macros)\b/.test(q)&&/^(how (much|many)|what|and|show|tell me|my )/.test(q)
+  (!!meal&&/^(what|show|and|tell me)\b/.test(q)&&/\b(my|logged|did i|today|yesterday)\b/.test(q))
+ const nutrition=/\b(calories|kcal|protein|carbs|carbohydrates|fat|macros)\b/.test(q)&&(/\b(my (?:daily |total )?(?:calories|kcal|protein|carbs|carbohydrates|fat|macros)|did i|have i|i logged|i ate|logged)\b/.test(q)||
+  (followup&&previous?.localPanel==='food'&&!/\bin\b/.test(q)))
  const entry=get(d),label=nice(d,{weekday:'short',month:'short',day:'numeric'})
  if(foodQuery||nutrition){
   const rows=meal?entry.food.filter(item=>item.meal===meal):entry.food

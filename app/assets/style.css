@@ -327,3 +327,30 @@ nav:before{width:calc((100% - 16px) / 6)}
 .dishArt.dishPhotoMissing{display:grid;place-items:center;color:#647088}
 .dishPhotoMissing svg{width:24px;height:24px}
 .dishCredit small{user-select:text;overflow-wrap:anywhere}
+
+.actionRow{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;--row-actions:9.75rem}
+.actionFront{position:relative;z-index:1;display:flex;align-items:stretch;background:var(--row-surface,#fff);touch-action:pan-y;transition:transform .18s ease}
+.actionFront>button:first-child{flex:1;width:auto;min-width:0;background:transparent}
+.actionTray{position:absolute;inset:0 0 0 auto;width:var(--row-actions);display:flex;visibility:hidden}
+.actionTray button{flex:1;border-radius:0;background:#dfe8ff;color:#1c3488;padding:8px}
+.actionTray .rowDanger{background:#ad2637;color:#fff}
+.actionRow.actionsOpen .actionTray,.actionRow.actionsDragging .actionTray{visibility:visible}
+.actionRow.actionsOpen .actionFront{transform:translateX(calc(-1 * var(--row-actions)))}
+.actionRow.actionsDragging .actionFront{transform:translateX(var(--row-shift));transition:none}
+.actionRow .rowMore{flex:0 0 44px;background:transparent;font-size:22px;padding:4px;color:var(--grey)}
+.workoutOption{min-height:44px;display:flex;align-items:center;gap:12px;padding:5px 0}
+.workoutOption input{width:20px;height:20px;flex:none}
+.coachPlain{white-space:pre-wrap}
+.coachFormatted h3,.coachFormatted p{margin:.35em 0}
+.coachFormatted h3{font:700 1.13em/1.3 system-ui,sans-serif}
+.coachFormatted ul,.coachNutritionSources ul{margin:.25em 0 .7em;padding-inline-start:1.4em}
+.coachFormatted li{margin:.2em 0}
+.coachBubble,dialog{--coach-accent:#2438a0;--coach-positive:#176039;--coach-notice:#863719}
+.coachTone-accent,.coachNutritionSources a{color:var(--coach-accent)}
+.coachTone-positive{color:var(--coach-positive)}
+.coachTone-notice{color:var(--coach-notice)}
+@media(prefers-color-scheme:dark){
+ .coachBubble{background:#19243a;color:#f2f5ff;--coach-accent:#b6c7ff;--coach-positive:#9be5b6;--coach-notice:#ffc2a1}
+ .coachBubble small{color:#d0d8ed}
+}
+@media(prefers-reduced-motion:reduce){.actionFront{transition:none}}

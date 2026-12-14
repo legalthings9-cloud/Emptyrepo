@@ -100,7 +100,7 @@ function aiProvider(){return db.aiProvider==='NVIDIA NIM'?'NVIDIA NIM':'Gemini'}
 function providerHasKey(){return Boolean(aiProvider()==='NVIDIA NIM'?nvidiaKey:sessionKey)}
 function nvidiaSettings(){
  return '<details id="nvidiaSettings"'+(aiProvider()==='NVIDIA NIM'?' open':'')+'><summary>NVIDIA NIM settings</summary><div class="stack">'+
-  '<small>Nemotron 3.5 Super VL · thinking off</small>'+
+  '<small>Nemotron 3.5 Super VL · thinking enabled for Coach</small>'+
   input('nvidiaKey','NVIDIA NIM API key',nvidiaKey,'password','autocomplete="new-password" spellcheck="false"')+
   toggle('rememberNvidia','Remember NVIDIA key on this device',!!savedNvidiaKey)+
   '<small>Clear the field and save to remove the key.</small></div></details>'
@@ -139,6 +139,6 @@ function sendProviderRequest(request,prompt,images,schema=''){
  if(!auth)return aiError('Select an AI provider and enter its API key.')
  if(auth.provider==='NVIDIA NIM'){
   const format=schema?'\nReturn one JSON object using this schema: '+schema:''
-  Phone.askNvidia(auth.key,prompt+format,images,request.kind==='plan')
+  Phone.askNvidia(auth.key,prompt+format,images,request.kind==='plan',request.kind==='coach')
  }else Phone.ask(auth.key,auth.model,prompt,images,schema)
 }

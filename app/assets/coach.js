@@ -1,5 +1,6 @@
 const coachRules = [
  'You are Pace, an fitness and study coach. Propose real edits when requested. Do not claim they were saved. Only include fields requested by the user. Return one JSON object with text (short explanation) and any of these optional fields:',
+ 'For rich replies optionally include format. It contains ordered blocks with kind heading, paragraph, or bullet and spans, each with text and optional bold, underline, and tone (accent, positive, notice). Styles can be combined. Always include the full readable answer in text too. Use headings and bullets where useful. Do not use HTML or rely on color for meaning.',
  'stepGoal: positive integer daily step goal. stepCount: corrected actual steps for the selected date, only when explicitly logging or correcting an exact count; never guess actual steps. If unclear ask whether goal or count.',
  'workouts: array of 1 to 7 sessions, each {date:"YYYY-MM-DD",name:string,min:integer 1-240,moves:[string]}. Each move specifies exercise, sets, reps or time and rest. For one workout default to selected date. Allow recovery between sessions.',
  'diet: array of a full fixed daily menu, repeated from the selected date until changed. Each entry {meal:"Breakfast"|"Lunch"|"Dinner"|"Snacks",time:"HH:MM",name:"specific foods with portions in grams or household units",kcal:number,p:number,c:number,f:number}. Give kcal and grams protein, carbs and fat per entire meal. Respect dietary constraints and allergies. Aim near the daily energy goal. Do not prescribe extreme restriction. Do not invent a medical diet.',
@@ -46,6 +47,10 @@ function saveSteps(){
 function checkedText(v){if(typeof v!=='string'||!v.trim()||v.length>600)throw Error();return v.trim()}
 function checkCoach(x,selectedDay=day){
  let out={text:typeof x.text==='string'?x.text:''}
+ const format=validatedCoachFormat(x.format)
+ if(format)out.format=format
+ if(Array.isArray(x.nutritionSources)&&x.nutritionSources.length)out.nutritionSources=x.nutritionSources
+ if(x.typicalEstimate===true)out.typicalEstimate=true
  if(x.actions!=null&&!(Array.isArray(x.actions)&&!x.actions.length))out.actions=normalizeCoachActions(x.actions,selectedDay)
  if(typeof x.open==='string'&&Object.hasOwn(coachPages,x.open))out.open=x.open
  if(x.widget!=null)out.widget=validateWidget(x.widget)
@@ -85,7 +90,9 @@ function coachReview(x,chatMessage=null){
  draft=checkCoach(x,chatMessage?.date||day)
  let {text,stepGoal,stepCount,workouts,diet,widget,focus,actions,open}=draft
  let changes=actions||focus||stepGoal||stepCount!=null||diet||workouts?.some(w=>!locked(w.date))
- sheet(changes?'Review changes':'Pace coach',`<p>${esc(text)}</p>
+ sheet(changes?'Review changes':'Pace coach',`${draft.typicalEstimate?'<small>Typical estimate · no verified nutrition source</small>':''}
+ ${renderCoachText(text,draft.format)}
+ ${nutritionLinks(draft.nutritionSources)}
  ${stepGoal?`<h3>Daily step goal</h3><div class="big">${fmt(db.goals.steps)} → ${fmt(stepGoal)}</div>`:''}
  ${stepCount!=null?`<h3>${nice(day)} · Pace step count</h3><div class="big">${fmt(stepsFor(day))} → ${fmt(stepCount)}</div><small>This overrides the displayed total in Pace only.</small>`:''}
  ${(workouts||[]).map(w=>`<div class="line"></div><small>${nice(w.date)} · ${w.min} min</small><h3>${esc(w.name)}</h3><p>${w.moves.map(esc).join('\n')}</p><b>${locked(w.date)?'Protected session · won’t replace':'Replaces '+esc(plan(w.date).name)}</b>`).join('')}
@@ -165,7 +172,7 @@ const coachSchema=(()=>{
  const array=items=>({type:'ARRAY',items})
  const object=(properties,required=Object.keys(properties))=>({type:'OBJECT',properties,required})
  return JSON.stringify(object({
-  text:str,stepGoal:int,stepCount:int,actions:actionSchema,open:{type:'STRING',enum:Object.keys(coachPages)},
+  text:str,format:coachReplySchema,nutritionSources:array(str),catalogFoodId:str,typicalEstimate:{type:'BOOLEAN'},stepGoal:int,stepCount:int,actions:actionSchema,open:{type:'STRING',enum:Object.keys(coachPages)},
   focus:object({subject:str,minutes:int,rest:int,rounds:int,goal:int,strict:{type:'BOOLEAN'},alerts:{type:'BOOLEAN'}},[]),
   widget:object({title:str,primary:{type:'STRING',enum:widgetMetrics},secondary:{type:'STRING',enum:[...widgetMetrics,'none']},theme:{type:'STRING',enum:widgetThemes}}),
   workouts:array(object({date:str,name:str,min:int,moves:array(str)})),

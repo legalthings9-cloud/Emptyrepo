@@ -58,6 +58,7 @@ const smartSearch=(()=>{
   if(x.plain===q)return 0
   const aliases=db.nicknames?.[t]?.[x.name]
   if(Array.isArray(aliases)&&aliases.some(a=>normalize(a)===q))return 1
+  if(t==='dish'&&Object.hasOwn(stapleAliases,x.name)&&stapleAliases[x.name].includes(q))return 1.5
   if(x.joined===joined)return 2
   if(x.forms.includes(sorted))return 2.5
   if(near(joined,x.joined)&&joined.length>5)return 5

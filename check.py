@@ -495,7 +495,7 @@ with sync_playwright() as p:
  print('Photo comparison, weekly review, challenges and Standard edition passed')
  # Library regression
  js("closeSheet();go(1);openLibrary('dish')")
- assert js("dishes.length===1079 && new Set(dishes.map(x=>x[0])).size===1079 && dishes.every(x=>x[7]>0&&x.slice(2,6).every(n=>Number.isFinite(n)&&n>=0))")
+ assert js("dishes.length===1103 && new Set(dishes.map(x=>x[0])).size===1103 && dishes.every(x=>x[7]>0&&x.slice(2,6).every(n=>Number.isFinite(n)&&n>=0))")
  a.fill('#libSearch','Masala dosa')
  a.locator('#libList button').first.click()
  a.select_option('#dishUnit',label='Grams')
@@ -778,7 +778,7 @@ with sync_playwright() as p:
  js("""closeSheet();pending=null;sessionKey='test-gemini';window.nvidiaCalls=[];
  window.Phone={
   saveNvidiaKey:key=>{window.mockNvidiaStorage=key;return true},
-  askNvidia:(key,prompt,photo,plan)=>nvidiaCalls.push({key,prompt,photo,plan}),
+  askNvidia:(key,prompt,photo,plan,thinking)=>nvidiaCalls.push({key,prompt,photo,plan,thinking}),
   ask:()=>{throw new Error('NVIDIA request reached Gemini')}
  };settings()""")
  a.select_option('#aiProvider',label='NVIDIA NIM')
@@ -788,7 +788,7 @@ with sync_playwright() as p:
  assert js("mockNvidiaStorage==='nvapi-test-credential' && !JSON.stringify(localStorage).includes('nvapi-test') && sessionKey==='test-gemini'")
  js("go(1);ai('meal');$('#request').value='One dosa';photo='sample-jpeg'")
  click('Send to NVIDIA NIM')
- assert js("nvidiaCalls[0].photo==='sample-jpeg' && nvidiaCalls[0].key==='nvapi-test-credential'")
+ assert js("nvidiaCalls[0].thinking===false && nvidiaCalls[0].photo==='sample-jpeg' && nvidiaCalls[0].key==='nvapi-test-credential'")
  js(r"""aiResult('~~~json\n{"name":"Masala dosa · 1 serving","kcal":300,"p":8,"c":42,"f":12}\n~~~'.replaceAll('~~~',String.fromCharCode(96).repeat(3)))""")
  assert js("val('kcal')==='300'")
  a.fill('#count','0.5')
@@ -798,7 +798,7 @@ with sync_playwright() as p:
  click('Send to NVIDIA NIM')
  js("aiResult(JSON.stringify({read:[{panel:'settings'}]}))")
  a.wait_for_function("nvidiaCalls.length===3")
- assert js("nvidiaCalls.every(call=>call.key==='nvapi-test-credential') && nvidiaCalls[2].prompt.includes('Lookup results:')")
+ assert js("nvidiaCalls.every(call=>call.key==='nvapi-test-credential') && nvidiaCalls.slice(1).every(call=>call.thinking===true) && nvidiaCalls[2].prompt.includes('Lookup results:')")
  js("aiResult(JSON.stringify({text:'Review done'}));closeSheet();settings()")
  a.select_option('#aiProvider',label='Gemini')
  a.fill('#nvidiaKey','')
@@ -943,7 +943,145 @@ with sync_playwright() as p:
  a.wait_for_function("document.querySelector('.dishHero img')?.naturalWidth>0")
  assert a.locator('.dishHero img').get_attribute('src')=='foodphotos/foodp35.webp'
  assert a.get_by_text('AI-generated illustration. Appearance and serving may vary.').is_visible()
- assert js("Object.values(foodPhotos).filter(i=>i.generated).length===1079 && Object.keys(foodPhotos).length===1079")
+ assert js("Object.values(foodPhotos).filter(i=>i.generated).length===1103 && Object.keys(foodPhotos).length===1103")
  assert js("Object.values(foodPhotos).every(i=>/^food[a-z0-9]+\\.webp$/.test(i.asset))")
  assert not errors,errors
  print('Offline WebP artwork, generated labels and complete food coverage passed')
+ # Offline catalog hit and a plain-milk miss on the same ordinary Coach path.
+ js("""closeSheet();go(8);sessionKey='';window.Phone={ask:()=>{throw Error('Unexpected network request')}};
+ window.foodBefore=D().food.length; window.milkLookup=catalogResults;
+ window.milkLookups=[]; catalogResults=(panel,query)=>{milkLookups.push(query);return milkLookup(panel,query)}""")
+ a.fill('#chatText','How many calories are in 100 g of whole milk?')
+ click('Send')
+ assert js("milkLookups.includes('Plain whole milk (3.25%)') && coachMessages().at(-1).text.includes('61 kcal') && coachMessages().at(-1).localOnly")
+ assert a.locator('.coachBubble').last.get_by_role('link',name='USDA · Plain whole milk (3.25%)').is_visible()
+ js("catalogResults=(panel,query)=>{milkLookups.push(query);return []}")
+ a.fill('#chatText','How many calories and how much protein are in plain milk?')
+ click('Send')
+ assert js("milkLookups.includes('Plain skim milk (nonfat)') && coachMessages().at(-1).text.includes('148.8 kcal') && coachMessages().at(-1).text.includes('83.3 kcal') && D().food.length===foodBefore")
+ assert a.locator('.coachBubble').last.get_by_role('link').count()==4
+ js("catalogResults=milkLookup;window.Phone.openNutritionSource=id=>window.openedFdc=id")
+ a.locator('.coachBubble').last.get_by_role('link',name='USDA · Plain skim milk (nonfat)').click()
+ assert js('openedFdc===171269')
+ print('Coach plain-milk catalog hit and miss, linked offline references and no diary write passed')
+
+ # Rich model reply, malformed fallback and literal HTML.
+ js("""window.Phone={ask:()=>{}};sessionKey='fake-test-key';go(8)""")
+ a.fill('#chatText','Give me a short workout warmup')
+ click('Send')
+ js("""aiResult(JSON.stringify({text:'Warm up gently',format:[
+ {kind:'heading',spans:[{text:'Warm up'}]},
+ {kind:'bullet',spans:[{text:'Walk for '},{text:'five minutes',bold:true,underline:true,tone:'accent'}]},
+ {kind:'bullet',spans:[{text:'Try easy movements',tone:'positive'},{text:' <img src=x onerror=alert(1)>'}]}
+ ]}))""")
+ reply=a.locator('.coachBubble').last
+ assert reply.get_by_role('heading',name='Warm up').is_visible()
+ assert reply.locator('li').count()==2 and reply.locator('.coachTone-accent u strong').inner_text()=='five minutes'
+ assert reply.locator('img').count()==0 and '<img src=x' in reply.inner_text()
+ a.emulate_media(color_scheme='dark')
+ assert reply.locator('.coachTone-accent').evaluate('el=>getComputedStyle(el).color')=='rgb(182, 199, 255)'
+ a.emulate_media(color_scheme='light')
+ assert reply.locator('.coachTone-accent').evaluate('el=>getComputedStyle(el).color')=='rgb(36, 56, 160)'
+ assert js("renderCoachText('Readable fallback',[{kind:'iframe',spans:[{text:'bad'}]}]).includes('Readable fallback')")
+
+
+ # Unsourced online answers remain useful and carry an explicit estimate label.
+ a.fill('#chatText','How many calories in homemade nut and seed crackers?')
+ click('Send')
+ js("aiResult(JSON.stringify({read:[{panel:'foodSearch',query:'homemade nut and seed crackers'}]}))")
+ a.wait_for_function("pending?.results.some(row=>row.panel==='foodSearch'&&row.value.length===0)")
+ js("aiResult(JSON.stringify({text:'For a 30 g serving, about 140–180 kcal assuming mostly nuts and seeds. Oil and flour change the estimate.'}))")
+ assert a.locator('.coachBubble').last.get_by_text('Typical estimate · no verified nutrition source',exact=True).is_visible()
+ assert not a.locator('.coachBubble').last.get_by_role('link').count()
+ assert js('D().food.length===foodBefore')
+ # Coach must stage a custom exercise for the existing confirmation flow.
+ a.fill('#chatText','Create a library exercise called Heel rock with chair')
+ click('Send')
+ js("""aiResult(JSON.stringify({text:'Review this new exercise.',actions:[{
+ kind:'createExercise',exercise:'Heel rock with chair',muscle:'calves',equipment:'body only',
+ level:'beginner',category:'stretching',instructions:'Hold a chair. Rock gently.'}]}))""")
+ assert js("!movementDB.some(row=>row[0]==='Heel rock with chair')")
+ click('Review proposal')
+ assert a.get_by_text('Hold a chair. Rock gently.',exact=True).is_visible()
+ click('Apply changes')
+ assert js("customExerciseRows().some(row=>row[0]==='Heel rock with chair')")
+ print('Rich replies, safe fallback and reviewed Coach exercise creation passed')
+
+ # Pick and create exercises through the workout form, then check persistence.
+ js("day=shift(today(),9);go(2)")
+ click('Add custom workout')
+ a.fill('#activity','Picker regression workout')
+ a.fill('#minutes','35')
+ a.fill('#workoutSearch','Pushups')
+ a.get_by_role('checkbox',name='Pushups',exact=True).check()
+ click('+ Create exercise')
+ a.fill('#exerciseName','Side wall hold')
+ a.select_option('#exerciseMuscle','shoulders')
+ a.fill('#exerciseInstructions','Hold steady beside a wall.')
+ click('Save to exercise library')
+ assert a.locator('#activity').input_value()=='Picker regression workout'
+ assert a.locator('#minutes').input_value()=='35'
+ assert a.locator('#selectedWorkoutMoves').inner_text().count('Side wall hold')==1
+ click('Schedule workout')
+ assert js("D().plan.moves.join('|')==='Pushups|Side wall hold' && D().plan.min===35")
+ a.reload()
+ assert js("customExerciseRows().some(row=>row[0]==='Side wall hold')&&movementDB.some(row=>row[0]==='Side wall hold')")
+
+ def swipe(row):
+  front=row.locator('.actionFront')
+  front.scroll_into_view_if_needed()
+  box=front.bounding_box()
+  x=box['x']+box['width']*.72
+  y=box['y']+box['height']*.5
+  a.mouse.move(x,y)
+  a.mouse.down()
+  a.mouse.move(x-135,y,steps=8)
+  a.mouse.up()
+  assert row.locator('.rowMore').get_attribute('aria-expanded')=='true'
+ js("go(2);openLibrary('move')")
+ a.fill('#libSearch','Side wall hold')
+ row=a.locator('#libList .actionRow').first
+ swipe(row)
+ assert js("customExerciseRows().some(row=>row[0]==='Side wall hold')")
+ row.get_by_role('button',name='Edit',exact=True).click()
+ a.fill('#exerciseName','Side wall balance hold')
+ click('Save to exercise library')
+ row=a.locator('#libList .actionRow').first
+ row.get_by_role('button',name='Actions for Side wall balance hold').press('Enter')
+ row.get_by_role('button',name='Delete',exact=True).click()
+ assert js("!customExerciseRows().some(row=>row[0]==='Side wall balance hold')")
+ js("closeSheet();day=today();go(1);window.foodBefore=D().food.length")
+ row=a.locator('.mealCard .actionRow').first
+ swipe(row)
+ assert js('D().food.length===foodBefore')
+ row.get_by_role('button',name='Edit',exact=True).click()
+ assert a.get_by_text('Edit entry',exact=True).is_visible()
+ js("closeSheet();D().sets=[{name:'Pushups',reps:10,kg:0}];go(2)")
+ row=a.locator('.dayLog .actionRow').first
+ touch=a.context.new_cdp_session(a)
+ front=row.locator('.actionFront')
+ front.scroll_into_view_if_needed()
+ box=front.bounding_box()
+ x=box['x']+box['width']*.7
+ y=box['y']+box['height']*.5
+ touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ for delta in (20,45,80,130):
+  touch.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x-delta,'y':y}]})
+ touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+ assert row.locator('.rowMore').get_attribute('aria-expanded')=='true'
+ assert js('setsOn(day).length===1')
+ row.get_by_role('button',name='Delete',exact=True).click()
+ assert js('setsOn(day).length===0')
+ js("go(1);openLibrary('dish')")
+ for row in js("Object.values(stapleFoods).filter(x=>x.dish[0].startsWith('PS')).map(x=>x.dish.slice(0,2))"):
+  ident,name=row
+  a.fill('#libSearch',name)
+  match=a.locator('#libList').get_by_role('button',name=name,exact=False).first
+  match.click()
+  image=a.locator('.dishHero img')
+  a.wait_for_function("document.querySelector('.dishHero img')?.naturalWidth===192")
+  assert image.get_attribute('src')=='foodphotos/food'+ident.lower()+'.webp'
+  assert image.get_attribute('alt')==name
+  click('‹ Foods')
+ assert not errors,errors
+ print('Workout picker, manual exercise persistence, swipe actions and 24 searchable matching illustrations passed')

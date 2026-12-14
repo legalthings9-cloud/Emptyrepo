@@ -6,7 +6,7 @@ D=$(mktemp -d)
 mkdir "$D/classes"
 "$B/aapt2" compile --dir res -o "$D/res.zip"
 "$B/aapt2" link -I "$J" --java "$D" --manifest AndroidManifest.xml -A assets -o "$D/base.apk" "$D/res.zip"
-java -jar "${ECJ:-/tmp/ecj.jar}" -1.8 -proc:none -bootclasspath "$J:$B/core-lambda-stubs.jar" -d "$D/classes" Main.java MealPhotoProvider.java FilterPolicy.java FilterRules.java FocusFilter.java AppGuard.java GuardPolicy.java StudyReminder.java StudyReader.java DailyUsage.java UsageReport.java FocusAlarm.java PaceWidget.java EveningReminder.java "$D/fit/pace/daily/R.java"
+java -jar "${ECJ:-/tmp/ecj.jar}" -1.8 -proc:none -bootclasspath "$J:$B/core-lambda-stubs.jar" -d "$D/classes" Main.java NvidiaCoachPolicy.java MealPhotoProvider.java FilterPolicy.java FilterRules.java FocusFilter.java AppGuard.java GuardPolicy.java StudyReminder.java StudyReader.java DailyUsage.java UsageReport.java FocusAlarm.java PaceWidget.java EveningReminder.java "$D/fit/pace/daily/R.java"
 "$B/d8" --min-api 28 --lib "$J" --output "$D" "$D"/classes/fit/pace/daily/*.class
 (cd "$D"; zip -q base.apk classes.dex)
 "$B/zipalign" -f 4 "$D/base.apk" "$D/aligned.apk"

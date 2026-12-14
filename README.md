@@ -1,12 +1,14 @@
-# Pace Fitness 3.5
+# Pace Fitness 3.6
 
-Open the 3.5 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
+Open the 3.6 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
 
-## Food artwork in 3.5
+## Food artwork and nutrition in 3.6
 
-All 1,079 dishes have a compact AI-generated illustration bundled offline as a 192 × 192 WebP. This replaces the mixed web photos and missing-image placeholders. Browsing food art makes no network requests and uses no Gemini or NVIDIA API quota. AI art is a visual cue, not a portion or nutrition estimate.
+All 1,103 dishes have a compact AI-generated illustration bundled offline as a 192 × 192 WebP. This replaces the mixed web photos and missing-image placeholders. Browsing food art makes no network requests and uses no Gemini or NVIDIA API quota. AI art is a visual cue, not a portion or nutrition estimate.
 
-See [food illustration notes](FOOD-PHOTOS.md) and [image coverage](FOOD-PHOTO-COVERAGE.csv).
+Use Everyday staples in Food Library to find plain milk, whey, unsweetened juice, curd, oats, cooked rice, lentils, fruit and vegetables. The [food data index](FOOD-DATA-INDEX.md) records their portions, nutrient data and illustration files.
+
+In Train, choose Add custom workout and search the exercise picker. Create exercise saves a new movement into the exercise library. Coach suggestions for new exercises use the existing review step. Swipe left or use the row’s actions button. Diary deletes require confirmation.
 
 Original Pace source uses [Apache 2.0](LICENSE). See [third-party notices](THIRD-PARTY.md) for data, artwork and library terms.
 
@@ -40,7 +42,7 @@ Open Settings → Health Connect to see import status, sync manually, or turn of
 
 ## NVIDIA NIM in 2.8
 
-In Settings, choose NVIDIA NIM under AI provider. Open NVIDIA NIM settings, enter an NVIDIA API key, and save. Pace uses Nemotron 3.5 Super VL with thinking disabled for meal scans and coaching. The AI form names the provider that receives the request. The meal estimate opens an editable serving review before the diary changes.
+In Settings, choose NVIDIA NIM under AI provider. Open NVIDIA NIM settings, enter an NVIDIA API key, and save. Pace uses Nemotron 3.5 Super VL with thinking enabled for Coach requests. The AI form names the provider that receives the request. The meal estimate opens an editable serving review before the diary changes.
 
 The NVIDIA key is kept for the current session unless Remember NVIDIA key is selected. That option stores it in a separate Android Keystore–encrypted preference. To switch back, choose Gemini and save. To remove the NVIDIA key, clear its field and save with Gemini selected. NVIDIA account access, quotas and any charges depend on your NVIDIA plan.
 
@@ -97,7 +99,7 @@ Use Focus → Block → Block both in reader. Open YouTube web or Instagram web 
 
 ## Installation and data
 
-The 3.5 Standard APK has the same signing certificate and package ID as the Pace Fitness 3.4 APK supplied in this chat. Install over 3.4 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
+The 3.6 Standard APK uses the same signing certificate and package ID as Pace Fitness 3.5 Standard. Install over 3.5 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
 
 ## Which edition to install
 

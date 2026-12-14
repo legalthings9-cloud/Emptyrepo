@@ -4315,5 +4315,29 @@ const foodPhotos = {
  "PW102": {
   "asset": "foodpw102.webp",
   "generated": true
- }
+ },
+ "PS001": {"asset": "foodps001.webp", "generated": true},
+ "PS002": {"asset": "foodps002.webp", "generated": true},
+ "PS003": {"asset": "foodps003.webp", "generated": true},
+ "PS004": {"asset": "foodps004.webp", "generated": true},
+ "PS005": {"asset": "foodps005.webp", "generated": true},
+ "PS006": {"asset": "foodps006.webp", "generated": true},
+ "PS007": {"asset": "foodps007.webp", "generated": true},
+ "PS008": {"asset": "foodps008.webp", "generated": true},
+ "PS009": {"asset": "foodps009.webp", "generated": true},
+ "PS010": {"asset": "foodps010.webp", "generated": true},
+ "PS011": {"asset": "foodps011.webp", "generated": true},
+ "PS012": {"asset": "foodps012.webp", "generated": true},
+ "PS013": {"asset": "foodps013.webp", "generated": true},
+ "PS014": {"asset": "foodps014.webp", "generated": true},
+ "PS015": {"asset": "foodps015.webp", "generated": true},
+ "PS016": {"asset": "foodps016.webp", "generated": true},
+ "PS017": {"asset": "foodps017.webp", "generated": true},
+ "PS018": {"asset": "foodps018.webp", "generated": true},
+ "PS019": {"asset": "foodps019.webp", "generated": true},
+ "PS020": {"asset": "foodps020.webp", "generated": true},
+ "PS021": {"asset": "foodps021.webp", "generated": true},
+ "PS022": {"asset": "foodps022.webp", "generated": true},
+ "PS023": {"asset": "foodps023.webp", "generated": true},
+ "PS024": {"asset": "foodps024.webp", "generated": true}
 };
