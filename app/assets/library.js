@@ -59,6 +59,7 @@ function dishArt(i,detail=false){
 function photoCredit(id){
  const photo=foodPhotos[id]
  if(!photo)return '<small>Photo unavailable for this dish.</small>'
+ if(photo.generated)return '<small class="generatedFoodLabel">AI-generated illustration. Appearance and serving may vary.</small>' 
  return '<details class="dishCredit"><summary>Photo credit</summary><small>'+esc(photo.author)+' · '+esc(photo.license)+
   '<br>'+esc(photo.source)+(photo.licenseUrl?'<br>'+esc(photo.licenseUrl):'')+'</small></details>'
 }

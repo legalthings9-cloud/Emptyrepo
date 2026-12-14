@@ -940,3 +940,12 @@ with sync_playwright() as p:
  assert a.get_by_text('Photo unavailable for this dish.').is_visible()
  assert not errors,errors
  print('Food photo assets, source credits and missing-photo state passed')
+ # Locally bundled AI illustrations and licensed WebP photos
+ js("closeSheet();go(1);dishDetail(dishes.findIndex(row=>row[0]==='P35'))")
+ a.wait_for_function("document.querySelector('.dishHero img')?.naturalWidth>0")
+ assert a.locator('.dishHero img').get_attribute('src')=='foodphotos/foodp35.webp'
+ assert a.get_by_text('AI-generated illustration. Appearance and serving may vary.').is_visible()
+ assert js("Object.values(foodPhotos).filter(i=>i.generated).length===96 && Object.keys(foodPhotos).length===316")
+ assert js("Object.values(foodPhotos).every(i=>/^food[a-z0-9]+\\.webp$/.test(i.asset))")
+ assert not errors,errors
+ print('Offline WebP artwork, generated labels and verified-photo coverage passed')

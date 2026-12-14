@@ -1,6 +1,6 @@
 # Food photo credits
 
-Photos were matched by dish and visually reviewed. They show representative preparations, including accompanying sides in some cases. Copies were resized and encoded as JPEG.
+Photos were matched by dish and visually reviewed. They show representative preparations, including accompanying sides in some cases. Copies were resized and encoded as WebP. AI illustrations are labeled separately in the app and coverage list.
 
 | Food | Source | Creator | License |
 | --- | --- | --- | --- |

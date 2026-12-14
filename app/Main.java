@@ -44,8 +44,8 @@ public class Main extends Activity {
     String u=r.getUrl().toString();
     if(u.startsWith(ROOT)){
      String f=u.substring(ROOT.length());
-     if(f.matches("[a-z]+[.](html|js|css|ttf|png)")||f.matches("foodphotos/food[a-z0-9]+[.]jpg"))try{
-      return new WebResourceResponse(f.endsWith("jpg")?"image/jpeg":f.endsWith("png")?"image/png":f.endsWith("js")?"application/javascript":f.endsWith("css")?"text/css":f.endsWith("ttf")?"font/ttf":"text/html","UTF-8",getAssets().open(f));
+     if(f.matches("[a-z]+[.](html|js|css|ttf|png)")||f.matches("foodphotos/food[a-z0-9]+[.]webp"))try{
+      return new WebResourceResponse(f.endsWith("webp")?"image/webp":f.endsWith("png")?"image/png":f.endsWith("js")?"application/javascript":f.endsWith("css")?"text/css":f.endsWith("ttf")?"font/ttf":"text/html","UTF-8",getAssets().open(f));
      }catch(IOException ignored){}
     }
     return new WebResourceResponse("text/plain","UTF-8",null);

@@ -15,4 +15,4 @@ fi
 sed -i 's/fit\.pace\.daily/fit.pace.study/g;s/android:label="Pace"/android:label="Pace Fitness"/' AndroidManifest.xml *.java
 sed -i 's|fit/pace/daily|fit/pace/study|g' build.sh
 bash build.sh
-cp ../Pace.apk "$OLDPWD/Pace-Fitness-3.3${suffix}.apk"
+cp ../Pace.apk "$OLDPWD/Pace-Fitness-3.4${suffix}.apk"
