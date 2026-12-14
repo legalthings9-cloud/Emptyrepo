@@ -1,8 +1,7 @@
-# Pace Fitness 3.4 Standard
+# Pace Fitness 3.5 Standard
 
-- Adds 96 offline AI-generated food illustrations. Food details label generated images.
-- Compresses all 220 existing food photographs and the new illustrations as WebP.
-- Shows a placeholder for the remaining 763 entries.
-- Browsing the food library uses no AI quota or network data.
+- Replaces mixed web photos and missing placeholders with AI-generated illustrations for all 1,079 foods.
+- Bundles 192 × 192 WebP images locally; no image API key, network request, or AI quota is used to browse them.
+- The complete image set adds about 4.8 MB of WebP artwork.
 
-Install over Pace 3.3 to keep your journal. The APK uses the existing Pace signing certificate. The source contains no signing keys or API credentials.
+Install over Pace 3.4 to keep your journal. The APK uses the existing Pace signing certificate. The source contains no signing keys or API credentials.

@@ -1,12 +1,12 @@
-# Pace Fitness 3.4
+# Pace Fitness 3.5
 
-Open the 3.4 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
+Open the 3.5 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
 
-## Food artwork in 3.4
+## Food artwork in 3.5
 
-Pace bundles 220 credited photos and 96 AI-generated illustrations. The other 763 entries show a placeholder. Food details label AI illustrations. Images use compact WebP files and load locally. Browsing the library uses no network traffic or AI quota. Meal scan and Coach requests use the selected provider when sent.
+All 1,079 dishes have a compact AI-generated illustration bundled offline as a 192 × 192 WebP. This replaces the mixed web photos and missing-image placeholders. Browsing food art makes no network requests and uses no Gemini or NVIDIA API quota. AI art is a visual cue, not a portion or nutrition estimate.
 
-See [photo credits](FOOD-PHOTOS.md) and [image coverage](FOOD-PHOTO-COVERAGE.csv).
+See [food illustration notes](FOOD-PHOTOS.md) and [image coverage](FOOD-PHOTO-COVERAGE.csv).
 
 Original Pace source uses [Apache 2.0](LICENSE). See [third-party notices](THIRD-PARTY.md) for data, artwork and library terms.
 
@@ -97,7 +97,7 @@ Use Focus → Block → Block both in reader. Open YouTube web or Instagram web 
 
 ## Installation and data
 
-The 3.4 Standard APK has the same signing certificate and package ID as the Pace Fitness 3.3 APK supplied in this chat. Install over 3.3 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
+The 3.5 Standard APK has the same signing certificate and package ID as the Pace Fitness 3.4 APK supplied in this chat. Install over 3.4 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
 
 ## Which edition to install
 

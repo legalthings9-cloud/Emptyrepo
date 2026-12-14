@@ -931,21 +931,19 @@ with sync_playwright() as p:
  assert js("D().food[0].name==='Manually changed food'")
  assert not errors,errors
  print('All Coach record defaults, opt-out persistence, local diary dates, reviewed edits and stale-entry protection passed')
- # Dish-specific photo and separate missing-photo state
+ # Food illustration and complete catalog coverage
  js("closeSheet();go(1);dishDetail(dishes.findIndex(row=>row[1]==='Masala dosa'))")
  a.wait_for_function("document.querySelector('.dishHero img')?.naturalWidth>0")
- assert js("$('.dishCredit').textContent.includes('commons.wikimedia.org')")
- js("dishDetail(dishes.findIndex(row=>!foodPhotos[row[0]]))")
- assert a.locator('.dishHero .dishPhotoMissing').count()==1
- assert a.get_by_text('Photo unavailable for this dish.').is_visible()
+ assert a.get_by_text('AI-generated illustration. Appearance and serving may vary.').is_visible()
+ assert js("Object.keys(foodPhotos).length===dishes.length && dishes.every(row=>foodPhotos[row[0]]?.generated)")
  assert not errors,errors
- print('Food photo assets, source credits and missing-photo state passed')
- # Locally bundled AI illustrations and licensed WebP photos
+ print('Food illustration assets and full-catalog coverage passed')
+ # Locally bundled AI illustrations for every dish
  js("closeSheet();go(1);dishDetail(dishes.findIndex(row=>row[0]==='P35'))")
  a.wait_for_function("document.querySelector('.dishHero img')?.naturalWidth>0")
  assert a.locator('.dishHero img').get_attribute('src')=='foodphotos/foodp35.webp'
  assert a.get_by_text('AI-generated illustration. Appearance and serving may vary.').is_visible()
- assert js("Object.values(foodPhotos).filter(i=>i.generated).length===96 && Object.keys(foodPhotos).length===316")
+ assert js("Object.values(foodPhotos).filter(i=>i.generated).length===1079 && Object.keys(foodPhotos).length===1079")
  assert js("Object.values(foodPhotos).every(i=>/^food[a-z0-9]+\\.webp$/.test(i.asset))")
  assert not errors,errors
- print('Offline WebP artwork, generated labels and verified-photo coverage passed')
+ print('Offline WebP artwork, generated labels and complete food coverage passed')
