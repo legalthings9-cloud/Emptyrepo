@@ -1,0 +1,10 @@
+*.apk
+*.apks
+*.jks
+*.keystore
+*.pass
+.env
+.env.*
+__pycache__/
+*.class
+*.zip

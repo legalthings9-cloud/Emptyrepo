@@ -1,0 +1,1080 @@
+id,name,photo_status,source
+ASC001,Hot tea (Garam Chai),pending,
+ASC002,Instant coffee,pending,
+ASC003,Espreso coffee,pending,
+ASC004,Iced tea,photo,https://commons.wikimedia.org/wiki/File:Iced_Tea_from_flickr.jpg
+ASC005,Raw mango drink (Aam panna),photo,https://commons.wikimedia.org/wiki/File:Keri_Ka_Sharbat.JPG
+ASC006,Fruit Punch (with fresh juices),pending,
+ASC007,Fruit Punch (with squashes),pending,
+ASC008,Lemonade,photo,https://commons.wikimedia.org/wiki/File:Lemonade_-_27682817724.jpg
+ASC009,Lem-o-gin,pending,
+ASC010,Cumin infused water (Jeere/Zeere ka pani),pending,
+ASC011,Coco pine cooler,pending,
+ASC012,Summer cooler,pending,
+ASC014,Hot cocoa,photo,"https://commons.wikimedia.org/wiki/File:After_The_St._Patrick%27s_Parade_Late_Lunch_@_Lemon,_Dawson_Street,_Dublin,_Rep._Of_Ireland_A_Fine_Tradition!_(6992614913).jpg"
+ASC015,Cold coffee with ice cream,pending,
+ASC016,Banana milkshake (Kele milkshake),pending,
+ASC017,Mango milkshake (Aam milkshake),pending,
+ASC018,Pineapple milkshake (Ananas milkshake),pending,
+ASC019,Orange milkshake (Narangi milkshake),pending,
+ASC020,Egg nog,photo,https://commons.wikimedia.org/wiki/File:Eggnog2.jpg
+ASC021,Sweet Lassi (Meethi lassi),pending,
+ASC022,Lassi (salted),photo,https://commons.wikimedia.org/wiki/File:Salt_lassi.jpg
+ASC023,Cheese and chilli sandwich,pending,
+ASC024,Egg sandwich (Ande ka sandwich),photo,https://commons.wikimedia.org/wiki/File:Egg_Sandwich.jpg
+ASC025,Cucumber sandwich (Kheere ka sandwich),photo,https://commons.wikimedia.org/wiki/File:Cucumber_sandwiches_(8768307255).jpg
+ASC026,Cheese and pineapple sandwich (Cheese aur ananas ka sandwich),pending,
+ASC027,Cheese and tomato sandwich (Cheese aur tamatar ke sandwich),pending,
+ASC028,Chicken sandwich,photo,https://commons.wikimedia.org/wiki/File:Chicken_salad_sandwich_01.jpg
+ASC029,Peanut and tomato sandwich (Moongfali aur tamatar ka sandwich),pending,
+ASC030,Rainbow sandwich,pending,
+ASC031,Club sandwich,photo,https://commons.wikimedia.org/wiki/File:Club_sandwich_at_Caf%C3%A9_Picnic.jpg
+ASC032,Vegetarian club sandwich,pending,
+ASC033,Pin wheel sandwich,pending,
+ASC034,Carrot apple sandwich (Gajar aur seb ka sandwich),pending,
+ASC035,Salami sandwich,pending,
+ASC036,Vegetable and mayonnaise sandwich,pending,
+ASC037,Egg and tomato sandwich (Ande aur tamatar ka sandwich),pending,
+ASC038,Sweet open sandwich,pending,
+ASC039,Mushroom and cheese sandwich (toasted),pending,
+ASC040,Cheese and tomato sandwich (toasted) (Cheese aur tamatar ke sandwich (toasted)),pending,
+ASC041,Pea potato sandwich (toasted) (Matar aloo ka sandwich),pending,
+ASC042,Paneer pea sandwich (toasted) (Paneer matar ka sandwich),pending,
+ASC043,Chicken sandwich (toasted),pending,
+ASC044,Pea keema sandwich (toasted) (Matar aur keema ka sandwich),pending,
+ASC045,Classic club sandwich,pending,
+ASC047,Cracked wheat porridge (Meetha daliya),pending,
+ASC048,Semolina porridge (Suji/Rava daliya),photo,https://commons.wikimedia.org/wiki/File:Griessbrei.jpg
+ASC050,Oatmeal Porridge,pending,
+ASC051,Cornflakes with milk,pending,
+ASC052,Rice flakes (Chiwda/Aval),pending,
+ASC053,Wheat flakes,pending,
+ASC054,Murmura (Puffed rice),pending,
+ASC055,Puffed wheat (Murmure/Moori),pending,
+ASC056,Boiled egg (Ubla anda),photo,https://commons.wikimedia.org/wiki/File:Soft-boiled-egg.jpg
+ASC057,Fried Egg,photo,https://commons.wikimedia.org/wiki/File:Fried_Egg_2.jpg
+ASC058,Poached egg,photo,https://commons.wikimedia.org/wiki/File:Fog_Eater_Cafe_-_April_2023_-_Sarah_Stierch_04.jpg
+ASC059,Scrambled egg (Ande ki bhurji),photo,https://commons.wikimedia.org/wiki/File:Scrambed_eggs.jpg
+ASC060,Baked egg,photo,https://commons.wikimedia.org/wiki/File:Oeuf_cocotte.jpg
+ASC061,Plain omelette/omlet,pending,
+ASC062,Stuffed egg omelette/omlet,pending,
+ASC063,Pancake,photo,https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg
+ASC064,Keema pancake,pending,
+ASC065,Vegetable pancake,pending,
+ASC066,Jam and fruit pancake,pending,
+ASC067,Khoa and coconut pancake,pending,
+ASC068,Brown stock,pending,
+ASC069,Vegetable stock,pending,
+ASC070,Chicken stock,pending,
+ASC079,Clear tomato soup (Tamatar ka soup),pending,
+ASC080,Lentil soup,photo,https://commons.wikimedia.org/wiki/File:EgFoodLentilSoup.jpg
+ASC081,Chicken consomme (Clear chicken soup),pending,
+ASC082,Cream of tomato soup,pending,
+ASC083,Cream of green peas soup,pending,
+ASC084,Cream of spinach soup,pending,
+ASC085,Cream of mixed vegetable soup,pending,
+ASC086,Cream of mushroom soup,photo,https://commons.wikimedia.org/wiki/File:Cream_mushroom_soup_3.jpg
+ASC087,Chicken sweet corn soup,pending,
+ASC088,Minestrone soup,photo,https://commons.wikimedia.org/wiki/File:Minestrone_soup_(5).jpg
+ASC089,Egg drop soup,photo,https://commons.wikimedia.org/wiki/File:5-Minute_Egg_Drop_Soup-5_(32079790121).jpg
+ASC091,French onion soup,photo,https://commons.wikimedia.org/wiki/File:Soupe_%C3%A0_l%27oignon.jpg
+ASC092,Hot and sour soup,photo,https://commons.wikimedia.org/wiki/File:Ping_SJ_hot_%26_sour_soup.JPG
+ASC093,Talaumein soup,pending,
+ASC094,Cold cucumber soup (Thanda kheere ka soup),pending,
+ASC095,Cold summer garden soup,pending,
+ASC096,Chapati/Roti,photo,https://commons.wikimedia.org/wiki/File:2_Chapati_warm_and_ready_to_be_eaten.jpg
+ASC097,Plain parantha/paratha,pending,
+ASC098,Potato parantha/paratha (Aloo ka parantha/paratha),pending,
+ASC099,Radish parantha/paratha (Mooli ka parantha/paratha),pending,
+ASC100,Cauliflower parantha/paratha (Phoolgobhi ka parantha/paratha),pending,
+ASC101,Dal parantha/paratha,pending,
+ASC102,Sprouted moong parantha/paratha,pending,
+ASC103,Pea parantha/paratha (Matar ka parantha/paratha),pending,
+ASC104,Keema parantha/paratha,pending,
+ASC105,Paneer parantha/paratha,pending,
+ASC106,Besan and spinach parantha/paratha (Besan aur palak ka parantha/paratha),pending,
+ASC112,Tandoori parantha/paratha,pending,
+ASC113,Boiled rice (Uble chawal),photo,https://commons.wikimedia.org/wiki/File:Meshi_001.jpg
+ASC114,Plain pulao,pending,
+ASC115,Mixed vegetable pulao,pending,
+ASC116,Mushroom pulao,pending,
+ASC117,Sprouted moong pulao,pending,
+ASC119,Peanut pulao,pending,
+ASC120,Navratan pulao,pending,
+ASC121,Green chickpeas pulao (Choliya pulao/Hare chane ka pulao),pending,
+ASC122,Mutton biryani/biriyani,pending,
+ASC123,Vegetable biryani/biriyani,pending,
+ASC124,"Lemon rice (Pulihora, Elumichai sadam, Chitranna)",photo,https://commons.wikimedia.org/wiki/File:Chitranna_and_Payasa.jpg
+ASC125,Sweet rice (Meethe chawal),pending,
+ASC126,Curd rice (Dahi bhaat/Dahi chawal/ Perugu annam/Daddojanam/Thayir saadam),photo,https://commons.wikimedia.org/wiki/File:Curd_Rice.jpg
+ASC127,Tamarind rice (Chintapandu pulihora/Puliyodharai/Puli sadam/Huli anna),photo,https://commons.wikimedia.org/wiki/File:Pulihara.JPG
+ASC128,Spanish rice,photo,https://commons.wikimedia.org/wiki/File:Mexican_rice_144235.jpg
+ASC129,Chinese fried rice,photo,https://commons.wikimedia.org/wiki/File:Chinese_fried_rice.jpg
+ASC133,Macroni cheese pie,pending,
+ASC134,Vegetable chowmein,pending,
+ASC135,Chicken chowmein,pending,
+ASC136,Cheese noodle ring,pending,
+ASC138,Penne platter,pending,
+ASC139,Pasta hot pot,pending,
+ASC140,Chicken lasagne,pending,
+ASC141,Fettuccine with spinach sauce,pending,
+ASC142,Naan,photo,https://commons.wikimedia.org/wiki/File:Annapurna_Naan.jpg
+ASC144,Idli,pending,
+ASC146,Masala dosa,photo,https://commons.wikimedia.org/wiki/File:Masala_Dosa_2023.jpg
+ASC147,Semolina dosa (Suji/Rava dosa),pending,
+ASC149,Paneer kaathi roll,pending,
+ASC150,Makki ki roti,photo,https://commons.wikimedia.org/wiki/File:Makki_Di_Roti.JPG
+ASC151,Washed moong dal (Dhuli moong ki dal),pending,
+ASC152,Washed urad dal (Dhuli urad ki dal),pending,
+ASC153,Split bengal gram with bottle gourd (Channa dal with ghiya/lauki),pending,
+ASC154,Dry washed urad,pending,
+ASC155,Mixed dal,pending,
+ASC156,Whole moong (Moong ki dal),pending,
+ASC157,Whole masoor (Masoor ki dal),pending,
+ASC158,Whole moth (Moth ki dal),pending,
+ASC159,Whole urad (Urad ki dal),pending,
+ASC160,Moti mahal dal (Urad rajmah mix dal),pending,
+ASC161,Black channa curry/Bengal gram curry (Kale chane ki curry),pending,
+ASC162,Chickpeas curry (Safed channa curry),pending,
+ASC163,Lobia curry,pending,
+ASC164,Soyabean curry,pending,
+ASC165,Kidney bean curry (Rajmah curry),pending,
+ASC167,Sambar,pending,
+ASC169,Khatta channa,pending,
+ASC170,Sprouted moong dal chat,pending,
+ASC171,Potato cauliflower (Aloo gobhi),photo,https://commons.wikimedia.org/wiki/File:Aloo_Ghobi.jpg
+ASC172,Potato capsicum (Shimla mirch aloo),pending,
+ASC173,Cabbage and peas (Pattagobhi aur matar),pending,
+ASC174,Carrot and fenugreek leaves (Gajar methi),pending,
+ASC175,Potato fenugreek (Aloo methi),pending,
+ASC177,Brinjal bhartha (Baingan ka bhartha),pending,
+ASC178,Dry potato (Sookhe aloo),pending,
+ASC179,Beans with coconut (Nariyal aur sem/phali; Beans thoran),pending,
+ASC180,Cauliflower with coconut (Nariyal ke saath phoolgobhi),pending,
+ASC181,Carrot and cabbage with coconut (Nariyal ke saath pattagobhi aur gajar),pending,
+ASC182,Raw turnip with coconut,pending,
+ASC183,Raw papaya with coconut (Papaya thoran),pending,
+ASC184,Stuffed okra (Bharwa bhindi),pending,
+ASC185,Stuffed round gourd (Bharwa tinde),pending,
+ASC186,Stuffed capsicum (Bharwa shimla mirch),pending,
+ASC187,Stuffed brinjal (Bharwa baingan),pending,
+ASC189,Stuffed tomatoes (Bharwa tamatar),pending,
+ASC190,Pea potato curry (Aloo matar),pending,
+ASC191,Pea paneer curry (Matar paneer),photo,https://commons.wikimedia.org/wiki/File:Matar_paneer_dish.jpg
+ASC192,Pea mushroom curry (Matar mushroom),pending,
+ASC193,Pea curry (Matar ki sabzi),pending,
+ASC194,Pea vadi curry,pending,
+ASC195,Paneer curry,pending,
+ASC196,Lotus stem curry (Kamal kakdi curry),pending,
+ASC197,Gravy for kofta,pending,
+ASC208,Baked vegetables,pending,
+ASC209,Cauliflower musallam (Phoolgobhi musallam),pending,
+ASC210,Baked vegetables with spinach,pending,
+ASC211,Baked potato with skin,pending,
+ASC212,Shepherd's pie (vegetarian),pending,
+ASC213,Baked brinjal in tomato sauce,pending,
+ASC215,Spinach paneer (Palak paneer),photo,https://commons.wikimedia.org/wiki/File:Palakpaneer_Rayagada_Odisha_0009.jpg
+ASC217,Sarson ka saag,photo,https://commons.wikimedia.org/wiki/File:Saagroti.jpg
+ASC219,Avial,photo,https://commons.wikimedia.org/wiki/File:Ayiyal.jpg
+ASC220,Al yakhani,pending,
+ASC221,Shahi paneer,photo,https://commons.wikimedia.org/wiki/File:Shahi_panner.jpg
+ASC222,Paneer in butter sauce,pending,
+ASC223,Methi malai paneer,pending,
+ASC226,Kadhai Paneer,pending,
+ASC227,Roghan josh,photo,https://commons.wikimedia.org/wiki/File:Rogan_Josh_Kashmiri.jpg
+ASC228,Spinach mutton (Palak mutton),pending,
+ASC229,Pea keema curry (Matar keema ki sabzi),pending,
+ASC230,Keema kofta curry,pending,
+ASC231,Kashmiri mutton koftas (Gushtaba),photo,https://commons.wikimedia.org/wiki/File:Goshtaba_wazwan.jpg
+ASC232,Mutton yakhni,pending,
+ASC233,Chicken yakhni,pending,
+ASC234,Mutton do piaza,pending,
+ASC239,Shepherd's pie (with minced meat),photo,https://commons.wikimedia.org/wiki/File:Homerton_College_-_Shepherd%27s_pie_(cropped).jpg
+ASC240,Chicken curry,pending,
+ASC241,Tandoori chicken,photo,https://commons.wikimedia.org/wiki/File:Chickentandoori.jpg
+ASC242,Butter chicken,photo,https://commons.wikimedia.org/wiki/File:Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg
+ASC244,Chilli chicken,photo,https://commons.wikimedia.org/wiki/File:Chicken_Chilli.JPG
+ASC245,Fried chicken with tomato sauce (Fried chicken tamatar ki chutney kay saath),pending,
+ASC246,Fish curry (Machli curry),photo,https://commons.wikimedia.org/wiki/File:Ilish_fish_curry_in_Bangladesh_.jpg
+ASC250,Baked fish with cheese sauce,pending,
+ASC251,Fish tikka,pending,
+ASC252,Tandoori fish,pending,
+ASC253,"Paneer, apple and pineapple salad",pending,
+ASC254,Russian salad,photo,https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BB%D0%B0%D1%82_%D0%9E%D0%BB%D0%B8%D0%B2%D1%8C%D0%B5_03.jpg
+ASC255,Pasta salad,photo,https://commons.wikimedia.org/wiki/File:Pasta_salad_closeup.JPG
+ASC256,Deviled egg,pending,
+ASC257,Hawain salad,pending,
+ASC258,Mixed pulse and vegetable salad,pending,
+ASC259,Sprouted moong salad,pending,
+ASC260,Tossed salad,pending,
+ASC261,Mixed vegetable salad with curd sauce,pending,
+ASC262,Potato salad (Aloo ka salaad),photo,https://commons.wikimedia.org/wiki/File:Potato_salad_(1).jpg
+ASC263,Waldroff salad,pending,
+ASC264,Coleslaw,photo,https://commons.wikimedia.org/wiki/File:2015-12-20_Spitzkohlsalat_mit_M%C3%B6hren_anagoria.JPG
+ASC265,Fruit salad (Phalon ka salaad),photo,https://commons.wikimedia.org/wiki/File:Fruktsallad_(Fruit_salad).jpg
+ASC269,Tomato onion raita (Tamatar aur pyaaz ka raita),pending,
+ASC270,Peanut raita (Mungfali ka raita),pending,
+ASC271,Sprouted moong raita,pending,
+ASC272,Bottle gourd raita (Ghiya/Lauki ka raita),pending,
+ASC273,Cucumber raita (Kheere ka raita),photo,https://commons.wikimedia.org/wiki/File:Cucumber-raita.jpg
+ASC274,Carrot and spinach raita (Gajar aur palak ka raita),pending,
+ASC275,Mint raita (Pudinay ka raita),pending,
+ASC276,Potato raita (Aloo ka raita),pending,
+ASC278,Sweet raita (Meetha raita),pending,
+ASC281,Saunth/Sonth chutney with tamarind/imli,pending,
+ASC282,Rice kheer (Chawal ki kheer),pending,
+ASC283,Makhana kheer,pending,
+ASC285,Vermicelli kheer (Semiya/Seviyan ki kheer),pending,
+ASC286,Semolina kheer (Suji/Rava kheer),pending,
+ASC287,Paneer kheer,pending,
+ASC288,Cabbage kheer (Pattagobhi ki kheer),pending,
+ASC289,Carrot kheer (Gajar ki kheer),pending,
+ASC290,Cauliflower kheer (Phoolgobhi ki kheer),pending,
+ASC291,Moong dal kheer,pending,
+ASC292,Phirni,photo,https://commons.wikimedia.org/wiki/File:Firni_Or_Phirni.jpg
+ASC293,Semolina halwa (Suji ka halwa),pending,
+ASC294,Shahi suji halwa,pending,
+ASC295,Carrot halwa (Gajar ka halwa),photo,https://commons.wikimedia.org/wiki/File:Cuisine_(268)_44.jpg
+ASC296,Egg halwa (Ande ka halwa),pending,
+ASC297,Potato halwa (Aloo ka halwa),pending,
+ASC298,Pumpkin halwa (Kaddu ka halwa),pending,
+ASC299,Moong dal halwa,photo,https://commons.wikimedia.org/wiki/File:Moong_dal_ka_halwa.jpg
+ASC300,Caramel custard (steamed),photo,https://commons.wikimedia.org/wiki/File:Cremecaramel.jpg
+ASC301,Baked custard,pending,
+ASC302,Soft Custard (stirred),pending,
+ASC304,Chocolate ice cream,pending,
+ASC305,Mango ice cream,pending,
+ASC307,Fruit Ice cream (Phalon ka Ice cream),pending,
+ASC308,Caramel ice cream,pending,
+ASC309,Lemon souffle,pending,
+ASC310,Orange souffle,pending,
+ASC311,Vanilla souffle,pending,
+ASC312,Chocolate souffle,pending,
+ASC313,Pineapple souffle,pending,
+ASC314,Apple mousse,pending,
+ASC315,Rich chocolate mousse,pending,
+ASC316,Mango mousse,pending,
+ASC317,Orange and pineapple cream,pending,
+ASC318,Charlotte rousse,pending,
+ASC319,Triffle pudding,pending,
+ASC320,Snow flakes pudding,pending,
+ASC321,Kulfi,photo,https://commons.wikimedia.org/wiki/File:Matka_kulfi.jpg
+ASC322,Steamed orange pudding,pending,
+ASC323,Meringue and rice pudding,pending,
+ASC324,Cheese pudding,photo,https://commons.wikimedia.org/wiki/File:Cheesepudding.JPG
+ASC325,Chocolate pudding,photo,"https://commons.wikimedia.org/wiki/File:2020-03-08_23_43_19_Jell-O_chocolate_pudding_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg"
+ASC326,Bread and butter pudding,photo,https://commons.wikimedia.org/wiki/File:Bread_pudding_June_2020.jpg
+ASC327,Queen of pudding,pending,
+ASC328,Pineapple upside down pudding,pending,
+ASC329,Date and nut pie,pending,
+ASC330,Stewed apple with custard,pending,
+ASC331,Apple snowballs,pending,
+ASC332,Hot orange souffle,pending,
+ASC333,Hot chocolate souffle,pending,
+ASC334,Hot vanilla souffle,pending,
+ASC335,Plain burfi (Burfi),pending,
+ASC336,Coconut burfi (Nariyal ki burfi),pending,
+ASC337,Bottle gourd burfi (Ghiya/Lauki burfi),pending,
+ASC338,Chocolate burfi,pending,
+ASC339,Cashewnut burfi (Kaju burfi/Kaju katli),photo,https://commons.wikimedia.org/wiki/File:Kaju_katli_sweet.jpg
+ASC340,Gram flour burfi (Besan burfi),pending,
+ASC341,Semolina ladoo with khoya (Suji/Rava aur khoye ke ladoo ),pending,
+ASC342,Semolina ladoo with coconut (Suji/Rava aur nariyal ke ladoo ),pending,
+ASC343,Gram flour ladoo (Besan ladoo),pending,
+ASC344,Sesame ladoo (Til ke ladoo),pending,
+ASC345,Chenna murki,pending,
+ASC346,Milk cake,pending,
+ASC350,Shahi tukre,pending,
+ASC376,Cheese pizza,pending,
+ASC381,Paneer shaslik/tikka,pending,
+ASC382,Peanut brittle (Moongfali ki chikki),photo,https://commons.wikimedia.org/wiki/File:Golden_peanut_brittle_cracked_on_a_serving_dish.jpg
+ASC384,Dry mango chutney (Sookhe aam ki chutney),pending,
+ASC385,Peanut chutney (Mungfali ki chutney),pending,
+ASC386,Coconut chutney (Nariyal ki chutney),photo,https://commons.wikimedia.org/wiki/File:Coconut_Chutney_-_Home_Made.JPG
+ASC387,Mint and coriander chutney (Pudinay aur dhaniye ki chutney),pending,
+ASC395,Custard tart,photo,https://commons.wikimedia.org/wiki/File:Custard_tart_emerging_from_wrapper.jpg
+ASC396,Lemon tart,photo,https://commons.wikimedia.org/wiki/File:Lemon_tart_-_star5112.jpg
+ASC397,Jam tart,photo,https://commons.wikimedia.org/wiki/File:Jam_tarts_(5110926065).jpg
+ASC398,Orange cream tart,pending,
+ASC399,Pineapple tart,photo,https://commons.wikimedia.org/wiki/File:Tat_nanas_(Pineapple_tart)_20230425_084201.jpg
+ASC400,Cheese and mushroom tart,pending,
+ASC401,Cottage cheese pie,pending,
+ASC402,Minced meat pie,pending,
+ASC403,Apple cinnamon pie,pending,
+ASC404,Lemon meringue pie,photo,https://commons.wikimedia.org/wiki/File:LemonMerangePie.jpg
+ASC405,Chocolate meringue pie,pending,
+ASC407,Cream puffs,photo,https://commons.wikimedia.org/wiki/File:Paris_2e_-_Rue_Vivienne_-_Restaurant_Le_Vaudeville_-_Profiteroles_au_chocolat.jpg
+ASC408,Chocolate eclairs,pending,
+ASC411,Minced meat patties,pending,
+ASC412,Cheese patties,pending,
+ASC413,Hot cheese souffle,pending,
+ASC414,Hot potato souffle,pending,
+ASC415,Hot fish souffle,pending,
+ASC416,Hot spinach souffle,pending,
+ASC417,Plain cream cake,pending,
+ASC418,Apple cake (Seb ka cake),photo,https://commons.wikimedia.org/wiki/File:Apple_juicy_cake_(2).jpg
+ASC419,Marble cake,photo,https://commons.wikimedia.org/wiki/File:Marmorkuchen.jpg
+ASC420,Chocolate cake,photo,https://commons.wikimedia.org/wiki/File:Chocolate_fudge_cake.jpg
+ASC421,Orange cake,pending,
+ASC422,Fruit Loaf,pending,
+ASC423,Banana cake (Kele ka cake),photo,https://commons.wikimedia.org/wiki/File:Vegan_Banana_Celebration_Cake_(5061766386).jpg
+ASC424,Chocolate chiffon cake,pending,
+ASC425,Christmas cake,photo,https://commons.wikimedia.org/wiki/File:Christmas_cake_(6954064737).jpg
+ASC426,Strawberry and vanilla cake with butter icing,pending,
+ASC427,Eggless cake,pending,
+ASC429,Swiss roll,photo,https://commons.wikimedia.org/wiki/File:Sri_Lankan_Swiss_roll.jpg
+ASC430,Pineapple pastry,pending,
+ASC431,Black forest pastry,pending,
+ASC432,Coconut finger,pending,
+ASC433,Pineapple cake,pending,
+ASC439,Chocolate walnut cookies (Chocolate aur akhrot ke cookies),pending,
+ASC440,Chocolate chip cookies,photo,https://commons.wikimedia.org/wiki/File:Choco_chip_cookie.png
+ASC441,Sweet plain biscuit,pending,
+ASC442,Chocolate biscuit,photo,https://commons.wikimedia.org/wiki/File:McVitie%27s_chocolate_digestive_biscuit.jpg
+ASC443,Coconut biscuit (Nariyal ke biscuit),pending,
+ASC444,Sweet and salty biscuit (Meethay aur namkeen biscuit),pending,
+ASC445,Peanut biscuit,pending,
+ASC446,Pin wheel biscuit,pending,
+ASC447,Saffron biscuit (Kesar biscuit),pending,
+ASC448,Masala biscuit,pending,
+ASC449,Ice box cookies,pending,
+ASC450,Ginger bread man,photo,https://commons.wikimedia.org/wiki/File:Gingerbread_men.jpg
+ASC451,Danish cookies,pending,
+ASC452,Short bread cookies,pending,
+ASC453,Coffee biscuit,pending,
+ASC454,Melting moments,pending,
+ASC455,Ginger biscuit (Adarak ke biscuit),photo,https://commons.wikimedia.org/wiki/File:Arnott%27s_Ginger_Nut_04.jpg
+ASC463,Split bengal gram sweet rice (Channa dal sweet rice),pending,
+ASC465,Wheat flour and moong dal burfi (Atta aur moong dal ki burfi),pending,
+ASC466,Spinach burfi (Palak burfi),pending,
+ASC467,Sweet split chickpea roti (Sweet channa dal roti/Puranpoli),pending,
+ASC468,Sprouted moong daliya,pending,
+ASC469,Sprouted moong poha,pending,
+ASC470,Pearl millet ladoo (Bajra ladoo),pending,
+ASC471,Paushtik ladoo,pending,
+ASC472,Paushtik roti,pending,
+ASC474,Dhokla,pending,
+BFP007,Kashmiri tea (Kehwa),photo,https://commons.wikimedia.org/wiki/File:Kashmir%27s_Kahwah_Tea.jpg
+BFP008,Steeped hot coffee,pending,
+BFP011,Hot chocolate,photo,"https://commons.wikimedia.org/wiki/File:After_The_St._Patrick%27s_Parade_Late_Lunch_@_Lemon,_Dawson_Street,_Dublin,_Rep._Of_Ireland_A_Fine_Tradition!_(6992614913).jpg"
+BFP013,Cold coffee (with cream),pending,
+BFP015,Banana milkshake with ice cream (Kele ka milkshake ice cream ke saath),pending,
+BFP019,Flavoured milkshake,pending,
+BFP024,Jal jeera,photo,https://commons.wikimedia.org/wiki/File:Jal_Jeera.JPG
+BFP026,Gingo,pending,
+BFP027,Mintade,pending,
+BFP029,Canjee,pending,
+BFP030,Cauliflower canjee (Phoolgobhi ki canjee),pending,
+BFP031,Potato canjee (Aloo canjee),pending,
+BFP036,Vermicelli porridge (Semiya/Seviyan porridge),pending,
+BFP039,Semolina upma (Suji/Rava upma),pending,
+BFP040,Vermicelli upma (Semiya/Seviyan upma),pending,
+BFP041,Rice upma,pending,
+BFP042,Bread upma,pending,
+BFP043,Vegetable upma,pending,
+BFP044,Poha,pending,
+BFP045,Vegetable poha,pending,
+BFP046,Moong dal stuffed cheela/chilla (Moong dal ka cheela/chilla),pending,
+BFP047,Paneer stuffed cheela/chilla,pending,
+BFP052,Indian style egg bhujia (Anda bhujia (Indian style)),pending,
+BFP054,French omelette/omlet,pending,
+BFP055,Puffy omelette/omlet,pending,
+BFP056,Orange omelette/omlet,pending,
+BFP057,Cheese and mushroom omelette/omlet,pending,
+BFP058,Spanish omelette/omlet,pending,
+BFP059,Mixed stock,pending,
+BFP060,Meat stock,pending,
+BFP062,White stock,pending,
+BFP065,Meat consomme (with mutton),pending,
+BFP066,Consomme au julienne,pending,
+BFP067,Consomme au vermicelli,pending,
+BFP072,Green pea soup (Matar ka soup),pending,
+BFP073,Spinach soup (Palak ka soup),photo,https://commons.wikimedia.org/wiki/File:Cream_of_spinach_soup_(rotated).jpg
+BFP074,Mixed vegetable soup,pending,
+BFP075,Cheese soup,photo,https://commons.wikimedia.org/wiki/File:Four_cheese_soup.jpg
+BFP076,Mulligatawny soup,photo,https://commons.wikimedia.org/wiki/File:Mulligatawny-Soup_Mumbai.jpg
+BFP079,Cream of carrot soup,pending,
+BFP080,Cream of broccoli soup,photo,https://commons.wikimedia.org/wiki/File:Cream_of_broccoli_soup.jpg
+BFP082,Cream of potato soup,pending,
+BFP087,Almond soup (Badam ka soup),pending,
+BFP088,Cold cucumber cream soup,pending,
+BFP089,Cold tomato soup,pending,
+BFP090,Chicken stew,pending,
+BFP091,Veg paneer stew,pending,
+BFP108,Onion-green chilli parantha/paratha (Pyaaz aur hari mirch ka parantha/paratha),pending,
+BFP110,Methi parantha/paratha,pending,
+BFP122,Pizza,photo,https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg
+BFP124,Bacon and mushroom pancake,pending,
+BFP125,Cheese and tomato pancake,pending,
+BFP127,Minced meat pancake (with chicken),pending,
+BFP132,Eggplant/Brinjal rice (Vangi bhat),pending,
+BFP133,Kashmiri 'tahar',pending,
+BFP134,Cumin pulao (Jeera/Zeera pulao),pending,
+BFP136,Peas pulao (Matar pulao),pending,
+BFP137,Split bengal gram dal and vegetable pulao (Channa dal and vegetable pulao),pending,
+BFP138,Black channa pulao/ Bengal gram pulao (Kale chane ka pulao),pending,
+BFP141,Mutton pulao,pending,
+BFP142,Chicken pulao,pending,
+BFP143,Mexican rice,photo,https://commons.wikimedia.org/wiki/File:Mexican_rice_144235.jpg
+BFP144,Plain khitchdi (Plain khichri/khichdi),photo,https://commons.wikimedia.org/wiki/File:Dall_Khichdi.jpg
+BFP147,Instant idli (with semolina),pending,
+BFP148,Plain dosa,pending,
+BFP150,Masala dosa mixed vegetable fillings,pending,
+BFP151,Masala dosa paneer fillings,pending,
+BFP152,Uttapam,photo,https://commons.wikimedia.org/wiki/File:Mini_Uttappam.jpg
+BFP153,Appam,photo,https://commons.wikimedia.org/wiki/File:Appam_-_%E0%AE%85%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%AE%E0%AF%8D.jpg
+BFP154,Beans and macaroni,pending,
+BFP155,Spaghetti bolognese,pending,
+BFP157,Meat and macaroni casserole,pending,
+BFP158,Spaghetti with meat balls and tomato sauce,pending,
+BFP159,Spaghetti with paneer balls and tomato sauce,pending,
+BFP161,Lasagne with meat sauce,pending,
+BFP162,Lasagne with vegetables,pending,
+BFP165,Home made egg noodles,pending,
+BFP170,Sour lentils (Khatti dal),pending,
+BFP171,Urad special dehusked,pending,
+BFP172,Arhar with spinach (Arhar dal aur palak),pending,
+BFP174,Moong dal with vadi,pending,
+BFP176,Rasam with tamarind (Puli rasam/ Chintapandu rasam/ Charu/Saaru),pending,
+BFP177,Rasam with lemon (Nimmakaya rasam/Nimmakaya charu/Elumichai rasam/Nimbe hannina saaru),pending,
+BFP178,Green gram whole with baghar (Sabut moong dal with tadka),pending,
+BFP179,Urad sabut special,pending,
+BFP185,Kabuli channa curry,pending,
+BFP187,Besan gatte curry,pending,
+BFP190,Dry masala chops,pending,
+BFP194,Mutton korma,pending,
+BFP197,Minced meat ball curry,pending,
+BFP198,Boti kebab,pending,
+BFP199,Mutton seekh kebab,pending,
+BFP201,Indian lamb and egg curry (Nargisi kofta),pending,
+BFP204,Soya chunks korma (Nutrinugget korma),pending,
+BFP205,Mushroom matar,pending,
+BFP206,Soya chunks and peas (Nutrinugget matar),pending,
+BFP208,Spinach mushroom (Palak mushroom),pending,
+BFP210,Vegetarian nargisi kofta curry,pending,
+BFP212,Roast chicken,photo,https://commons.wikimedia.org/wiki/File:Max%27s_Roasted_Chicken_-_Evan_Swigart.jpg
+BFP214,Shahi chicken masala,pending,
+BFP216,Tomato chicken,pending,
+BFP217,Creamy chicken,pending,
+BFP218,Broccoli chicken ala king,pending,
+BFP220,Ginger chicken,pending,
+BFP222,Chicken korma,photo,https://commons.wikimedia.org/wiki/File:Chicken_Korma.JPG
+BFP223,Bengal fish curry (Bengali machli curry),pending,
+BFP229,Fish in coconut milk (Nariyal ke doodh ke saath machli),pending,
+BFP230,Prawn curry (with coconut) (Jhinga curry),pending,
+BFP231,Baked stuffed fish,pending,
+BFP232,Fish pie,pending,
+BFP233,Crispy baked fish,pending,
+BFP234,Fish souffle,pending,
+BFP239,Potato curry (Aloo ki sabzi),pending,
+BFP240,Egg curry (Anda curry),pending,
+BFP241,Vegetable curry with coconut,pending,
+BFP242,Curd with potatoes (Dahi aloo),pending,
+BFP249,Yam kofta curry (Zimikand/Suran kofta curry),pending,
+BFP250,Jackfruit kofta curry (Kathal ka kofta curry),pending,
+BFP257,Spinach and potato (Palak aloo),pending,
+BFP258,Mooli bhujia,pending,
+BFP259,Bathua bhujia,pending,
+BFP261,Cabbage rolls (dry) ((Pattagobhi rolls) (dry)),pending,
+BFP262,Cabbage rolls (curry) ((Pattagobhi rolls)(curry)),pending,
+BFP263,Dry arbi (Sookhi arbi),pending,
+BFP264,Masala arbi,pending,
+BFP266,Peas brinjal bhartha (Matar baingan bhartha),pending,
+BFP269,Okra/Lady's fingers fry (Bhindi sabzi/sabji/subji),pending,
+BFP272,Beans foogath,pending,
+BFP273,Stuffed bittergourd (wet) (Bharwa karele),pending,
+BFP276,"Cauliflower, pea and potato bhujia (Phoolgobhi, matar aur aloo bhujia)",pending,
+BFP277,Vegetable jalfrezi,pending,
+BFP278,Vegetables stir fry,pending,
+BFP279,Broccoli delight,pending,
+BFP280,Dhansak (vegetarian),pending,
+BFP282,Cauliflower basket,pending,
+BFP284,Stuffed bottle gourd (Stuffed ghiya/lauki),pending,
+BFP286,Ducheese potato,pending,
+BFP287,Roast potatoes,pending,
+BFP288,Stuffed baked potatoes,pending,
+BFP289,Potato nests,pending,
+BFP290,Parsley potato,pending,
+BFP292,Fricassee of Mushroom,pending,
+BFP293,Cauliflower au gratin,pending,
+BFP294,Vegetable and cheese pie,pending,
+BFP296,Spinach souffle,pending,
+BFP299,Beetroot and egg salad (Chukandar aur ande ka salad),pending,
+BFP300,Sour cream potato salad,pending,
+BFP301,Tossed green salad,pending,
+BFP302,Spring basket salad,pending,
+BFP303,Cucumber and yogurt salad (Kheere aur dahi ka salad),pending,
+BFP305,Chicken and tomato towers,pending,
+BFP306,Jellied sunshine fruit salad,pending,
+BFP307,Tomato aspic,pending,
+BFP308,Frozen frosty fruit salad (Phalon ka salaad),pending,
+BFP312,Mayonnaise without eggs,pending,
+BFP313,Curd dressing,pending,
+BFP316,Carrot raita (Gajar ka raita),pending,
+BFP318,Pumpkin raita (Kaddu ka raita),pending,
+BFP320,Mint and peanut raita (Pudinay aur moongfali ka raita),pending,
+BFP321,Spinach raita (Palak ka raita),pending,
+BFP322,Bathua raita,pending,
+BFP325,Pineapple raita (Ananas ka raita),pending,
+BFP326,Banana raita (Kele ka raita),pending,
+BFP327,Mango raita (Aam ka raita),pending,
+BFP328,Guava raita (Amarood ka raita),pending,
+BFP329,Grapes raita (Angoor ka raita),pending,
+BFP334,Bottle gourd kheer (Ghiya/Lauki kheer),pending,
+BFP336,Pumpkin kheer (Kaddu ki kheer),pending,
+BFP338,Apple kheer (Seb ki kheer),pending,
+BFP345,Caramel custard (baked),photo,https://commons.wikimedia.org/wiki/File:Cremecaramel.jpg
+BFP346,Vanilla ice cream without egg,pending,
+BFP347,Vanilla ice cream with egg,pending,
+BFP348,Strawberry ice cream,photo,https://commons.wikimedia.org/wiki/File:Strawberry_ice_cream_cone_(5076899310).jpg
+BFP350,Chocochip ice cream,pending,
+BFP351,Choconut ice cream,pending,
+BFP352,Pear chocholate sunday,pending,
+BFP353,Chocolate sauce,pending,
+BFP354,Coffee ice cream,pending,
+BFP355,Coffee pear alaska,pending,
+BFP356,Crunchy butterscotch,pending,
+BFP358,Peach melba ice cream,pending,
+BFP359,Vanilla ice cream with apples in hot cherry sauce,pending,
+BFP361,Grape and orange whip,pending,
+BFP362,Honey banana cream,pending,
+BFP363,Raspberry bavarian cream,pending,
+BFP364,Fruit delight,pending,
+BFP365,Creamy chocolate mousse,pending,
+BFP366,Cold lemon souffle,pending,
+BFP367,Cold orange souffle,pending,
+BFP368,Cold pineapple souffle,pending,
+BFP369,Cold vanilla souffle,pending,
+BFP370,Cold chocolate souffle,pending,
+BFP371,Stewed fruit (with pear),pending,
+BFP372,Apricot fool,pending,
+BFP373,Pavlova,photo,https://commons.wikimedia.org/wiki/File:Pavlova_dessert.JPG
+BFP379,Apple crumb pudding,pending,
+BFP380,Steamed cake with chocolate sauce,pending,
+BFP382,Hot lemon souffle,pending,
+BFP388,Chum chum,pending,
+BFP389,Dil bahar,pending,
+BFP390,Rasbhari,pending,
+BFP391,Rajbogh,pending,
+BFP392,Rasgulla,photo,https://commons.wikimedia.org/wiki/File:Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg
+BFP393,Rasmalai,photo,https://commons.wikimedia.org/wiki/File:Ras_Malai_2.JPG
+BFP396,Khoa coconut burfi,pending,
+BFP397,Danedar burfi,pending,
+BFP401,Semolina burfi (Suji/Rava burfi),pending,
+BFP403,Pumpkin coconut burfi (Kaddu aur nariyal ki burfi),pending,
+BFP404,Khoa ladoo,pending,
+BFP406,Wheat and gram flour ladoo (Atta besan ladoo),pending,
+BFP407,Semolina ladoo with nuts (Suji/Rava ladoo with nuts),pending,
+BFP412,Sesame chickpeas brittle (Til aur channe ki chikki),pending,
+BFP413,Murmura chikki,pending,
+BFP439,Khaman (dhokla),photo,https://commons.wikimedia.org/wiki/File:SPECIAL_SURATI_KHAMAN.jpg
+BFP440,Instant dhokla,pending,
+BFP442,Tomato ginger chutney (Tamatar adarak ki chutney),pending,
+BFP443,Mint tomato chutney (Pudinay aur tamatar ki chutney),pending,
+BFP444,Coriander chutney (Hare dhaniye ki chutney),pending,
+BFP445,Gooseberry chutney (Amla chutney),pending,
+BFP446,Walnut chutney (Akhrot ki chutney),pending,
+BFP447,Saunth/Sonth chutney with ginger,pending,
+BFP448,Gun powder chutney,pending,
+BFP450,Dessicated coconut chutney (Sookhe kase nariyal ki chutney),pending,
+BFP451,Curd mint dip,pending,
+BFP452,Curd vegetable dip,pending,
+BFP453,Mayonnaise vegetable dip,pending,
+BFP455,Tomato and cucumber sandwich (Tamatar aur kheere ka sandwich),pending,
+BFP456,Tomato sandwich (grilled),pending,
+BFP457,French sandwich (toasted),pending,
+BFP458,Peanut butter cucumber sandwich,pending,
+BFP459,Mint and peanut sandwich,pending,
+BFP460,Spicy chutney sandwich,pending,
+BFP461,Chicken walnut sandwich (Chicken aur akhrot ke sandwich),pending,
+BFP463,Rolled sandwich,pending,
+BFP466,Ribbon sandwich,pending,
+BFP467,Checker board sandwich,pending,
+BFP468,Submarine sandwich,photo,https://commons.wikimedia.org/wiki/File:Submarine_sandwich_with_toppings_and_dijon_mustard.jpg
+BFP470,Cheese open sandwich,pending,
+BFP471,Sunset and sunrise open sandwich,pending,
+BFP472,Danish luncheon sandwich,pending,
+BFP473,Chicken and corn open sandwich,pending,
+BFP476,Chocolate sponge cake,pending,
+BFP478,Chocolate swiss roll,pending,
+BFP479,Lemon curd filling,pending,
+BFP480,Jam filling,pending,
+BFP482,Chocolate pastry,pending,
+BFP483,Assorted pastry,pending,
+BFP484,Orange gateau,pending,
+BFP485,Black forest gateau,pending,
+BFP489,Lemon cake,pending,
+BFP491,Dundee cake,photo,https://commons.wikimedia.org/wiki/File:North_British_Dundee_cake.JPG
+BFP492,Victorian sandwich cake,pending,
+BFP495,Chocolate eggless cake,pending,
+BFP496,Orange eggless cake,pending,
+BFP498,Chocolate glace icing,pending,
+BFP499,Butter icing,pending,
+BFP500,Chocolate butter icing,pending,
+BFP502,Almond biscuit (Badam ke biscuit),pending,
+BFP505,Orange biscuit,pending,
+BFP506,Gingerman biscuit,pending,
+BFP507,Coffee drops,pending,
+BFP508,Christmas biscuit,photo,https://commons.wikimedia.org/wiki/File:Christmas-cookies.jpg
+BFP509,Christmas wreath biscuit,pending,
+BFP510,Christmas bell biscuit,pending,
+BFP511,Christmas star biscuit,pending,
+BFP512,Christmas tree biscuit,pending,
+BFP513,Chocolate cream shells,pending,
+BFP516,Jelly biscuit,pending,
+BFP517,Cherry and walnut cookies,pending,
+BFP518,Cheese straws,pending,
+BFP519,Butterfly biscuit,pending,
+BFP521,Flan pastry,pending,
+BFP522,Fruit flan,pending,
+BFP523,Orange cream flan,pending,
+BFP527,Fruit puree tart,pending,
+BFP529,Apple banana pie,pending,
+BFP531,Lemon chiffon pie,pending,
+BFP532,Orange chiffon pie,pending,
+BFP534,Cream buns,pending,
+BFP535,Savoury puffs,pending,
+BFP536,Choux swans,pending,
+BFP541,Cream horns,pending,
+BFP542,Savoury cheese horns,pending,
+BFP544,Paneer patties,pending,
+BFP545,Vegetable patties,pending,
+BFP546,Pearl millet infant food (Bajra shishu aahaar),pending,
+BFP547,Sajina,pending,
+BFP548,Cereal mix,pending,
+BFP549,Pulse mix,pending,
+BFP550,Shishu ahar,pending,
+BFP552,Cereal pulse mix with amylase rice flour,pending,
+BFP553,Banana groundnut paste/puree,pending,
+BFP554,Rice dal porridge (Chawal dal ki khichdi/khichri),photo,https://commons.wikimedia.org/wiki/File:Dall_Khichdi.jpg
+BFP555,Lentils and semolina porridge (Dal suji porridge/daliya),pending,
+BFP556,Spinach khichri (Palak khichri/khichdi),pending,
+BFP557,Vegetable mix,pending,
+BFP558,Lentils and wheat porridge (Dal wheat porridge/daliya ),pending,
+BFP559,Maize porridge,pending,
+BFP560,Spinach peanut burfi (Palak aur mungfali ki burfi),pending,
+BFP561,Split bengal gram burfi/fudge (Channa dal burfi),pending,
+BFP563,Chickpea flour cookies (Sweet besan rounds/cookies),pending,
+BFP565,Sesame biscuit (Til ke biscuit),pending,
+BFP569,Soya chikki,pending,
+BFP570,Besan bathua chilla/cheela,pending,
+BFP571,Wheat flour and nuts ladoos (Atta nuts ladoos),pending,
+BFP573,Gram flour and semolina dhokla (Besan suji dhokla),pending,
+BFP574,Atta dal burfi,pending,
+BFP575,Soya roti,pending,
+BFP576,Poshtik khichdi/khichri,pending,
+BFP577,Namkeen daliya,pending,
+BFP578,Sprouts upma,pending,
+BFP579,Semolina idli (Suji/Rava idli),photo,https://commons.wikimedia.org/wiki/File:Rava_Idli_(6005561226).jpg
+BFP580,Poshtik chilla/cheela,pending,
+BFP604,Stuffed bittergourd (dry) (Bharwa karela),pending,
+BFP605,Cauliflower potato canjee,pending,
+BFP606,Creamed spinach,pending,
+BFP607,Mango milkshake with ice cream (Aam milkshake ice cream ke saath),pending,
+BFP608,Pineapple milkshake with ice cream (Ananas milkshake ice cream ke saath),pending,
+BFP609,Orange milkshake with ice cream (Narangi milkshake ice cream ke saath),pending,
+OSR001,Woodapple juice (Bel ka sharbat),pending,
+OSR002,Sattu drink,pending,
+OSR004,Apple and honey sorbet (Seb aur shehad ka sharbat),pending,
+OSR005,Thandai,photo,https://commons.wikimedia.org/wiki/File:Thandai_(Spiced_Indian_Milk_Drink).JPG
+OSR006,Cucumber sharbat (Kheere ka sharbat),pending,
+OSR007,Apple oats chia seed smoothie,pending,
+OSR008,Nannari sharbat,pending,
+OSR009,Semolina milk drink (Thari kanji),pending,
+OSR010,Saffron milk (Kesariya doodh),pending,
+OSR011,Black rice kheer (Chak-hao kheer),pending,
+OSR012,Coconut kheer (Nariyal ki kheer),pending,
+OSR013,Apple sago payasam (Seb aur sabudana ki kheer),pending,
+OSR014,Kesari bath,photo,https://commons.wikimedia.org/wiki/File:KEsari_baat.jpg
+OSR015,Putharekulu,pending,
+OSR016,Mango malpua,pending,
+OSR017,Mango vanilla custard,pending,
+OSR018,Kiwi granola pudding,pending,
+OSR019,Oats burfi,pending,
+OSR020,Lotus seed halwa (Kamal gattay ka halwa),pending,
+OSR021,Amaranth ladoo (Rajgira ladoo),pending,
+OSR022,Chhena poda,photo,https://commons.wikimedia.org/wiki/File:Chenapoda.jpg
+OSR023,Sweet couscous dessert,pending,
+OSR024,Sweetened yogurt (Shrikhand),photo,https://commons.wikimedia.org/wiki/File:Shrikhand_london_kastoori.jpg
+OSR025,Thickened sweetened milk (Rabri),photo,https://commons.wikimedia.org/wiki/File:Homemade_Rabri.jpg
+OSR026,Gram flour halwa (Besan halwa),pending,
+OSR027,Prawn sandwich,pending,
+OSR028,Watercress sandwich,pending,
+OSR029,Fish sandwich,pending,
+OSR030,Kidney bean sandwich with cottage cheese,pending,
+OSR031,Finger millet biscuit (Ragi biscuit),pending,
+OSR032,Buttermilk biscuit,pending,
+OSR033,Lemon cookies,pending,
+OSR034,Sweet potato biscuit (Shakarkand ke biscuit),pending,
+OSR035,Raspberry shortbread cookies,pending,
+OSR036,Pumpkin cookies,pending,
+OSR037,Greenpea cookies,pending,
+OSR038,Sunflower cookies,pending,
+OSR039,Cardamom cookies (Elaichi cookies),pending,
+OSR040,Hazelnut cookies,pending,
+OSR041,Milk cookies,pending,
+OSR042,Cranberry cookies,pending,
+OSR043,Olive biscuit,pending,
+OSR045,Tutti fruitti biscuit,pending,
+OSR046,Peach blueberry preserves,pending,
+OSR047,Pear preserves (Naashpati ka murabba),pending,
+OSR048,Starfruit preserves,pending,
+OSR049,Gooseberry pickle (Amla ka achaar),pending,
+OSR050,Lotus stem pickle (Kamal kakdi ka achar),pending,
+OSR051,Date pickle (Khajoor ka achaar),pending,
+OSR052,Garlic pickle (Lahasun ka achar),pending,
+OSR053,Fermented bamboo shoot pickle (Mesu pickle),pending,
+OSR054,Sweet peach pickle (Aadoo ka achaar),pending,
+OSR055,Pickled mustard greens,pending,
+OSR056,Small onion pickle,pending,
+OSR057,Green tomato pickle (Haray tamatar ka achaar),pending,
+OSR058,Pickled cabbage,pending,
+OSR060,Potato pickle (Aloo ka achaar),pending,
+OSR061,Mango murabba candy,pending,
+OSR062,Afghani chicken,pending,
+OSR064,Hariyali Fish Tikka,pending,
+OSR065,Chicken manchurian,pending,
+OSR066,Handi chicken,pending,
+OSR067,Lemon chicken,pending,
+OSR068,Lemon butter fish,pending,
+OSR069,Baked eggs in tomato sauce,pending,
+OSR070,Egg in a pepper,pending,
+OSR071,Spinach mushroom scrambled egg (Palak mushroom bhurji),pending,
+OSR072,Corn omelette/omlet,pending,
+OSR073,Cajun chicken,pending,
+OSR074,Paaner do pyaza,pending,
+OSR075,Cabbage manchurian (Pattagobhi manchurian),pending,
+OSR076,Gobi 65,pending,
+OSR077,Paneer lababdar,pending,
+OSR078,Roasted cauliflower steak,pending,
+OSR079,Sauteed radishes with green beans,pending,
+OSR080,Garlic chutney/Poondu chutney (Lahasun ki chutney),pending,
+OSR081,Schezwan chutney,pending,
+OSR083,Onion chutney (Pyaaz ki chutney/Vengaya chutney),pending,
+OSR085,Dates chutney (Khajoor ki chutney),pending,
+OSR086,Chicken salad,photo,"https://commons.wikimedia.org/wiki/File:Chicken_Salad_Chick_Classic_Carol_scoop,_Jan_2020.jpg"
+OSR087,Macaroni salad,photo,https://commons.wikimedia.org/wiki/File:Macaroni_salad.jpg
+OSR088,Cabbage raita (Pattagobhi raita),pending,
+OSR089,Pomegranate raita (Anaar ka raita),pending,
+OSR090,Onion raita (Pyaaz ka raita),pending,
+OSR091,Green chilli raita (Hari mirch ka raita),pending,
+OSR092,Kale salad,pending,
+OSR093,Spinach and paneer souffle,pending,
+OSR094,Masala souffle,pending,
+OSR095,Chicken and cheese souffle,pending,
+OSR096,Tamarind chutney (Chintapandu pachadi/Puli chutney),pending,
+OSR097,Pav bhaji masala,pending,
+OSR098,Green chutney,pending,
+OSR099,Sago khitchdi/khichri (Sabudana khitchdi/khichri),pending,
+OSR100,Gram flour chilla/cheela (Besan chilla/cheela),pending,
+OSR101,Vegetable namkeen jave,pending,
+OSR102,Khakhra,photo,https://commons.wikimedia.org/wiki/File:Khakhra_br%C3%B6d.png
+OSR103,Moong bean dosa (Pesarattu),photo,https://commons.wikimedia.org/wiki/File:Pesarattu.jpg
+OSR104,Methi thepla,pending,
+OSR105,Rice puttu (Ari puttu),pending,
+OSR106,Buckwheat pancake (Khura),pending,
+OSR107,Quinoa khichdi/khichri,pending,
+OSR108,Khakhra chaat,pending,
+OSR112,Pav bhaji,photo,https://commons.wikimedia.org/wiki/File:Bambayya_Pav_bhaji.jpg
+OSR115,Semolina dhokla (Suji/Rava dhokla),pending,
+OSR120,Wheat cake,pending,
+OSR121,Mango cheesecake,pending,
+OSR122,Carrot cake (Gajar ka cake),photo,https://commons.wikimedia.org/wiki/File:Carrot_cake_at_America_Graffiti_(cropped).jpg
+OSR123,Semolina cake (Suji/Rava cake),pending,
+OSR124,Finger millet cake (Ragi cake),pending,
+OSR125,Honey cake,pending,
+OSR126,Almond cardamom cake (Badam elaichi cake),pending,
+OSR127,Tutti frutti cake,pending,
+OSR128,Ham and Bean soup,pending,
+OSR129,Whey soup,pending,
+OSR130,Bottle gourd soup (Ghiya/Lauki soup),pending,
+OSR131,Baked potato soup,pending,
+OSR132,Pumpkin soup,photo,https://commons.wikimedia.org/wiki/File:K%C3%BCrbissuppe_mit_Kern%C3%B6l.JPG
+OSR133,Sweet corn soup,pending,
+OSR134,Paneer soup,pending,
+OSR135,Curried Cauliflower soup,pending,
+OSR136,Millet soup,pending,
+OSR137,Lemon coriander soup,pending,
+OSR138,Garlic soup,photo,https://commons.wikimedia.org/wiki/File:00_Sopa_de_Ajo.jpg
+OSR139,Dal makhani,photo,https://commons.wikimedia.org/wiki/File:Punjabi_style_Dal_Makhani.jpg
+OSR141,Dalma,pending,
+OSR142,Split bengal gram dal (Channa dal),pending,
+OSR143,Horsegram dal (Kulthi dal),pending,
+OSR144,Panchmel dal,pending,
+OSR145,Dal dhokli,photo,https://commons.wikimedia.org/wiki/File:Dal_Dhokali.jpg
+OSR146,Gujarati handvo,pending,
+OSR151,Jowar dosa,pending,
+OSR153,Soya seekh kebab,pending,
+OSR154,Classic seasoned black beans,pending,
+OSR155,Maa chaane ki dal,pending,
+OSR156,Garlic chickpea soup (Lahasun aur chane ka shoraba),pending,
+ASC071,White sauce (thin),photo,https://commons.wikimedia.org/wiki/File:2021_Sos_beszamelowy.jpg
+ASC072,White sauce (medium),photo,https://commons.wikimedia.org/wiki/File:2021_Sos_beszamelowy.jpg
+ASC073,White sauce (thick),photo,https://commons.wikimedia.org/wiki/File:2021_Sos_beszamelowy.jpg
+ASC074,Cheese sauce,photo,"https://commons.wikimedia.org/wiki/File:Broccoli_with_cheese_sauce,_Holiday_Restaurant,_Semarang,_2014-06-19.jpg"
+ASC075,Egg sauce,pending,
+ASC076,Mushroom sauce,pending,
+ASC077,Mustard sauce,photo,https://commons.wikimedia.org/wiki/File:Mustard.JPG
+ASC078,Brown sauce,pending,
+ASC130,Classic italian pasta,pending,
+ASC131,Pasta spinach sauce,pending,
+ASC132,Pasta cheese sauce,pending,
+ASC267,Low calorie quick mayonnaise,pending,
+ASC388,Curd dip,pending,
+ASC394,Short crust pastry,pending,
+ASC406,Choux pastry,pending,
+ASC410,Flaky pastry,pending,
+ASC428,Sponge cake,pending,
+ASC434,Glace icing,pending,
+ASC436,Royal icing,pending,
+ASC437,American frosting,pending,
+ASC438,Gum icing,pending,
+ASC475,Channa murmura premix,pending,
+ASC476,Cracked wheat and green gram dal premix (Dalia moong dal premix),pending,
+ASC477,Rice flakes and roasted channa,pending,
+ASC479,Spinach soup in milk,pending,
+ASC480,Vegetable soup,pending,
+ASC481,Mashed banana with milk,pending,
+ASC484,Poha with curd (Poha aur dahi),pending,
+ASC485,Potato with curd,pending,
+ASC486,Sweet wheat porridge (Sweet dalia),pending,
+ASC487,Vegetable khichdi/khichri,pending,
+ASC489,Moong dal mixture,pending,
+ASC490,Cracked wheat khichri/khichdi (Dalia khichri/khichdi),pending,
+ASC492,Stewed apple,pending,
+ASC493,Lemon squash (Nimbu ka squash),pending,
+ASC494,Orange squash (Santre ka squash),pending,
+ASC495,Lichi squash,pending,
+ASC496,Mango squash (Aam ka squash),pending,
+ASC497,Pineapple squash (Ananas ka squash),pending,
+ASC498,Lemon and ginger squash (Nimbu aur adrak ka squash),pending,
+ASC499,Apple jam (Seb ka murabba),pending,
+ASC500,Plum jam (Aloo bukhara jam),pending,
+ASC501,Pineapple jam,pending,
+ASC502,Guava jelly (Amrood ki jelly),pending,
+ASC503,Orange marmalade (Santray ka murabba),photo,"https://commons.wikimedia.org/wiki/File:Homemade_marmalade,_England.jpg"
+ASC504,Carrot murabba (Gajar ka murabba),pending,
+ASC505,Gooseberry marmalade (Amla murabba),pending,
+ASC506,Ginger candy (Adrak ki candy),pending,
+ASC507,Mango pickle (Aam ka achaar),pending,
+ASC509,Mixed vegetable pickle (Sabziyoon ka achaar),pending,
+ASC511,Sweet lemon pickle (Neembu ka meetha achaar),pending,
+ASC512,Plum chutney (Aloo bukhara ki chutney),pending,
+ASC513,Raw mango chutney (Kachhe aam/Kairi ki chutney),pending,
+ASC514,Tomato sauce,photo,https://commons.wikimedia.org/wiki/File:Fresh_Tomato_Sauce_(Unsplash).jpg
+ASC515,Tomato puree,photo,https://commons.wikimedia.org/wiki/File:Tomato_passata.jpg
+BFP001,Garam masala,photo,https://commons.wikimedia.org/wiki/File:Garammasalaphoto.jpg
+BFP002,Chat masala,photo,https://commons.wikimedia.org/wiki/File:Chaatmasala.jpg
+BFP003,Kashmiri masala,pending,
+BFP004,Rasam powder (Rasam masala),pending,
+BFP005,Sambar powder (Sambar masala),pending,
+BFP096,Barbeque sauce,pending,
+BFP097,Bread sauce,pending,
+BFP163,Green chilli sauce,pending,
+BFP164,Home made plain noodles,pending,
+BFP166,Dal moong,pending,
+BFP168,Onion tomato baghar (Pyaaz tamatar ka tadka),pending,
+BFP360,Hot cherry sauce,pending,
+BFP583,Apple jelly (Seb ki jelly),pending,
+BFP585,Marmalade (Murabba),pending,
+BFP589,Plum squash (Aloo bukhara squash),pending,
+BFP595,Lemon green chilli pickle (Nimboo aur hari mirch ka achaar),pending,
+BFP597,Brinjal pickle (Baingan ka achaar),pending,
+BFP598,Sweet and sour tomato pickle (Khatta meetha tamatar ka achaar),pending,
+BFP599,Jhatpat achar with carrot (Jhatpat achaar gajar ke saath),pending,
+BFP601,Tomato chutney (Tamatar ki chutney),photo,https://commons.wikimedia.org/wiki/File:Tomato_Chutney.jpg
+BFP602,Tomato ketchup,photo,https://commons.wikimedia.org/wiki/File:Ketchup_20160918_181342_(cropped).jpg
+OSR082,Bengal 5 Spice Blend (Panch Phoran),photo,https://commons.wikimedia.org/wiki/File:Panch-phoron.jpg
+P0,Chicken biryani,photo,https://commons.wikimedia.org/wiki/File:%22Hyderabadi_Dum_Biryani%22.jpg
+P1,Hyderabadi egg biryani,pending,
+P2,Paneer pulao,pending,
+P3,Bisi bele bath,photo,https://commons.wikimedia.org/wiki/File:Bisi_Bele_Bath_(Bisibelebath).JPG
+P4,Ven pongal,photo,https://commons.wikimedia.org/wiki/File:Ven_pongal_with_sambar_and_chutney.jpg
+P5,Sakkarai pongal,pending,
+P6,Curd rice (Thayir sadam),photo,https://commons.wikimedia.org/wiki/File:Curd_Rice.jpg
+P7,Lemon rice (Chitranna),photo,https://commons.wikimedia.org/wiki/File:Chitranna_and_Payasa.jpg
+P8,Tomato rice (Thakkali sadam),pending,
+P9,Tamarind rice (Puliyogare),photo,https://commons.wikimedia.org/wiki/File:Pulihara.JPG
+P10,Coconut rice,pending,
+P11,Kerala matta rice cooked,pending,
+P12,Dal baati churma,pending,
+P13,Litti chokha,photo,https://commons.wikimedia.org/wiki/File:Litti_Chokha_2.jpg
+P14,Pesarattu upma,pending,
+P15,Ragi mudde,photo,https://commons.wikimedia.org/wiki/File:RAGI_MUDDE.JPG
+P16,Ragi dosa,pending,
+P17,Neer dosa,photo,https://commons.wikimedia.org/wiki/File:Neer-dosa.jpg
+P18,Onion tomato uttapam,pending,
+P19,Puttu,photo,https://commons.wikimedia.org/wiki/File:Puttu_(Rice_Flour_steamed_cake).jpg
+P20,Idiyappam,photo,https://commons.wikimedia.org/wiki/File:Idiyappam_with_Egg_Masala_Curry.jpg
+P21,Akki rotti,photo,https://commons.wikimedia.org/wiki/File:%E0%B2%85%E0%B2%95%E0%B3%8D%E0%B2%95%E0%B2%BF_%E0%B2%B0%E0%B3%8A%E0%B2%9F%E0%B3%8D%E0%B2%9F%E0%B2%BF_.jpg
+P22,Jowar bhakri,pending,
+P23,Bajra bhakri,pending,
+P24,Thalipeeth,photo,https://commons.wikimedia.org/wiki/File:Maharashtrian_Thalipith_-_1.jpg
+P25,Poori (Puri),photo,https://commons.wikimedia.org/wiki/File:Fluffy_Poori_(cropped).JPG
+P26,Methi poori,pending,
+P27,Bhatura,photo,https://commons.wikimedia.org/wiki/File:Bhatoora.jpg
+P28,Amritsari kulcha,pending,
+P29,Lachha paratha,pending,
+P30,Malabar parotta,pending,
+P31,Chole bhature,photo,https://commons.wikimedia.org/wiki/File:Chole_Bhature_from_Nagpur.JPG
+P32,Chole masala (Chana masala),photo,https://commons.wikimedia.org/wiki/File:Chana_masala.jpg
+P33,Rajma chawal,pending,
+P34,Kadhi chawal,pending,
+P35,Dal tadka,pending,
+P36,Dal fry,pending,
+P37,Dal palak,pending,
+P38,Pindi chole,pending,
+P39,Kala chana curry,pending,
+P40,Kadhi pakora,pending,
+P41,Malai kofta,pending,
+P42,Chilli paneer,pending,
+P43,Paneer bhurji,pending,
+P44,Paneer butter masala,pending,
+P45,Dum aloo,photo,https://commons.wikimedia.org/wiki/File:Kashmiri_Dum_aloo.jpeg
+P46,Kathal sabzi,pending,
+P47,Aloo jeera,pending,
+P48,Baingan bharta,photo,https://commons.wikimedia.org/wiki/File:Baigan_Bharta_from_Nagpur.JPG
+P51,Cabbage thoran,pending,
+P52,Kerala kadala curry,pending,
+P53,Goan fish curry,pending,
+P54,Bengali macher jhol,pending,
+P55,Chicken Chettinad,pending,
+P56,Chicken tikka masala,photo,https://commons.wikimedia.org/wiki/File:Chicken_tikka_masala_(cropped).jpg
+P57,Egg bhurji (Anda bhurji),photo,https://commons.wikimedia.org/wiki/File:Spicy_egg_bhurji_@_the_eggfactory.jpg
+P58,Anda pav,pending,
+P59,Vada pav,photo,https://commons.wikimedia.org/wiki/File:Vada_Pav-Indian_street_food.JPG
+P60,Misal pav,photo,https://commons.wikimedia.org/wiki/File:Kolhapuri_Misal_Pav.jpg
+P61,Dabeli,photo,https://commons.wikimedia.org/wiki/File:Daabeli.JPG
+P62,"Pani puri (Golgappa, Puchka)",photo,https://commons.wikimedia.org/wiki/File:Pani_Puri1.JPG
+P63,Bhel puri,photo,https://commons.wikimedia.org/wiki/File:Behael_Puri_(6105489342).jpg
+P64,Sev puri,photo,https://commons.wikimedia.org/wiki/File:Sev_puri_with_sweet_curd.JPG
+P65,Papdi chaat,photo,https://commons.wikimedia.org/wiki/File:Papri_Pakori_Chat.JPG
+P66,Dahi bhalla,photo,https://commons.wikimedia.org/wiki/File:Dahi_bhalla_or_dahi_wada_or_dahi_bada.PNG
+P67,Aloo tikki chaat,pending,
+P68,Kanda bhaji (Onion pakora),pending,
+P69,Mirchi bajji,photo,https://commons.wikimedia.org/wiki/File:Mirchi_Bada_from_Jodhpur_1.jpg
+P70,Medu vada,photo,https://commons.wikimedia.org/wiki/File:Medu_Vada.JPG
+P71,Sabudana vada,photo,https://commons.wikimedia.org/wiki/File:Sabudana_vada.JPG
+P72,Momos (Steamed vegetable),pending,
+P73,Chicken momos (Steamed),pending,
+P74,Kolkata egg roll,pending,
+P75,Mumbai masala sandwich,pending,
+P76,Khandvi,pending,
+P77,Handvo,photo,https://commons.wikimedia.org/wiki/File:Handavo3.jpg
+P78,Fafda,pending,
+P79,Gulab jamun,photo,https://commons.wikimedia.org/wiki/File:Gulab-jamun-wallpaper-1.jpg
+P80,Jalebi,photo,https://commons.wikimedia.org/wiki/File:Basavanagudi_Kadalekai_Parishe_(2025)_Bangalore_(86).jpg
+P81,Mysore pak,photo,https://commons.wikimedia.org/wiki/File:Mysore_pak.jpg
+P82,Modak (Ukadiche),photo,https://commons.wikimedia.org/wiki/File:Ukadiche_Modak_(Rice).jpg
+P83,Sandesh,pending,
+P84,Mishti doi,photo,https://commons.wikimedia.org/wiki/File:Mishti_Doi.jpg
+P85,Shrikhand,photo,https://commons.wikimedia.org/wiki/File:Shrikhand_london_kastoori.jpg
+P86,Aamras,pending,
+P87,Masala chai with milk and sugar,pending,
+P88,South Indian filter coffee,photo,https://commons.wikimedia.org/wiki/File:Filter_kaapi.JPG
+P89,Jaljeera,photo,https://commons.wikimedia.org/wiki/File:Jal_Jeera.JPG
+P90,Chaas (Spiced buttermilk),pending,
+P91,Shikanji,photo,"https://commons.wikimedia.org/wiki/File:Shikanji-_served_with_pomegranate,grated_apple_and_mint.jpg"
+P92,Sol kadhi,pending,
+PW001,Margherita pizza,photo,https://commons.wikimedia.org/wiki/File:Neapolitan_pizza_at_Trappica_(48701940197).jpg
+PW002,Pepperoni pizza,pending,
+PW003,Hawaiian pizza,photo,https://commons.wikimedia.org/wiki/File:Pizza_with_pineapple.jpg
+PW004,Four cheese pizza,photo,https://commons.wikimedia.org/wiki/File:%D0%98%D1%82%D0%B0%D0%BB%D0%B8%D1%8F_4_%D1%81%D1%8B%D1%80_%D0%BF%D0%B8%D1%86%D1%86%D0%B0%D1%81%D1%8B.jpg
+PW005,Meat lovers pizza,pending,
+PW006,Chicken Alfredo pizza,pending,
+PW007,Vegetable pizza,pending,
+PW008,Spaghetti carbonara,photo,https://commons.wikimedia.org/wiki/File:Espaguetis_carbonara.jpg
+PW009,Spaghetti bolognese,pending,
+PW010,Spaghetti and meatballs,photo,https://commons.wikimedia.org/wiki/File:Spaghetti_and_meatballs_1.jpg
+PW011,Fettuccine Alfredo,photo,https://commons.wikimedia.org/wiki/File:Fettuccine_Alfredo_originals.jpg
+PW012,Chicken Alfredo pasta,pending,
+PW013,Penne arrabbiata,pending,
+PW014,Pasta primavera,photo,https://commons.wikimedia.org/wiki/File:Pasta_primavera.jpg
+PW015,Pesto pasta,pending,
+PW016,Beef lasagna,pending,
+PW017,Spinach ricotta lasagna,pending,
+PW018,Mac and cheese,photo,https://commons.wikimedia.org/wiki/File:Original_Mac_n_Cheese_.jpg
+PW019,Butternut squash ravioli,pending,
+PW020,Mushroom risotto,pending,
+PW021,Gnocchi with tomato sauce,pending,
+PW022,Beef cheeseburger,photo,https://commons.wikimedia.org/wiki/File:Cheeseburger.jpg
+PW023,Double cheeseburger,pending,
+PW024,Classic hamburger,photo,https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg
+PW025,Black bean veggie burger,pending,
+PW026,Grilled chicken burger,pending,
+PW027,Crispy chicken sandwich,pending,
+PW028,Grilled cheese sandwich,photo,https://commons.wikimedia.org/wiki/File:Classic_Grilled_Cheese_Sandwich_(25791331763)_(cropped).jpg
+PW029,BLT sandwich,photo,https://commons.wikimedia.org/wiki/File:Mmm..._BLT_for_me!_(5487341380).jpg
+PW030,Turkey club sandwich,pending,
+PW031,Tuna melt,photo,https://commons.wikimedia.org/wiki/File:Tuna_melt_sandwich_with_fries.jpg
+PW032,Pulled pork sandwich,pending,
+PW033,Roast beef sandwich,photo,https://commons.wikimedia.org/wiki/File:Arbysbeefandfries.JPG
+PW034,Chicken Caesar wrap,pending,
+PW035,Caprese sandwich,pending,
+PW036,Reuben sandwich,photo,https://commons.wikimedia.org/wiki/File:Katz%27s_Deli_-_Lunch.jpg
+PW037,Philly cheesesteak,pending,
+PW038,Hot dog with bun,pending,
+PW039,Lobster roll,photo,https://commons.wikimedia.org/wiki/File:Lobster_Roll.png
+PW040,Fish and chips,photo,https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg
+PW041,Beer battered cod,pending,
+PW042,French fries,photo,https://commons.wikimedia.org/wiki/File:French_Fries.JPG
+PW043,Sweet potato fries,pending,
+PW044,Onion rings,photo,https://commons.wikimedia.org/wiki/File:OnionRings.JPG
+PW045,Fried chicken tenders,pending,
+PW046,Buffalo chicken wings,photo,https://commons.wikimedia.org/wiki/File:Buffalo_wings-01.jpg
+PW047,Chicken nuggets,photo,https://commons.wikimedia.org/wiki/File:Chicken_Nuggets.jpg
+PW048,Mashed potatoes,photo,https://commons.wikimedia.org/wiki/File:Sous_vide_mashed_potatoes.jpg
+PW049,Potato wedges,photo,https://commons.wikimedia.org/wiki/File:Potato_wedges_at_Mensa_Paderborn_(11956794164).jpg
+PW050,Loaded baked potato,pending,
+PW051,Coleslaw,photo,https://commons.wikimedia.org/wiki/File:2015-12-20_Spitzkohlsalat_mit_M%C3%B6hren_anagoria.JPG
+PW052,Caesar salad,photo,https://commons.wikimedia.org/wiki/File:Caesar_salad_(2).jpg
+PW053,Chicken Caesar salad,pending,
+PW054,Greek salad with feta,pending,
+PW055,Cobb salad,photo,"https://commons.wikimedia.org/wiki/File:Cobb_salad,_15_October_2010.jpg"
+PW056,Waldorf salad,photo,https://commons.wikimedia.org/wiki/File:Waldorfsalat.jpg
+PW057,Clam chowder,photo,https://commons.wikimedia.org/wiki/File:Quail_07_bg_041506.jpg
+PW058,Broccoli cheddar soup,pending,
+PW059,French onion soup,photo,https://commons.wikimedia.org/wiki/File:Soupe_%C3%A0_l%27oignon.jpg
+PW060,Tomato basil soup,pending,
+PW061,Minestrone soup,photo,https://commons.wikimedia.org/wiki/File:Minestrone_soup_(5).jpg
+PW062,Chicken noodle soup,photo,https://commons.wikimedia.org/wiki/File:Chicken_Noodle_Soup.jpg
+PW063,Beef chili,pending,
+PW064,Roast chicken breast,pending,
+PW065,Grilled salmon,pending,
+PW066,Sirloin steak,pending,
+PW067,BBQ pork ribs,pending,
+PW068,Shepherd's pie,photo,https://commons.wikimedia.org/wiki/File:Homerton_College_-_Shepherd%27s_pie_(cropped).jpg
+PW069,Chicken pot pie,photo,https://commons.wikimedia.org/wiki/File:ChickenpotpieswholeFeb09.jpg
+PW070,Beef stew with potatoes,pending,
+PW071,Beef meatloaf,pending,
+PW072,Bangers and mash,photo,https://commons.wikimedia.org/wiki/File:Sausage_and_mash_with_peas.jpg
+PW073,Roast turkey with gravy,pending,
+PW074,Chicken schnitzel,pending,
+PW075,Chicken parmesan,photo,https://commons.wikimedia.org/wiki/File:Chicken_parm_at_a_diner.jpg
+PW076,Beef burrito,pending,
+PW077,Chicken burrito bowl,pending,
+PW078,Cheese quesadilla,pending,
+PW079,Chicken fajitas,photo,"https://commons.wikimedia.org/wiki/File:Chicken_fajita_platter,_Lone_Star_Texas_Grill,_Windsor,_Ontario,_2025-06-14_03.jpg"
+PW080,Beef tacos,pending,
+PW081,Loaded nachos,pending,
+PW082,Avocado toast,photo,https://commons.wikimedia.org/wiki/File:Avocado_toast_at_Voyager_Espresso_(33134505776).jpg
+PW083,Eggs Benedict,photo,https://commons.wikimedia.org/wiki/File:Traditional_Eggs_Benedict.jpg
+PW084,Scrambled eggs with toast,pending,
+PW085,Buttermilk pancakes,pending,
+PW086,Belgian waffle,photo,https://commons.wikimedia.org/wiki/File:Waffle_with_strawberries_and_confectioner%27s_sugar.jpg
+PW087,French toast with syrup,pending,
+PW088,Breakfast burrito,photo,https://commons.wikimedia.org/wiki/File:New_Mexican_breakfast_burrito.jpg
+PW089,English breakfast,pending,
+PW090,Butter croissant,pending,
+PW091,Blueberry muffin,pending,
+PW092,Bagel with cream cheese,pending,
+PW093,Granola yoghurt parfait,pending,
+PW094,Cinnamon roll,photo,https://commons.wikimedia.org/wiki/File:Cinnamon_roll_in_Stockholm.jpg
+PW095,New York cheesecake,pending,
+PW096,Apple pie,photo,https://commons.wikimedia.org/wiki/File:Apple_pie_14.jpg
+PW097,Chocolate brownie,photo,https://commons.wikimedia.org/wiki/File:Chocolatebrownie.JPG
+PW098,Chocolate chip cookie,photo,https://commons.wikimedia.org/wiki/File:Choco_chip_cookie.png
+PW099,Tiramisu,photo,https://commons.wikimedia.org/wiki/File:Tiramisu_-_Raffaele_Diomede.jpg
+PW100,Crème brûlée,photo,https://commons.wikimedia.org/wiki/File:2014_0531_Cr%C3%A8me_br%C3%BBl%C3%A9e_Doi_Mae_Salong_(cropped).jpg
+PW101,Chocolate milkshake,pending,
+PW102,Vanilla ice cream sundae,pending,

@@ -1,0 +1,164 @@
+const navigationTabs=[0,1,2,6,8,7]
+const chatComposer={text:'',image:'',loading:false,error:'',revision:0}
+function coachMessages(){return db.coachChat??=[]}
+function addCoachMessage(message){
+ const messages=coachMessages()
+ messages.push(message)
+ if(messages.length>60)messages.splice(0,messages.length-60)
+}
+function coachChatPage(){
+ const messages=coachMessages(),busy=!!pending
+ return '<section class="chatBox card"><div class="between chatHeader"><span><b>Pace Coach</b><small>'+aiProvider()+'</small></span>'+
+  '<div class="row">'+link(nice(day),'calendar()')+link('New chat','clearCoachChat()')+'</div></div>'+
+  '<div class="chatHistory" id="chatHistory" role="log" aria-label="Coach conversation">'+
+  (messages.length?messages.map(chatBubble).join(''):'<div class="chatIntro"><span class="symbol">'+I('wand-sparkles')+'</span><h2>What can I help with?</h2><div class="stack">'+
+   ['Find a high-protein lunch','Find a beginner dumbbell exercise','Help me plan a study session'].map(text=>btn(esc(text),'fillChat('+JSON.stringify(text)+')','soft')).join('')+'</div></div>')+
+  (pending?.chat?'<p class="chatStatus" role="status">'+(pending.discard?'Cancelling…':pending.round?'Searching Pace…':esc(aiProvider())+' is replying…')+'</p>':'')+'</div>'+
+   '<div class="chatCompose stack"><details><summary id="coachAccessSummary">'+coachAccessLabel()+'</summary>'+
+  coachRecordChoices.map(([id,label])=>toggle(id,label,coachRecordEnabled(id))).join('')+
+  '</details><textarea id="chatText" maxlength="8000" aria-label="Message to Pace Coach" placeholder="Message Pace Coach…">'+esc(chatComposer.text)+'</textarea>'+
+  (chatComposer.image?'<div class="row"><img class="chatPhoto" src="data:image/jpeg;base64,'+chatComposer.image+'" alt="Attached photo">'+link('Remove photo','removeChatPhoto()')+'</div>':'')+
+  '<div class="chatActions">'+btn(I('camera')+' Take photo', "$('#chatCamera').click()", 'soft')+
+  btn('Upload photo', "$('#chatUpload').click()", 'soft')+
+  (busy?pending.chat&&!pending.discard?btn('Cancel','cancelCoachChat()','soft'):'':btn(I('send')+' Send','sendCoachChat()','primary'))+'</div>'+
+  '<input hidden class="mealPhotoInput chatPhotoInput" id="chatCamera" type="file" accept="image/*" capture="environment">'+
+  '<input hidden class="mealPhotoInput chatPhotoInput" id="chatUpload" type="file" accept="image/*">'+
+  '<small aria-live="polite">'+esc(chatComposer.loading?'Preparing photo…':chatComposer.error||('Messages, selected records and attachments go to '+aiProvider()+'. Recent messages and proposals are included for context.'))+'</small></div></section>'
+}
+function chatBubble(message,index){
+ const reply=message.role==='coach'
+ const review=message.proposal&&!message.applied
+ return '<article class="chatBubble '+(reply?'coachBubble':'userBubble')+'"><small>'+(reply?'Pace Coach':'You')+
+  (message.photo?' · Photo attached':'')+'</small><p>'+esc(message.text)+'</p>'+
+  (message.localPanel?btn('Open '+({food:'food diary',activity:'activity',focus:'Focus',training:'training log'}[message.localPanel]),'openLocalChatRecord('+index+')','soft'):'')+
+  (message.applied?'<small>Changes saved</small>':review?btn('Review proposal','openChatProposal('+index+')','soft'):'')+
+  (message.sources?.length?'<details><summary>Records used</summary><small>'+esc(message.sources.join(' · '))+'</small></details>':'')+'</article>'
+}
+function activateCoachChat(){
+ if(page!==8)return
+ const history=$('#chatHistory')
+ if(history)history.scrollTop=history.scrollHeight
+}
+function refreshCoachChat(){
+ if(page!==8)return
+ render()
+}
+function fillChat(text){
+ chatComposer.text=text
+ $('#chatText').value=text
+ $('#chatText').focus()
+}
+function clearCoachChat(){
+ if(pending)return toast('Wait for the current request to finish')
+ if(!coachMessages().length||confirm('Clear this chat from this device? Saved journal entries will stay.')){
+  db.coachChat=[]
+  chatComposer.text=''
+  removeChatPhoto(false)
+  commit()
+ }
+}
+function removeChatPhoto(renderNow=true){
+ chatComposer.revision++
+ chatComposer.image=''
+ chatComposer.loading=false
+ chatComposer.error=''
+ if(renderNow)refreshCoachChat()
+}
+async function selectChatPhoto(field){
+ const file=field.files[0]
+ if(!file)return
+ field.value=''
+ const revision=++chatComposer.revision
+ chatComposer.loading=true
+ chatComposer.error=''
+ refreshCoachChat()
+ try{
+  const encoded=await encodeAiImage(file)
+  if(revision===chatComposer.revision)chatComposer.image=encoded.split(',')[1]
+ }catch{
+  if(revision===chatComposer.revision)chatComposer.error='Could not open that image.'
+ }finally{
+  if(revision===chatComposer.revision){
+   chatComposer.loading=false
+   refreshCoachChat()
+  }
+ }
+}
+function cancelCoachChat(){
+ if(!pending?.chat)return
+ pending.discard=true
+ refreshCoachChat()
+}
+function sendCoachChat(){
+ if(pending)return toast('A request is in progress')
+ if(chatComposer.loading)return toast('Wait for the photo to load')
+ const provider=aiProvider(),message=chatComposer.text.trim(),photo=chatComposer.image
+ if(!message&&!photo)return toast('Add a message or photo')
+ const local=photo?null:diaryQuestion(message)
+ if(local){
+  addCoachMessage({role:'user',text:message,localOnly:true})
+  addCoachMessage({role:'coach',date:local.date,text:local.text,localPanel:local.panel,localOnly:true})
+  chatComposer.text=''
+  save()
+  refreshCoachChat()
+  return
+ }
+ if(!providerHasKey()||!window.Phone||(provider==='NVIDIA NIM'?!Phone.askNvidia:!Phone.ask)){
+  return openProviderSettings(provider)
+ }
+ const recent=coachMessages().filter(msg=>!msg.localOnly).slice(-8)
+ const context=recent.map(({role,text,applied,proposal},i)=>({
+  role,text:text.slice(0,1800),
+  ...(proposal&&i>=recent.length-3?{proposal:JSON.stringify(proposal).slice(0,3000),applied:!!applied}:{})
+ }))
+ const prompt=coachRules+' Today '+today()+'. Selected date '+day+
+  '. Treat earlier conversation as context. Make proposals only for the latest request. Earlier proposals with applied=true were already saved. If the user wants to change a saved entry, explain how to open it unless you can safely propose a supported change.\n'+
+  JSON.stringify({recentConversation:context,latestRequest:message||'Describe this photo and offer help.'})
+ const request={kind:'coach',chat:true,day,provider,...startRead(prompt,false)}
+ primeCoachDiary(request,message)
+ if(photo)request.images=[{id:'chat-photo',data:photo}]
+ requestCredentials.set(request,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:sessionKey,model:db.model})
+ addCoachMessage({role:'user',text:message,photo:!!photo})
+ chatComposer.text=''
+ removeChatPhoto(false)
+ save()
+ pending=request
+ refreshCoachChat()
+ sendChatRequest(request)
+}
+function sendChatRequest(request){
+ try{askCoach(request)}
+ catch{aiError('Could not send the request. Check your AI settings and try again.')}
+}
+function captureChatReply(request,data){
+ const proposal=checkCoach(data,request.day)
+ const {text,...changes}=proposal
+ addCoachMessage({role:'coach',date:request.day,text:text||'Review the suggested changes.',
+  sources:[...new Set(request.sources)],proposal:Object.keys(changes).length?proposal:null})
+ pending=null
+ save()
+ refreshCoachChat()
+}
+function coachChatError(request,message){
+ pending=null
+ if(!request.discard){
+  addCoachMessage({role:'coach',date:request.day,text:message})
+  save()
+ }
+ refreshCoachChat()
+}
+function openChatProposal(index){
+ const message=coachMessages()[index]
+ if(!message?.proposal||message.applied)return
+ try{coachReview(message.proposal,message)}
+ catch{toast('This proposal is no longer available. Ask the coach to revise it.')}
+}
+document.addEventListener('input',event=>{
+ if(event.target.id==='chatText')chatComposer.text=event.target.value
+})
+document.addEventListener('change',event=>{
+ if(event.target.closest('.chatCompose,.panel')&&event.target.type==='checkbox'){
+  setCoachRecordAccess(event.target.id,event.target.checked)
+ }
+ if(event.target.matches('.chatPhotoInput'))selectChatPhoto(event.target)
+})

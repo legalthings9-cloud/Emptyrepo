@@ -1,0 +1,6 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:description="@string/filter_notice" android:canRetrieveWindowContent="true"
+ android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
+ android:accessibilityFeedbackType="feedbackGeneric" android:notificationTimeout="120"
+ android:accessibilityFlags="flagReportViewIds"
+ android:packageNames="com.google.android.youtube,com.instagram.android,com.android.chrome,com.brave.browser,com.microsoft.emmx,org.mozilla.firefox,com.sec.android.app.sbrowser"/>

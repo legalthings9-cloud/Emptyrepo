@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Pace · Take a moment</title>
+<style>
+*{box-sizing:border-box}
+body{background:rgba(9,18,39,.86);margin:0;padding:18px;display:flex;min-height:100vh;font:15px/1.45 system-ui,sans-serif;color:#111d3d}
+main{margin:auto;background:#f8f9f5;padding:24px 19px 17px;width:100%;max-width:410px;text-align:center;border-radius:28px}
+header{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800}
+.brand{font-size:20px;letter-spacing:-1px;font-style:italic}
+.brand i{display:inline-block;background:#2545ed;width:6px;height:17px;transform:skew(-23deg);margin-right:2px}
+#mode{font-size:11px;border-radius:22px;letter-spacing:1px;text-transform:uppercase;background:#e2e8ff;color:#2445dd;padding:6px 12px}
+svg{margin:25px 0 10px;color:#2445ed}
+h1{font-size:26px;line-height:1.14;letter-spacing:-1px;margin:0 auto 12px;overflow-wrap:anywhere}
+span#app{color:#2445ed}
+p{font-size:14px;color:#535969;margin:8px auto 22px}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:15px;padding:14px 6px;cursor:pointer}
+#options button{font-size:19px;background:#e7ebff;color:#153bcf}
+#options button:disabled{background:#ebedf0;color:#808795}
+#emergency{width:100%;background:#142552;color:white;margin-top:12px;font-size:15px;padding:15px}
+#count{color:#d4fb72;display:block;font-size:13px;margin-top:2px;font-weight:600}
+#emergency:disabled{opacity:.58}
+#leave{color:#2445ed;background:none;width:100%;margin-top:6px}
+button:active{opacity:.7}
+</style></head><body>
+<main>
+<header><div class="brand"><i></i><i></i><i></i> PACE</div><span id="mode">Mindful pause</span></header>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="34" r="23" fill="#e6ebff"/><path d="M26 5h12M32 5v5M50 16l4-4M32 34l8-11"/><circle cx="32" cy="34" r="2" fill="currentColor"/></svg>
+<h1><span id="titleText">How long will you use </span><span id="app">this app</span><span id="suffix">?</span></h1><b id="balance" hidden></b>
+<p id="explain">Choose a time. Pace will check in again when it’s up.</p>
+<div id="options"></div>
+<button id="emergency" onclick="pick(-1)">Emergency · 5 min<span id="count"></span></button>
+<button id="leave" onclick="pick(0)">Go home</button>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+function pick(choice){window.Pause?.choose(choice)}
+let clock
+function setup(name,strict,left,remaining=-1,cap=0){
+ clearInterval(clock)
+ el('app').textContent=name
+ const end=Date.now()+remaining
+ function update(){
+  const ms=remaining<0?-1:Math.max(0,end-Date.now())
+  const done=ms===0
+  el('mode').textContent=done?'Daily limit':strict?'Strict mode':'Mindful pause'
+  el('titleText').textContent=done?'Time’s up for ':'How long will you use '
+  el('suffix').textContent=done?'':'?'
+  el('explain').textContent=done?'You reached your '+cap+' min limit. Regular time returns at midnight.':strict?'Regular time is locked. Use an emergency pass or return home.':ms>0?'Your visit can’t exceed the time left today.':'Choose a time. Pace will check in again when it’s up.'
+  el('balance').hidden=ms<=0
+  if(ms>0){
+   const seconds=Math.ceil(ms/1000)
+   el('balance').textContent=Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s left of '+cap+' min today'
+  }
+  for(const button of el('options').children)button.disabled=strict||done
+  if(done)clearInterval(clock)
+ }
+ el('options').replaceChildren()
+ for(const n of [2,5,10,15]){
+  const b=document.createElement('button')
+  b.textContent=n+' min';b.onclick=()=>pick(n)
+  el('options').append(b)
+ }
+ el('count').textContent=left+' of 3 left today'
+ el('emergency').disabled=left<1
+ if(remaining>0)clock=setInterval(update,500)
+ update()
+}
+</script></body></html>
