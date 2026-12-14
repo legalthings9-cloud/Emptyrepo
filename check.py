@@ -1,12 +1,13 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+from urllib.parse import urlsplit
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  a=b.new_page(viewport={'width':390,'height':844})
  errors=[]
  a.on('pageerror',lambda e:errors.append(str(e)))
  a.on('dialog',lambda d:(print(d.message),d.accept()))
- a.route("https://pace.invalid/**", lambda r:r.fulfill(path="app/assets/"+r.request.url.split("/")[-1]))
+ a.route("https://pace.invalid/**", lambda r:r.fulfill(path="app/assets/"+urlsplit(r.request.url).path.lstrip("/")))
  a.goto("https://pace.invalid/index.html")
  a.wait_for_timeout(300)
  print(errors)
