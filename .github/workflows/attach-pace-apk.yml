@@ -1,0 +1,22 @@
+name: Attach the signed Pace 3.4 APK
+on:
+  push:
+    branches: [release-assets]
+    paths: [.github/workflows/attach-pace-apk.yml]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and attach the published APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=Pace-Fitness-3.4-Standard.apk
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/legalthings9-cloud/Emptyrepo/3fbff2c6a8108ba8481c3f4915a9e64633c07054/$file" -o "$file"
+          echo "41f66678db97cde34dbca7757cb10d39f6ec54267b40f4ebd08b86512be761cb  $file" | sha256sum --check
+          gh release upload v3.4 "$file" --repo legalthings9-cloud/Emptyrepo
