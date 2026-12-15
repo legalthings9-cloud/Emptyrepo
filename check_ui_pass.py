@@ -51,6 +51,19 @@ with sync_playwright() as p:
  assert js("!swipeRow.classList.contains('actionsDragging') && !swipeRow.classList.contains('actionsOpen')")
  js("swipeEvent('pointerdown',240,30);swipeEvent('pointermove',225,95);swipeEvent('pointerup',225,95)")
  assert js("!swipeRow.classList.contains('actionsDragging') && !swipeRow.classList.contains('actionsOpen')")
+ # Keep a long list connected and inaccessible while viewing a scrolled row.
+ js("library.limit=120;filterLibrary(true)")
+ middle=a.locator('#libList .catalogItem').nth(32)
+ middle.scroll_into_view_if_needed()
+ long_scroll=js('dlg.scrollTop')
+ middle.click()
+ assert a.locator('.dishHero').is_visible()
+ assert js("document.querySelector('#libList').closest('.parkedSheet').inert")
+ assert not a.get_by_role('searchbox',name='Search').count()
+ js("backPage();if(document.querySelector('.dishHero'))backPage()")
+ a.wait_for_function("!document.querySelector('.dishHero')")
+ assert abs(js('dlg.scrollTop')-long_scroll)<4
+ assert middle.evaluate('el=>el===document.activeElement')
  a.fill('#libSearch','dosa')
  item=a.locator('#libList .catalogItem').first
  item.scroll_into_view_if_needed()
@@ -58,7 +71,7 @@ with sync_playwright() as p:
  item.click()
  assert a.locator('.dishHero').is_visible()
  js("backPage();if(document.querySelector('.dishHero'))backPage()")
- a.wait_for_function("!!document.querySelector('#libList')")
+ a.wait_for_function("!document.querySelector('.dishHero') && !!document.querySelector('#libList')")
  assert abs(js('dlg.scrollTop')-before)<4
  assert js("openedFoodRow===document.querySelector('#libList .catalogItem')")
  a.emulate_media(reduced_motion='reduce')

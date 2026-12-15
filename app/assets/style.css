@@ -37,6 +37,9 @@ h1{font-size:43px;margin:14px 0}h2{font-size:26px}h3{font-size:17px;letter-spaci
 .work{background:var(--lime);isolation:isolate;padding:18px}.work h2{font-size:30px;margin:8px 0 4px;max-width:65%;overflow-wrap:anywhere}.work>svg{position:absolute;right:-12px;height:100%;top:0;width:46%;z-index:-1}
 .item{padding:12px 0;border-bottom:1px solid #eee;border-radius:0}.item:last-child{border:0}
 dialog{border:0;position:fixed;inset:auto 0 0;width:100%;padding:21px 19px 32px;border-radius:26px 26px 0 0;color:inherit;max-height:92dvh;overscroll-behavior:contain}
+/* Keep the library connected so returning does not recreate its rendering tree. */
+dialog>.parkedSheet{position:absolute;inset:0 19px auto;max-height:0;overflow:hidden;overflow:clip;visibility:hidden;pointer-events:none}
+@media(min-width:680px){dialog>.parkedSheet{inset-inline:24px}}
 dialog::backdrop{background:#0a102669}body:has(dialog[open]){overflow:hidden}
 input,select,textarea{display:block;width:100%;background:#f4f5f7;border:1px solid #e4e5eb;padding:12px;font-size:16px;margin-top:4px;color:var(--ink)}
 textarea{min-height:85px}label{display:block}

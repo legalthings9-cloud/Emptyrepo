@@ -5,6 +5,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp -R app "$work/"
 cd "$work/app"
+version=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
 suffix=""
 if [ "${1:-full}" = standard ]; then
   suffix="-Standard"
@@ -17,4 +18,4 @@ sed -i 's/fit\.pace\.daily/fit.pace.study/g;s/android:label="Pace"/android:label
 sed -i 's|fit/pace/daily|fit/pace/study|g' build.sh
 bash build.sh
 if [ "${PACE_UNSIGNED:-0}" = 1 ]; then suffix="$suffix-unsigned"; fi
-cp ../Pace.apk "$OLDPWD/Pace-Fitness-4.5${suffix}.apk"
+cp ../Pace.apk "$OLDPWD/Pace-Fitness-${version}${suffix}.apk"

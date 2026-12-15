@@ -166,7 +166,7 @@ function dishDetail(i,trigger){
  select('dishMeal','Meal',meals,meals[mealIndex])+
  '<div class="grid">'+input('dishQuantity','Quantity',1)+select('dishUnit','Portion',[portion,...(unit?['100 g']:[]),'Grams'],portion)+'</div>'+
  '<div id="dishValues" class="stack"></div>'+btn('Add to diary','logDish('+i+')','primary')+
- smartSearch.editor('dish',i)+'<small>'+(stapleFoods[id]?fdcLink(stapleFoods[id].fdc,'nutrition reference')+' · Typical values. Household portions and product labels vary.':'Approximate values · '+(id.startsWith('P')?'Pace estimate':'Indian Nutrient Databank · '+esc(id))+'. Serving weights, oils and ingredients vary.')+'</small>'+photoCredit(id),{morph:!!source})
+ smartSearch.editor('dish',i)+'<small>'+(stapleFoods[id]?fdcLink(stapleFoods[id].fdc,'nutrition reference')+' · Typical values. Household portions and product labels vary.':'Approximate values · '+(id.startsWith('P')?'Pace estimate':'Indian Nutrient Databank · '+esc(id))+'. Serving weights, oils and ingredients vary.')+'</small>'+photoCredit(id),{morph:!!source,retain:list})
  function update(){
   const amount=dishGrams(i),m=portionValues(i,amount)
   $('#dishValues').innerHTML='<div class="between"><b>'+fmt(amount)+' g</b><h2>'+fmt(m.kcal)+' kcal</h2></div>'+
@@ -177,7 +177,9 @@ function dishDetail(i,trigger){
  $('#dishUnit').onchange=()=>{$('#dishQuantity').value=val('dishUnit')==='Grams'?g:1;update()}
  update()
  if(list)paceMotion.expandCard(source,$('.dishHero'),()=>{
-  dlg.replaceChildren(list)
+  dlg.firstElementChild.remove()
+  list.inert=false
+  list.classList.remove('parkedSheet')
   if(wasSaved!==(db.librarySaved?.dish?.includes(id)||false)||namesBefore!==db.nicknames?.dish?.[name]){
    filterLibrary(true)
   }

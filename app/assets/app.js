@@ -12,10 +12,15 @@ loadCustomExercises()
 const get=d=>db.days[d]||{food:[],logs:[],water:0},D=()=>db.days[day]??=(get(day)),save=()=>{localStorage.pace=JSON.stringify(db);publishDashboard()}
 function toast(s){$('#toast').textContent=s;clearTimeout(toastTime);toastTime=setTimeout(()=>$('#toast').textContent='',3600)}
 function closeSheet(){paceMotion.cancelCard();paceMotion.cancelDismiss();photo="";selectedImage=null;if(pending&&!pending.chat)pending.discard=true;dlg.close();dlg.innerHTML=''}
-function sheet(title,body,{morph=false,prepare}={}){
+function sheet(title,body,{morph=false,prepare,retain}={}){
  paceMotion.cancelCard()
  const opened=dlg.open,same=dlg.querySelector('h2')?.innerHTML===title
- dlg.innerHTML=`<div class="stack"><div class="between"><h2>${title}</h2>${btn(I('x'),'paceMotion.dismiss()','clear')}</div>${body}</div>`
+ const markup=`<div class="stack"><div class="between"><h2>${title}</h2>${btn(I('x'),'paceMotion.dismiss()','clear')}</div>${body}</div>`
+ if(retain){
+  retain.inert=true
+  retain.classList.add('parkedSheet')
+  dlg.insertAdjacentHTML('afterbegin',markup)
+ }else dlg.innerHTML=markup
  prepare?.()
  if(!opened)dlg.showModal()
  if(opened&&dlg.scrollTop)dlg.scrollTop=0
