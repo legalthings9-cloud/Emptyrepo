@@ -55,7 +55,7 @@ function saveExerciseEditor(index,fromWorkout){
  }catch(error){return alert(error.message)}
  persistExercise(row,index)
  save()
- if(fromWorkout){customWorkout.moves.add(row[0]);showCustomWorkout()}
+ if(fromWorkout){customWorkout.moves.push(row[0]);showCustomWorkout()}
  else{openLibrary('move');$('#libSearch').value=row[0];filterLibrary()}
  toast('Exercise saved')
 }
@@ -74,19 +74,19 @@ function deleteLibraryExercise(index){
 
 let customWorkout
 function custom(){
- customWorkout={day,name:'',minutes:20,moves:new Set(),query:''}
+ customWorkout={day,name:'',minutes:20,moves:[],query:''}
  showCustomWorkout()
 }
 function showCustomWorkout(){
- sheet('Add custom workout',
-  '<small>'+nice(customWorkout.day)+'</small>'+
+ sheet(customWorkout.editing?'Edit workout':'Add custom workout',
+  '<small>'+(customWorkout.id!=null?'Workout library · scheduled copies stay as they are':nice(customWorkout.day))+'</small>'+
   input('activity','Workout name',customWorkout.name,'text','maxlength="70"')+
   input('minutes','Minutes',customWorkout.minutes)+
   '<div id="selectedWorkoutMoves" class="stack"></div>'+
   '<label>Find exercises<input id="workoutSearch" type="search" value="'+esc(customWorkout.query)+'" placeholder="Search exercise library"></label>'+
-  '<div id="workoutChoices"></div>'+
+  muscleDefs()+'<div id="workoutChoices"></div>'+
   btn('+ Create exercise','rememberWorkout();exerciseEditor(-1,true)','soft')+
-  btn('Schedule workout','scheduleCustom()','primary'))
+  btn(customWorkout.editing?'Save changes':'Schedule workout','scheduleCustom()','primary workoutSubmit'))
  $('#workoutSearch').oninput=showWorkoutChoices
  showWorkoutChoices()
 }
@@ -97,17 +97,18 @@ function rememberWorkout(){
 }
 function showWorkoutChoices(){
  const chosen=customWorkout.moves
- $('#selectedWorkoutMoves').innerHTML=chosen.size?'<h3>Selected exercises</h3>'+[...chosen].map(name=>
-  '<div class="between"><b>'+esc(name)+'</b>'+btn('Remove','toggleWorkoutExercise('+JSON.stringify(name)+')','soft')+'</div>').join(''):''
+ $('#selectedWorkoutMoves').innerHTML=chosen.length?'<h3>Selected exercises</h3>'+chosen.map((name,i)=>
+  '<div class="between"><b class="fill">'+esc(name)+'</b>'+btn('Remove','customWorkout.moves.splice('+i+',1);showWorkoutChoices()','soft')+'</div>').join(''):''
  const results=smartSearch.rank(moveIndex,val('workoutSearch'),'move',row=>row.id).slice(0,12)
- $('#workoutChoices').innerHTML=results.length?results.map(({id})=>
-  '<label class="workoutOption"><input type="checkbox" '+(chosen.has(id)?'checked ':'')+
-  'onchange="'+esc('toggleWorkoutExercise('+JSON.stringify(id)+')')+'">'+esc(id)+'</label>').join(''):'<p>No matching exercises.</p>'
+ $('#workoutChoices').innerHTML=results.length?results.map(({id,i})=>
+  '<label class="workoutOption"><input type="checkbox" '+(chosen.includes(id)?'checked ':'')+
+  'onchange="'+esc('toggleWorkoutExercise('+JSON.stringify(id)+')')+'">'+exerciseThumb(i)+esc(id)+'</label>').join(''):'<p>No matching exercises.</p>'
 }
 function toggleWorkoutExercise(name){
  const chosen=customWorkout.moves
- if(chosen.has(name))chosen.delete(name)
- else chosen.add(name)
+ const index=chosen.indexOf(name)
+ if(index>=0)chosen.splice(index,1)
+ else chosen.push(name)
  // Keep the actual checkbox in place so focus stays on it during keyboard selection.
  const active=document.activeElement
  if(active?.matches('#workoutChoices input')){
@@ -119,10 +120,22 @@ function toggleWorkoutExercise(name){
 function scheduleCustom(){
  rememberWorkout()
  const {name,moves,day:scheduled}=customWorkout,min=Number(customWorkout.minutes)
- if(!name||!moves.size||!Number.isInteger(min)||min<1||min>360)return alert('Enter a name, 1–360 minutes and at least one exercise.')
+ const {editing,id,type}=customWorkout
+ const rest=type==='Rest'&&min===0
+ if(!name||!moves.length||!Number.isInteger(min)||(!rest&&min<1)||min>360)
+  return alert('Enter a name, 1–360 minutes and at least one exercise.')
+ const workout={name,min,type:rest?'Rest':type&&type!=='Rest'?type:'Custom',moves:[...moves]}
+ if(editing&&id!==null){
+  workoutTemplates()[id]=workout
+  save()
+  render()
+  chooseWorkout()
+  return
+ }
  const entry=get(scheduled)
  if(entry.timer||entry.status==='done')return alert('Choose a date without an active or completed workout.')
- if(entry.plan&&!confirm('Replace the scheduled workout for '+nice(scheduled)+'?'))return
+ if(!editing&&entry.plan&&!confirm('Replace the scheduled workout for '+nice(scheduled)+'?'))return
+ if(!editing)rememberTemplate(workout)
  day=scheduled
- assign({name,min,type:'Custom',moves:[...moves]})
+ assign(workout)
 }

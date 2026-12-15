@@ -204,6 +204,7 @@ function saveBasket(){
  if(x.status||x.timer||x.sets?.length)return alert('Pick a day without a started or logged workout.')
  if(x.plan&&!confirm('Replace the planned workout on '+nice(d)+'?'))return
  day=d;D().plan={name,min,type:'Custom',moves:building.map(i=>movementDB[i][0])}
+ rememberTemplate(D().plan)
  building=[];commit('Workout scheduled')
 }
 function moveGuides(p){
@@ -213,4 +214,54 @@ function moveGuides(p){
 function pantrySelect(){
  const options=smartSearch.rank(pantry.map(([n],i)=>[n,i]),val('recipeSearch'),'dish',row=>row[0]).slice(0,120)
  $('#ingredient').innerHTML=options.map(([n,i])=>'<option value="'+i+'">'+esc(n)+'</option>').join('')||'<option value="">No matching ingredient</option>'
+ if(val('recipeSearch'))showIngredients()
+ else $('#ingredientMatches').innerHTML=''
+}
+
+function exerciseThumb(index){
+ if(index<0)return '<span class="symbol" aria-hidden="true">'+I('dumbbell')+'</span>'
+ return '<span class="muscleThumb" aria-hidden="true">'+muscleArt(index,true)+'</span>'
+}
+function illustratedLift(name){
+ const index=movementDB.findIndex(row=>row[0].toLowerCase()===name.toLowerCase())
+ return exerciseThumb(index)+'<span class="fill">'+esc(name)+'</span>'
+}
+const foodThumbnails=new Map(dishes.map(([id,name],i)=>[name.toLowerCase(),i]))
+for(const [name,aliases] of Object.entries(stapleAliases)){
+ const index=foodThumbnails.get(name.toLowerCase())
+ if(index!=null)for(const alias of aliases)foodThumbnails.set(alias,index)
+}
+// Short labels in quick logging use the same art as the full catalog entries.
+for(const [name,id] of Object.entries({
+ lentils:'PS013',banana:'PS014',apple:'PS015',orange:'PS016',broccoli:'PS018',
+ chickpeas:'PS023','greek yogurt':'PS024'
+})){
+ const index=dishes.findIndex(row=>row[0]===id)
+ if(index>=0)foodThumbnails.set(name,index)
+}
+const quickFoodIcons=new Map(Object.entries({
+ 'chicken breast':'🍗',avocado:'🥑','wheat toast':'🍞','peanut butter':'🥜',
+ salmon:'🐟',roti:'🫓',almonds:'🌰','olive oil':'🫒',
+ coffee:'☕',potato:'🥔',paneer:'🧀',pasta:'🍝'
+}))
+function foodThumb(name){
+ const base=name.replace(/^\d+(?:\.\d+)? × /,'').split(' · ')[0].trim().toLowerCase()
+ const index=foodThumbnails.get(base)
+ if(index>=0)return dishArt(index)
+ if(quickFoodIcons.has(base))return '<span class="symbol" aria-hidden="true">'+quickFoodIcons.get(base)+'</span>'
+ return '<span class="symbol" aria-hidden="true">'+I('utensils')+'</span>'
+}
+function showIngredients(){
+ const selected=$('#ingredient')
+ $('#ingredientMatches').innerHTML=Array.from(selected.options).filter(o=>o.value).map(o=>{
+  const i=Number(o.value),dish=i-(pantry.length-dishes.length)
+  const thumb=dish>=0?dishArt(dish):foodThumb(o.textContent)
+  return '<button type="button" class="ingredientOption" aria-pressed="'+o.selected+
+   '" onclick="selectIngredient('+i+')">'+thumb+'<span class="fill">'+esc(o.textContent)+'</span>'+
+   (o.selected?I('check'):'')+'</button>'
+ }).join('')
+}
+function selectIngredient(index){
+ $('#ingredient').value=index
+ showIngredients()
 }

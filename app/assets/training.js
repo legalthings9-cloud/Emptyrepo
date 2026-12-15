@@ -51,9 +51,7 @@ function chooseWorkout(){
   btn(I('plus')+' Add custom workout','custom()','primary')+
   btn(I('wand-sparkles')+' Build with Coach',"coach('workout')",'soft')+
   btn(I('calendar-days')+' Multi-week program','programSheet()','soft')+
-  '<h3>Ready-made workouts</h3><div>'+routines.map(([name,min,type],i)=>
-   btn(`<span class="fill">${esc(name)}<br><small>${esc(type)}${min?' · '+min+' min':''}</small></span>${I('chevron-right')}`,
-    'preview('+i+')','item full left')).join('')+'</div>')
+  workoutRows())
 }
 function trainingProgress(){
  const weekDays=days(shift(day,-6))
@@ -75,11 +73,13 @@ function plannedSession(){
  const primary=done?'View session':started?'Resume session':skipped?'Revisit workout':workout.min?'Open workout':'View rest day'
  const action=future?btn('View plan','futureSession()','dark'):
   btn(I(done?'check':'play')+primary,'session()','dark')
- return `<section class="work trainPlan">${illustration}<div class="tag">${state}</div>
+ const card=`<section class="work trainPlan">${illustration}<div class="tag">${state}</div>
   <h2>${esc(workout.name)}</h2><p>${esc(details)}</p>
   <div class="trainPlanButtons">${action}
    ${done||started?'':skipped?link('Reschedule','movePlan()'):link('Change','chooseWorkout()')}
   </div></section>`
+ if(done||started)return card
+ return '<div class="workoutSwipe">'+actionRow(card,workout.name,[['Edit','editWorkout()'],['Delete','deleteWorkout()',true]])+'</div>'
 }
 function futureSession(){
  const workout=plan()
@@ -110,12 +110,12 @@ function trainingLog(){
 }
 function train(){
  const entry=get(day),past=day<today(),future=day>today()
- const showPlan=future?!!entry.plan:!past||entry.plan||entry.timer||entry.status
+ const showPlan=entry.plan||entry.timer||entry.status||(!future&&!past&&!entry.hideSuggestion&&plan().moves.length)
  const title=nice(day,{weekday:'long',month:'short',day:'numeric'})
  const tools=[['calendar-days','Workouts','chooseWorkout()'],['dumbbell','Exercise library','openLibrary("move")'],['chart-no-axes-column','Progress','trainingProgress()']]
  return trainingWeek()+`<section class="stack trainDay">
   <div class="between"><h2>${title}</h2></div>
-  ${showPlan?plannedSession():future?'<div class="card stack"><h3>No workout planned</h3>'+btn(I('plus')+' Plan workout','chooseWorkout()','primary')+'</div>':''}
+  ${showPlan?plannedSession():!past?'<div class="card stack"><h3>No workout planned</h3>'+btn(I('plus')+' Plan workout','chooseWorkout()','primary')+'</div>':''}
   ${future?'':trainingLog()}
  </section><section class="trainingTools">${tools.map(([icon,label,action])=>btn(I(icon)+label,action)).join('')}</section>`
 }
@@ -127,7 +127,7 @@ function liftEditor(index=-1){
  const original=setsOn(day)[index]?.name
  sheet(original?'Edit exercise':'Add exercise','<small>'+nice(day,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'</small>'+
  input('trainName','Exercise',original||'','text','maxlength="90" placeholder="Search or type your own" autocomplete="off" oninput="suggestLift()"')+
- '<div id="liftMatches"></div><div id="liftHistory"></div><div class="liftGrid"><small>Set</small><small>Weight (kg)</small><small>Reps</small></div><div id="liftRows" class="stack"></div>'+
+ muscleDefs()+'<div id="liftMatches"></div><div id="liftHistory"></div><div class="liftGrid"><small>Set</small><small>Weight (kg)</small><small>Reps</small></div><div id="liftRows" class="stack"></div>'+
  btn(I('plus')+' Add set','addLiftRow()','soft')+'<small>Use 0 kg for bodyweight. New sets repeat the previous row.</small>'+
  btn(original?'Save changes':'Save exercise','saveLiftRows('+index+')','primary')+
  (original?btn('Delete exercise','deleteLift('+index+')','warn'):''))
@@ -141,7 +141,7 @@ function suggestLift(){
  const q=val('trainName'),recent=Object.keys(db.days).filter(d=>d<=day).sort().reverse().flatMap(d=>setsOn(d).map(s=>s.name))
  const names=[...new Set([...recent,...plan().moves,...movementDB.map(x=>x[0])])]
  const matches=smartSearch.rank(names,q,'move').slice(0,5)
- $('#liftMatches').innerHTML=matches.map(n=>btn(esc(n),'pickLift('+JSON.stringify(n)+')','liftChip')).join('')
+ $('#liftMatches').innerHTML=matches.map(n=>btn(illustratedLift(n),'pickLift('+JSON.stringify(n)+')','liftChip')).join('')
  showLiftHistory()
 }
 function pickLift(n){$('#trainName').value=n;$('#liftMatches').innerHTML='';showLiftHistory()}

@@ -401,3 +401,19 @@ nav:before{width:calc((100% - 16px) / 6)}
  .trainLogButtons button{font-size:13px}
  .trainLogButtons svg{display:none}
 }
+
+.workoutSwipe .actionRow{border-radius:22px}
+.workoutSwipe .actionFront{background:var(--lime)}
+.workoutSwipe .trainPlan{width:100%;padding-right:18px}
+.workoutSwipe .trainPlan>svg{top:12%;height:68%;width:35%;right:2px}
+.workoutSwipe .rowMore{position:absolute;right:5px;top:4px;color:var(--ink);min-width:44px;height:40px}
+.workoutSwipe .trainPlanButtons{flex-wrap:wrap}
+.workoutSwipe .trainPlan .tag{padding-right:36px}
+.workoutSwipe .trainPlan p{max-width:64%}
+#liftMatches,#setMatches,#ingredientMatches,#workoutChoices{max-height:31dvh;overflow-y:auto;overscroll-behavior:contain}
+#ingredientMatches:empty,#liftMatches:empty,#setMatches:empty{display:none}
+.liftChip,.ingredientOption,.workoutOption{display:flex;width:100%;align-items:center;justify-content:flex-start;gap:10px;text-align:left;background:white;color:var(--ink);border-radius:0;border-bottom:1px solid #edf0f5;margin:0;padding:6px 3px;font-size:14px}
+.ingredientOption[aria-pressed=true],.workoutOption:has(:checked){background:var(--light);color:var(--blue)}
+.liftChip .muscleThumb,.workoutOption .muscleThumb{width:42px;height:54px;border-radius:10px}
+.ingredientOption .dishArt,#foodlist .dishArt,.mealCard .dishArt{width:46px;height:46px;border-radius:12px}
+.workoutOption{overflow-wrap:anywhere}

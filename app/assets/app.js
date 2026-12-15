@@ -165,7 +165,7 @@ const foods=[
 ].map(([name,kcal,p,c,f])=>({name,kcal,p,c,f}))
 const meals=['Breakfast','Lunch','Dinner','Snacks']
 function food(){return libButton(true)+btn(I('calendar-days')+' Copy a meal','copyMenu()','soft full')+energy()+'<div class="grid">'+btn(I('salad')+' Plan meals','mealWizard()','soft')+btn(I('book-open')+' Recipes','kitchenSheet()','soft')+'</div>'+dietCard()+`<div class="grid">${btn('+ Log food','addFood()','dark')}${btn(I('camera')+' Estimate',"ai('meal')",'soft')}</div>`+meals.map((m,i)=>`<section class="card mealCard"><div class="between"><h3 class="row">${I(['coffee','sandwich','utensils','apple'][i])}${m}</h3><div class="row small">${fmt(D().food.filter(x=>x.meal===m).reduce((s,x)=>s+x.kcal,0))} kcal ${btn(I('plus'),`addFood(${i})`,'clear')}</div></div>${D().food.map((x,j)=>x.meal===m?actionRow(foodRow(x,`editFood(D().food[${j}],${j})`),x.name,[['Edit',`editFood(D().food[${j}],${j})`],['Delete',`deleteFood(${j})`,true]]):'').join('')}</section>`).join('')+btn(I('wand-sparkles')+' Suggest my next meal',"ai('recipe')",'primary')+btn('Log water','water()','soft')}
-function foodRow(x,fn){return btn(`<span class="fill">${esc(x.name)}</span><small>${fmt(x.kcal)} kcal</small>${I('chevron-right')}`,fn,'full left item')}
+function foodRow(x,fn){return btn(foodThumb(x.name)+`<span class="fill">${esc(x.name)}</span><small>${fmt(x.kcal)} kcal</small>${I('chevron-right')}`,fn,'full left item')}
 let options=[],mealIndex=0
 function addFood(i=[0,0,1,1,2,2,3][Math.floor(new Date().getHours()/4)]){
  mealIndex=i
@@ -209,8 +209,12 @@ const routines=[
 ]
 routines.push(...gymPrograms)
 pantry.push(...dishes.map(([,n,k,p,c,f])=>[n,k,p,c,f]))
-const routine=i=>{let [name,min,type,moves]=routines[i];return {name,min,type,moves:moves.split('|')}}
-const plan=(d=day)=>get(d).plan||routine([7,0,1,3,4,5,6][date(d).getDay()])
+function plan(d=day){
+ const entry=get(d)
+ if(entry.plan)return entry.plan
+ if(entry.hideSuggestion)return {name:'No workout planned',type:'Rest',min:0,moves:[]}
+ return routine([7,0,1,3,4,5,6][date(d).getDay()])
+}
 const art=`<svg viewBox="0 0 175 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="skewX(-23)" fill="#bee65a"><path d="M94 0h24v180H94zM129 0h24v180h-24zM164 0h24v180h-24z"/></g><g transform="rotate(-24 88 90)"><rect x="8" y="83" width="161" height="14" rx="4" fill="#323747"/><path d="M55 84h63v5H55z" fill="#9196a4"/><g fill="#151821"><rect x="18" y="56" width="22" height="68" rx="6"/><rect x="37" y="42" width="25" height="96" rx="7"/><rect x="116" y="42" width="25" height="96" rx="7"/><rect x="138" y="56" width="22" height="68" rx="6"/></g><path d="M43 47v85M24 61v58M122 47v85M146 61v58" stroke="#393e4e" stroke-width="6"/><path d="M56 51v16M135 51v16" stroke="#d4fb72" stroke-width="3"/></g></svg>`
 function workCard(){
  let p=plan(),s=D().status
@@ -219,8 +223,7 @@ function workCard(){
 function foodRowActivity(x,i){return btn(`<span class="fill">${esc(x.name)}<br><small>${esc(x.notes)}</small></span>${x.min} min ${I('pencil')}`,`logActivity(${i})`,'item full left')}
 function logActivity(i=-1){let x=D().logs[i]||{};sheet('Activity log',input('activity','Activity',x.name,'text')+input('minutes','Minutes',x.min)+input('notes','Sets, reps, load or distance',x.notes,'text')+btn('Save activity',`record(${i})`,'primary')+(i<0?'':btn('Delete',`if(D().logs[${i}].planned)delete D().status;D().logs.splice(${i},1);commit()`,'warn')))}
 function record(i){if(!val('activity')||!num('minutes'))return alert('Add activity and duration');D().logs[i<0?D().logs.length:i]={...D().logs[i],name:val('activity'),min:num('minutes'),notes:val('notes')};commit()}
-function assign(p){D().plan=p;delete D().status;delete D().timer;D().logs.forEach(x=>delete x.planned);commit('Session scheduled')}
-function preview(i){let p=routine(i);sheet(p.name,`<p>${p.moves.join(' • ')}</p>`+btn('Schedule for '+nice(day),`scheduleRoutine(${i})`,'primary'))}
+function assign(p){delete D().hideSuggestion;D().plan=p;delete D().status;delete D().timer;D().logs.forEach(x=>delete x.planned);commit('Session scheduled')}
 function movePlan(){sheet('Reschedule',input('when','Move workout to',shift(day,1),'date')+`<small>Swaps the two planned sessions. Completed sessions stay in place.</small>`+btn('Swap sessions','swap()','primary'))}
 function swap(){let d=val('when');if(!d||d===day||get(d).status||get(d).timer)return alert('Pick a different, unstarted day');let p=plan();D().plan=plan(d);delete D().status;delete D().timer;day=d;assign(p)}
 
@@ -251,9 +254,9 @@ function session(){
 function seconds(){let t=D().timer||{elapsed:0};return Math.floor((t.elapsed+(t.start?Date.now()-t.start:0))/1000)}
 function tick(){if($('#time')){let s=seconds();$('#time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
 setInterval(tick,500)
-function toggleTimer(){let t=D().timer??={elapsed:0,checked:[]};if(t.start){t.elapsed+=Date.now()-t.start;delete t.start}else t.start=Date.now();save();session()}
-function toggleMove(i){let t=D().timer??={elapsed:0,checked:[]};t.checked=t.checked.includes(i)?t.checked.filter(j=>j!==i):[...t.checked,i];const scroll=dlg.scrollTop;save();session();dlg.scrollTop=scroll;paceMotion.pop(dlg.querySelectorAll('[onclick^="toggleMove("]')[i]?.querySelector('svg'))}
-function finish(){if(day>today())return alert('This session is in the future.');let p=plan();if(p.min)D().logs.push({name:p.name,min:seconds()?Math.max(1,Math.round(seconds()/60)):p.min,notes:'Planned workout',planned:true});D().status='done';delete D().timer;commit('Session complete')}
+function toggleTimer(){D().plan??=plan();let t=D().timer??={elapsed:0,checked:[]};if(t.start){t.elapsed+=Date.now()-t.start;delete t.start}else t.start=Date.now();save();session()}
+function toggleMove(i){D().plan??=plan();let t=D().timer??={elapsed:0,checked:[]};t.checked=t.checked.includes(i)?t.checked.filter(j=>j!==i):[...t.checked,i];const scroll=dlg.scrollTop;save();session();dlg.scrollTop=scroll;paceMotion.pop(dlg.querySelectorAll('[onclick^="toggleMove("]')[i]?.querySelector('svg'))}
+function finish(){if(day>today())return alert('This session is in the future.');let p=plan();if(p.min)D().logs.push({name:p.name,min:seconds()?Math.max(1,Math.round(seconds()/60)):p.min,notes:'Planned workout',planned:true});D().plan??=p;D().status='done';delete D().timer;commit('Session complete')}
 function days(start,n=7){return Array.from({length:n},(_,i)=>shift(start,i))}
 function planner(){
  let list=days(day),next=list.find(d=>get(d).menu)

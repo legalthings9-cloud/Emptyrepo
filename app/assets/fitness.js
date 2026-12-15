@@ -45,7 +45,7 @@ function editRecipe(i=-1){
  sheet('Recipe builder',input('recipeTitle','Recipe name',r.name,'text','maxlength="70"')+
  input('recipeYield','Servings in this batch',r.servings)+
  input('recipeSearch','Search ingredients & dishes','','search','oninput="pantrySelect()" placeholder="Rice, dal, paneer…"')+
- '<div class="grid"><label>Ingredient<select id="ingredient"></select></label>'+input('grams','Grams',100)+'</div>'+
+ '<div id="ingredientMatches"></div><div class="grid"><label>Ingredient<select id="ingredient" onchange="if(val(\'recipeSearch\'))showIngredients()"></select></label>'+input('grams','Grams',100)+'</div>'+
  btn('Add ingredient','addIngredient()','soft')+'<div class="stack" id="recipeParts"></div><small>Estimated nutrition. Include cooking oils and adjust ingredients to match your recipe.</small>'+btn('Save recipe','saveRecipe()','primary')+
  (i<0?'':btn('Delete recipe','if(confirm("Delete this recipe? Diary entries will stay.")){db.recipes.splice(kitchen.i,1);save();kitchenSheet()}','warn')))
  pantrySelect()
@@ -139,14 +139,16 @@ function previewProgram(){
  if(!start||start<today())return alert('Choose today or a future date.')
  const slots={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5]}[n]
  const pool=goal===2?[6,16,1,3,6]:goal===1?(gym?[8,15,9,6,16]:[0,6,17,1,16]):gym?(n>=4?[13,14,10,11,12]:[8,9]):[0,18,17,2,4]
+ const available=pool.filter(i=>templateAt(i))
+ if(!available.length)return alert('No matching workouts left. Choose another program.')
  let k=0
  programDraft=days(start,7*weeks).map((d,i)=>{
   const x=get(d),skip=!!(x.status||x.timer||x.plan||x.sets?.length)
-  const session=routine(slots.includes(i%7)?pool[k++%pool.length]:7)
+  const session=routine(slots.includes(i%7)?available[k++%available.length]:7)
   return {d,skip,session}
  })
  sheet('Your program','<b>'+weeks+' weeks · '+n+' sessions per week</b><small>'+programDraft.filter(x=>x.skip).length+' existing days will stay unchanged.</small>'+
- Array.from({length:weeks},(_,i)=>'<details '+(i===0?'open':'')+'><summary>Week '+(i+1)+'</summary>'+programDraft.slice(i*7,i*7+7).map(x=>'<div class="between item"><small>'+nice(x.d)+'</small><b>'+(x.skip?'Keep existing':x.session.name)+'</b></div>').join('')+'</details>').join('')+
+ Array.from({length:weeks},(_,i)=>'<details '+(i===0?'open':'')+'><summary>Week '+(i+1)+'</summary>'+programDraft.slice(i*7,i*7+7).map(x=>'<div class="between item"><small>'+nice(x.d)+'</small><b>'+(x.skip?'Keep existing':esc(x.session.name))+'</b></div>').join('')+'</details>').join('')+
  btn('Add to calendar','scheduleProgram()','primary')+btn('Change program','programSheet()','soft'))
 }
 function scheduleProgram(){
@@ -171,7 +173,7 @@ function setsSheet(name='',inside=false){
  const done=setsOn(day),p=plan(),last=done.at(-1)
  const list=[...new Set([...p.moves,...liftRecords().keys()])]
  sheet('Set tracker','<small>'+nice(day)+' · '+done.length+' sets · '+fmt(volume(day))+' kg lifted</small>'+
- input('lift','Exercise',name||last?.name||p.moves[0],'text','list="movelist" maxlength="90"')+'<datalist id="movelist">'+list.map(s=>'<option value="'+esc(s)+'"></option>').join('')+'</datalist><small id="bestLift"></small><div id="setMatches"></div>'+
+ muscleDefs()+input('lift','Exercise',name||last?.name||p.moves[0],'text','autocomplete="off" maxlength="90"')+'<small id="bestLift"></small><div id="setMatches"></div>'+
  '<div class="grid">'+input('reps','Reps',last?.reps||10)+input('load','Load (kg)',last?.kg||0)+'</div>'+
  select('restSeconds','Rest after set',['0','30','60','90','120','180'],String(db.restSeconds??60))+
  btn('Log set','logSet('+inside+')','primary')+'<div id="restClock" class="big"></div>'+
@@ -180,8 +182,8 @@ function setsSheet(name='',inside=false){
  const records=liftRecords()
  $('#lift').oninput=e=>{
   const query=val('lift')
-  const choices=e&&query?smartSearch.rank([...new Set([...list,...movementDB.map(x=>x[0])])],query,'move').filter(n=>n!==query).slice(0,4):[]
-  $('#setMatches').innerHTML=choices.map(n=>btn(esc(n),'pickSetName('+JSON.stringify(n)+')','liftChip')).join('')
+  const choices=e?smartSearch.rank([...new Set([...list,...movementDB.map(x=>x[0])])],query,'move').slice(0,5):[]
+  $('#setMatches').innerHTML=choices.map(n=>btn(illustratedLift(n),'pickSetName('+JSON.stringify(n)+')','liftChip')).join('')
   const x=records.get(val('lift'))
   $('#bestLift').textContent=x?'Best · '+x.kg+' kg × '+x.reps+' on '+nice(x.d):'Use 0 kg for bodyweight exercises.'
  }
