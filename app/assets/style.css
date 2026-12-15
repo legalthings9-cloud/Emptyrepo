@@ -426,3 +426,15 @@ nav:before{width:calc((100% - 16px) / 6)}
 .liftChip .muscleThumb,.workoutOption .muscleThumb{width:42px;height:54px;border-radius:10px}
 .ingredientOption .dishArt,#foodlist .dishArt,.mealCard .dishArt{width:46px;height:46px;border-radius:12px}
 .workoutOption{overflow-wrap:anywhere}
+.workoutExercises{scroll-margin-top:14px}
+.workoutExercises h2{font-size:23px}
+.workoutExercise{border-top:1px solid #e6ebf6;padding:12px 0 0;gap:8px}
+.workoutExercise h3{overflow-wrap:anywhere}
+.workoutCheck{display:flex;align-items:center;gap:6px;min-height:44px}
+.workoutCheck input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
+.workoutSetList{margin:0;padding-inline-start:24px;font-size:13px;color:var(--grey)}
+.workoutSetList:empty{display:none}
+.workoutSetForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px}
+.workoutSetForm label{min-width:0}
+.workoutSetForm input{padding:10px 8px}
+.workoutSetForm button{min-height:44px;white-space:nowrap;padding:9px 10px}

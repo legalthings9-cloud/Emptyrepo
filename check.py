@@ -1154,5 +1154,39 @@ with sync_playwright() as p:
  a.wait_for_function("Array.from(document.querySelectorAll('#ingredientMatches img')).some(i=>i.naturalWidth>0)")
  assert not errors,errors
  print('Workout swipe and illustrated search passed')
+ # Start a workout and log loaded and bodyweight sets under the correct movement.
+ js("""localStorage.clear()""")
+ a.reload()
+ a.set_viewport_size({'width':320,'height':720})
+ js("""D().plan={name:'Test workout',type:'Strength',min:30,moves:['Pushups','Dumbbell Row','Pushups']};go(0)""")
+ click('Start workout')
+ assert js("page===2 && D().timer.start && $('.trainPlan').nextElementSibling.matches('.workoutExercises')")
+ cards=a.locator('.workoutExercise')
+ first,second,third=[cards.nth(i) for i in range(3)]
+ def workout_set(card,kg,reps):
+  card.get_by_label('Weight (kg)').fill(str(kg))
+  card.get_by_label('Reps').fill(str(reps))
+  card.get_by_role('button',name='Log set').click()
+ workout_set(first,0,12)
+ workout_set(second,22.5,8)
+ workout_set(second,25,6)
+ first.get_by_role('checkbox').check()
+ second.get_by_role('checkbox').check()
+ assert third.locator('.workoutSetList li').count()==0
+ assert not third.get_by_role('checkbox').is_checked()
+ click('Pause timer')
+ assert js("!D().timer.start && D().sets.length===3")
+ a.reload()
+ js('go(2)')
+ assert a.locator('#workoutExerciseCount').inner_text()=='2 of 3 complete'
+ assert second.locator('li').all_text_contents()==['22.5 kg × 8','25 kg × 6']
+ click('Resume timer')
+ assert js("!!D().timer.start && document.documentElement.scrollWidth<=320")
+ click('Finish workout')
+ assert js("D().status==='done' && !D().timer && D().sets.length===3")
+ assert a.locator('.workoutExercise form').count()==0
+ assert a.locator('#workoutExerciseCount').inner_text()=='2 of 3 complete'
+ assert not errors,errors
+ print('Inline workout sets, per-exercise completion, pause, reload and finish passed')
  a.unroute_all(behavior='wait')
  b.close()

@@ -40,6 +40,7 @@ function render(){
  main.innerHTML=`<div class="stack"><header class="between"><div class="brand"><i class="logo"></i>Pace</div><div class="row">${page===2||page>=6?'':btn(nice(day)+I('calendar-days'),'calendar()','clear small')}${round('settings','settings()')}</div></header>${pageHeading()}${[home,food,train,planner,trends,tools,focusPage,more,coachChatPage][page]()}</div>`
  arrangePage()
  paceMotion.renderPage()
+ tick()
  activateCoachChat()
 }
 function energy(){
@@ -218,7 +219,7 @@ function plan(d=day){
 const art=`<svg viewBox="0 0 175 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="skewX(-23)" fill="#bee65a"><path d="M94 0h24v180H94zM129 0h24v180h-24zM164 0h24v180h-24z"/></g><g transform="rotate(-24 88 90)"><rect x="8" y="83" width="161" height="14" rx="4" fill="#323747"/><path d="M55 84h63v5H55z" fill="#9196a4"/><g fill="#151821"><rect x="18" y="56" width="22" height="68" rx="6"/><rect x="37" y="42" width="25" height="96" rx="7"/><rect x="116" y="42" width="25" height="96" rx="7"/><rect x="138" y="56" width="22" height="68" rx="6"/></g><path d="M43 47v85M24 61v58M122 47v85M146 61v58" stroke="#393e4e" stroke-width="6"/><path d="M56 51v16M135 51v16" stroke="#d4fb72" stroke-width="3"/></g></svg>`
 function workCard(){
  let p=plan(),s=D().status
- return `<div class="work">${art}<div class="tag">${p.min?p.type+' · '+p.min+' min':'Recovery'}</div><h2>${esc(p.name)}</h2><div style="height:12px"></div>${btn(s==='done'?I('check')+' Complete':s==='skip'?'Revisit':p.min?I('play')+' Start session':'View day','session()','dark')}</div>`+(s==='skip'?`<div class="card stack"><b>${db.mode==='Firm'?'You skipped a commitment. Own the next step.':'Plans change. Pick a fresh time.'}</b><p>Rest if you need it, or move this session to another day.</p>${btn('Reschedule','movePlan()','soft')}</div>`:'')
+ return `<div class="work">${art}<div class="tag">${p.min?p.type+' · '+p.min+' min':'Recovery'}</div><h2>${esc(p.name)}</h2><div style="height:12px"></div>${btn(s==='done'?I('check')+' Complete':s==='skip'?'Revisit':p.min?I('play')+(D().timer?' Log exercises':' Start workout'):'View day',p.min&&s!=='done'?'startWorkout()':'session()','dark')}</div>`+(s==='skip'?`<div class="card stack"><b>${db.mode==='Firm'?'You skipped a commitment. Own the next step.':'Plans change. Pick a fresh time.'}</b><p>Rest if you need it, or move this session to another day.</p>${btn('Reschedule','movePlan()','soft')}</div>`:'')
 }
 function foodRowActivity(x,i){return btn(`<span class="fill">${esc(x.name)}<br><small>${esc(x.notes)}</small></span>${x.min} min ${I('pencil')}`,`logActivity(${i})`,'item full left')}
 function logActivity(i=-1){let x=D().logs[i]||{};sheet('Activity log',input('activity','Activity',x.name,'text')+input('minutes','Minutes',x.min)+input('notes','Sets, reps, load or distance',x.notes,'text')+btn('Save activity',`record(${i})`,'primary')+(i<0?'':btn('Delete',`if(D().logs[${i}].planned)delete D().status;D().logs.splice(${i},1);commit()`,'warn')))}
@@ -243,8 +244,15 @@ const cues={
  'Side steps':'Keep knees soft and take controlled steps to each side.'
 }
 function session(){
- let p=plan(),t=D().timer??{elapsed:0,checked:[]}
- sheet(esc(p.name),`<small>${p.min?p.min+' minutes · '+(p.type==='Strength'?'Try 6–10 controlled reps per move. Repeat at your pace.':p.type==='Cardio'?'Split your time evenly across the intervals.':'Move at your own pace.')+' Rest as needed.':'Recovery day'}</small>${p.min?`<div class="between"><div id="time" class="num"></div>${btn(I(t.start?'pause':'play')+(t.start?'Pause':'Start'),'toggleTimer()','dark')}</div>`:''}
+ let p=plan(),entry=D(),t=entry.timer??{elapsed:0,checked:[]}
+ if(entry.status==='done'){
+  const checked=entry.workoutCompletion?.checked||[]
+  sheet(esc(p.name),'<small>Completed workout</small>'+
+   '<ol>'+p.moves.map((name,i)=>'<li>'+esc(name)+(checked.includes(i)?' · Done':'')+'</li>').join('')+'</ol>'+
+   moveGuides(p)+btn('Close','closeSheet()','soft'))
+  return
+ }
+ sheet(esc(p.name),`<small>${p.min?p.min+' minutes · '+(p.type==='Strength'?'Try 6–10 controlled reps per move. Repeat at your pace.':p.type==='Cardio'?'Split your time evenly across the intervals.':'Move at your own pace.')+' Rest as needed.':'Recovery day'}</small>${p.min?`<div class="between"><div id="time" class="num"></div>${btn(I(t.start?'pause':'play')+(t.start?'Pause':'Start'),D().timer?'toggleTimer()':'startWorkout()','dark')}</div>`:''}
  ${p.min?btn(I('dumbbell')+' Log sets & rest','setsSheet("",true)','soft'):''}
  ${moveGuides(p)}<div>${p.moves.map((m,i)=>btn(I(t.checked.includes(i)?'check':'plus')+`<span class="fill">${esc(m)}${Object.hasOwn(cues,m)?'<br><small>'+cues[m]+'</small>':''}</span>`,`toggleMove(${i})`,t.checked.includes(i)?'full left soft':'full left')).join('')}</div>
  ${D().status==='done'?btn('Completed '+I('check'),'closeSheet()','soft'):btn('Mark complete','finish()','primary')}
@@ -252,11 +260,31 @@ function session(){
  tick()
 }
 function seconds(){let t=D().timer||{elapsed:0};return Math.floor((t.elapsed+(t.start?Date.now()-t.start:0))/1000)}
-function tick(){if($('#time')){let s=seconds();$('#time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+function tick(){
+ const targets=document.querySelectorAll('#time,#workoutElapsed')
+ if(!targets.length)return
+ const s=seconds(),value=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+ targets.forEach(target=>{if(target.textContent!==value)target.textContent=value})
+}
 setInterval(tick,500)
 function toggleTimer(){D().plan??=plan();let t=D().timer??={elapsed:0,checked:[]};if(t.start){t.elapsed+=Date.now()-t.start;delete t.start}else t.start=Date.now();save();session()}
 function toggleMove(i){D().plan??=plan();let t=D().timer??={elapsed:0,checked:[]};t.checked=t.checked.includes(i)?t.checked.filter(j=>j!==i):[...t.checked,i];const scroll=dlg.scrollTop;save();session();dlg.scrollTop=scroll;paceMotion.pop(dlg.querySelectorAll('[onclick^="toggleMove("]')[i]?.querySelector('svg'))}
-function finish(){if(day>today())return alert('This session is in the future.');let p=plan();if(p.min)D().logs.push({name:p.name,min:seconds()?Math.max(1,Math.round(seconds()/60)):p.min,notes:'Planned workout',planned:true});D().plan??=p;D().status='done';delete D().timer;commit('Session complete')}
+function finish(){
+ if(day>today())return alert('This session is in the future.')
+ const entry=D()
+ if(entry.status==='done')return
+ const workout=plan(),elapsed=seconds()
+ if(workout.min){
+  const min=elapsed?Math.max(1,Math.round(elapsed/60)):workout.min
+  entry.logs.push({name:workout.name,min,notes:'Planned workout',planned:true})
+ }
+ entry.plan??=workout
+ if(entry.timer)entry.workoutCompletion={id:entry.timer.id,checked:[...entry.timer.checked]}
+ else delete entry.workoutCompletion
+ entry.status='done'
+ delete entry.timer
+ commit('Session complete')
+}
 function days(start,n=7){return Array.from({length:n},(_,i)=>shift(start,i))}
 function planner(){
  let list=days(day),next=list.find(d=>get(d).menu)
