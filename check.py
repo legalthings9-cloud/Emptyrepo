@@ -1137,3 +1137,5 @@ with sync_playwright() as p:
  a.wait_for_function("Array.from(document.querySelectorAll('#ingredientMatches img')).some(i=>i.naturalWidth>0)")
  assert not errors,errors
  print('Workout swipe and illustrated search passed')
+ a.unroute_all(behavior='wait')
+ b.close()
