@@ -1,6 +1,6 @@
-# Pace Fitness 4.1
+# Pace Fitness 4.2
 
-Open the 4.1 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
+Open the 4.2 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
 
 ## Food artwork and nutrition in 3.6
 
@@ -99,7 +99,7 @@ Use Focus → Block → Block both in reader. Open YouTube web or Instagram web 
 
 ## Installation and data
 
-The 4.1 Standard APK uses the same signing certificate and package ID as Pace Fitness 4.0 Standard. Install over 4.0 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
+The 4.2 Standard APK uses the same signing certificate and package ID as Pace Fitness 4.1 Standard. Install over 4.1 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
 
 ## Which edition to install
 
