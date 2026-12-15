@@ -1,4 +1,4 @@
-# Pace Fitness 4.5 Standard
+# Pace Fitness 4.6 Standard
 
 - Coach streams reply text from Gemini and NVIDIA NIM and keeps proposed changes available for review after the full reply.
 - Mixed diary and nutrition questions go to Coach with available records and missing step counts marked explicitly.
