@@ -1,6 +1,6 @@
-# Pace Fitness 3.6
+# Pace Fitness 3.7
 
-Open the 3.6 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
+Open the 3.7 Standard APK on Android 9 or later with an updated Android System WebView. This is a privately signed build for sideloading. Android may ask you to allow installs from your download app.
 
 ## Food artwork and nutrition in 3.6
 
@@ -8,7 +8,7 @@ All 1,103 dishes have a compact AI-generated illustration bundled offline as a 1
 
 Use Everyday staples in Food Library to find plain milk, whey, unsweetened juice, curd, oats, cooked rice, lentils, fruit and vegetables. The [food data index](FOOD-DATA-INDEX.md) records their portions, nutrient data and illustration files.
 
-In Train, choose Add custom workout and search the exercise picker. Create exercise saves a new movement into the exercise library. Coach suggestions for new exercises use the existing review step. Swipe left or use the row’s actions button. Diary deletes require confirmation.
+In Train, tap a day in the week strip or tap the month to open the full calendar. Log exercise records sets, weight and reps. Log activity records time and notes. Use Workouts → Add custom workout to search the exercise picker. Open Progress to see the seven days ending on the selected date. Create exercise saves a new movement into the exercise library. Coach suggestions for new exercises use the existing review step. Swipe left or use the row’s actions button. Diary deletes require confirmation.
 
 Original Pace source uses [Apache 2.0](LICENSE). See [third-party notices](THIRD-PARTY.md) for data, artwork and library terms.
 
@@ -99,7 +99,7 @@ Use Focus → Block → Block both in reader. Open YouTube web or Instagram web 
 
 ## Installation and data
 
-The 3.6 Standard APK uses the same signing certificate and package ID as Pace Fitness 3.5 Standard. Install over 3.5 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
+The 3.7 Standard APK uses the same signing certificate and package ID as Pace Fitness 3.6 Standard. Install over 3.6 without uninstalling. The supplied APK uses fit.pace.study and a temporary test signing key. It can coexist with Pace 1.4 and starts with a separate journal. Keep 1.4 installed. Neither key nor any Gemini credentials are included. For a real update use the original signing key with app/build.sh and the existing fit.pace.daily package. Check the signing certificate before distribution. To make another side-by-side build set the build variables below, use a separate KEYSTORE and PASS, then run bash preview.sh from this directory. For the Standard edition run bash preview.sh standard. Use the same key for both editions.
 
 ## Which edition to install
 

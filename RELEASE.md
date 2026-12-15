@@ -1,9 +1,9 @@
-# Pace Fitness 3.6 Standard
+# Pace Fitness 3.7 Standard
 
-- Pick exercises when scheduling a custom workout and save new exercise guides manually or through Coach review.
-- Swipe left or use row actions. Delete requires confirmation.
-- Find 24 new everyday foods with offline illustrations and linked USDA values.
-- Get a useful plain milk answer using the bundled USDA reference. Coach replies support headings, bullets, bold, underline and color.
-- The existing NVIDIA model uses thinking for Coach requests with a compatibility fallback.
+Train now opens to the selected week and day. Tap the month for the full calendar or Today to return to the current date.
 
-Install over 3.5 Standard to keep your journal.
+- Open the workout card to follow a session. Use Change to choose another workout.
+- Log exercise saves weights and reps. Log activity saves time and notes.
+- Open Workouts to build a custom routine or choose a program. Exercise library opens the guides. Progress shows a seven-day summary and personal records.
+
+Install over Pace 3.6 Standard to keep your journal.

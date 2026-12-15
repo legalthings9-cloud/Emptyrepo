@@ -354,3 +354,50 @@ nav:before{width:calc((100% - 16px) / 6)}
  .coachBubble small{color:#d0d8ed}
 }
 @media(prefers-reduced-motion:reduce){.actionFront{transition:none}}
+
+/* The selected day stays above the tools on phones. */
+.view2 .pageHeading h1{font-size:38px}
+.trainWeek{padding:5px 9px 10px}
+.trainWeek .between button{min-height:42px;padding:8px 10px}
+.trainWeek .datePicker svg{color:var(--blue);width:17px}
+.trainingDates,.trainingTools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.trainingDates .calDay{height:59px;flex-direction:column;gap:2px;font-size:17px}
+.trainingDates .calDay small{font-size:11px;color:inherit}
+.trainDay>.between{padding:3px 3px 0}
+.trainDay>.between h2{font-size:24px}
+.trainPlan{padding:17px 18px}
+.trainPlan h2{font-size:34px;margin:7px 0 3px}
+.trainPlan p{font-size:13px;max-width:68%;font-weight:550}
+.trainPlan>svg{width:40%;right:-6px;height:85%}
+.trainPlanButtons{display:flex;align-items:center;margin-top:16px;gap:12px}
+.trainPlanButtons .dark{padding:12px 14px}
+.trainPlanButtons .link{color:var(--ink);min-height:42px;background:var(--lime);padding:6px}
+.trainLogButtons button{padding:13px 5px}
+.trainLogLinks button{font-size:13px;text-align:left;min-height:38px}
+.trainLogLinks button+button{text-align:right}
+.trainLogLinks svg{width:15px}
+.trainingTools{grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;background:white;border-radius:20px}
+.trainingTools button{flex-direction:column;gap:6px;padding:12px 2px;font-size:13px}
+.trainingTools svg{color:var(--blue)}
+.trainStats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--light);border-radius:16px;padding:16px 5px;text-align:center;font-size:12px}
+.trainStats b{display:block;font-size:21px;color:var(--blue);overflow-wrap:anywhere}
+@media(max-width:679px){
+ .view2 .paneA{display:contents}
+ .view2 .trainingTools{order:1}
+}
+@media(min-width:680px){
+ .view2 .trainDay>.between{padding-top:0}
+ .view2 .trainDay{gap:16px}
+}
+.view2 .trainPlan>.scene{width:41%;height:70%;right:0}
+.view2 .trainingTools button{font-size:12px}
+@media(max-width:679px){
+ .view2 .trainDay,.view2 .pane,main>.stack.view2{gap:10px}
+ .view2 .dayLog{gap:9px;padding:12px 15px}
+ .view2 .trainPlan{padding:15px}
+ .view2 .trainingTools button{padding:9px 2px}
+}
+@media(max-width:365px){
+ .trainLogButtons button{font-size:13px}
+ .trainLogButtons svg{display:none}
+}

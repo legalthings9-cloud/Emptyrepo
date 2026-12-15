@@ -37,7 +37,7 @@ function menuRows(rows){
 }
 function render(){
  nav.innerHTML=navigationTabs.map(i=>btn(I(['house','utensils','dumbbell','calendar-days','chart-no-axes-column','list-checks','timer','settings','wand-sparkles'][i])+tabs[i],`go(${i})`,(page>=3&&page<=5?7:page)===i?'on':'')).join('')
- main.innerHTML=`<div class="stack"><header class="between"><div class="brand"><i class="logo"></i>Pace</div><div class="row">${page===2?btn('Today','choose(today())','soft toDay'):page>=6?'':btn(nice(day)+I('calendar-days'),'calendar()','clear small')}${round('settings','settings()')}</div></header>${pageHeading()}${[home,food,train,planner,trends,tools,focusPage,more,coachChatPage][page]()}</div>`
+ main.innerHTML=`<div class="stack"><header class="between"><div class="brand"><i class="logo"></i>Pace</div><div class="row">${page===2||page>=6?'':btn(nice(day)+I('calendar-days'),'calendar()','clear small')}${round('settings','settings()')}</div></header>${pageHeading()}${[home,food,train,planner,trends,tools,focusPage,more,coachChatPage][page]()}</div>`
  arrangePage()
  paceMotion.renderPage()
  activateCoachChat()
@@ -216,12 +216,11 @@ function workCard(){
  let p=plan(),s=D().status
  return `<div class="work">${art}<div class="tag">${p.min?p.type+' · '+p.min+' min':'Recovery'}</div><h2>${esc(p.name)}</h2><div style="height:12px"></div>${btn(s==='done'?I('check')+' Complete':s==='skip'?'Revisit':p.min?I('play')+' Start session':'View day','session()','dark')}</div>`+(s==='skip'?`<div class="card stack"><b>${db.mode==='Firm'?'You skipped a commitment. Own the next step.':'Plans change. Pick a fresh time.'}</b><p>Rest if you need it, or move this session to another day.</p>${btn('Reschedule','movePlan()','soft')}</div>`:'')
 }
-function trainingTools(){return workCard()+libButton(false)+'<div class="grid">'+btn(I('calendar-days')+' Program','programSheet()','soft')+btn(I('dumbbell')+' Log sets','setsSheet()','soft')+'</div>'+menuRows([['activity','Personal records','recordSheet()'],['scale','Measurements','bodySheet()']])+coachButton('Create workout','workout')+`<div class="grid">${btn('Log activity','logActivity()','dark')}${btn('Sync activity','metrics()','soft')}</div>${head('Workout library','Add custom workout','custom()')}<div class="card">${routines.map(([name,min,type],i)=>btn(`<span class="symbol">${I(type==='Strength'?'dumbbell':type==='Rest'?'moon':'activity')}</span><span class="fill">${name}<br><small>${type} · ${min} min</small></span>${I('chevron-right')}`,`preview(${i})`,'item full left')).join('')}</div>`}
 function foodRowActivity(x,i){return btn(`<span class="fill">${esc(x.name)}<br><small>${esc(x.notes)}</small></span>${x.min} min ${I('pencil')}`,`logActivity(${i})`,'item full left')}
 function logActivity(i=-1){let x=D().logs[i]||{};sheet('Activity log',input('activity','Activity',x.name,'text')+input('minutes','Minutes',x.min)+input('notes','Sets, reps, load or distance',x.notes,'text')+btn('Save activity',`record(${i})`,'primary')+(i<0?'':btn('Delete',`if(D().logs[${i}].planned)delete D().status;D().logs.splice(${i},1);commit()`,'warn')))}
 function record(i){if(!val('activity')||!num('minutes'))return alert('Add activity and duration');D().logs[i<0?D().logs.length:i]={...D().logs[i],name:val('activity'),min:num('minutes'),notes:val('notes')};commit()}
 function assign(p){D().plan=p;delete D().status;delete D().timer;D().logs.forEach(x=>delete x.planned);commit('Session scheduled')}
-function preview(i){let p=routine(i);sheet(p.name,`<p>${p.moves.join(' • ')}</p>`+btn('Schedule for '+nice(day),`assign(routine(${i}))`,'primary'))}
+function preview(i){let p=routine(i);sheet(p.name,`<p>${p.moves.join(' • ')}</p>`+btn('Schedule for '+nice(day),`scheduleRoutine(${i})`,'primary'))}
 function movePlan(){sheet('Reschedule',input('when','Move workout to',shift(day,1),'date')+`<small>Swaps the two planned sessions. Completed sessions stay in place.</small>`+btn('Swap sessions','swap()','primary'))}
 function swap(){let d=val('when');if(!d||d===day||get(d).status||get(d).timer)return alert('Pick a different, unstarted day');let p=plan();D().plan=plan(d);delete D().status;delete D().timer;day=d;assign(p)}
 
@@ -246,7 +245,7 @@ function session(){
  ${p.min?btn(I('dumbbell')+' Log sets & rest','setsSheet("",true)','soft'):''}
  ${moveGuides(p)}<div>${p.moves.map((m,i)=>btn(I(t.checked.includes(i)?'check':'plus')+`<span class="fill">${esc(m)}${Object.hasOwn(cues,m)?'<br><small>'+cues[m]+'</small>':''}</span>`,`toggleMove(${i})`,t.checked.includes(i)?'full left soft':'full left')).join('')}</div>
  ${D().status==='done'?btn('Completed '+I('check'),'closeSheet()','soft'):btn('Mark complete','finish()','primary')}
- ${D().status!=='done'&&p.min?`<div class="grid">${btn('Reschedule','movePlan()','soft')}${btn('Skip session',"D().status='skip';delete D().timer;commit()",'warn')}</div>`:''}${btn('Change workout','go(2);window.scrollTo(0,document.body.scrollHeight)','link')}`)
+ ${D().status!=='done'&&p.min?`<div class="grid">${btn('Reschedule','movePlan()','soft')}${btn('Skip session',"D().status='skip';delete D().timer;commit()",'warn')}</div>`:''}${btn('Change workout','go(2);chooseWorkout()','link')}`)
  tick()
 }
 function seconds(){let t=D().timer||{elapsed:0};return Math.floor((t.elapsed+(t.start?Date.now()-t.start:0))/1000)}
@@ -260,7 +259,7 @@ function planner(){
  let list=days(day),next=list.find(d=>get(d).menu)
  return `<div class="grid">${coachButton('Workout','workout')}${coachButton('Fixed diet','diet')}</div><div class="card stack"><div class="between"><h3>Next seven days</h3>${I('calendar-days')}</div><p class="small">Your starter week mixes strength, cardio and recovery. Build a personal week with Gemini or edit any day.</p>${btn(I('wand-sparkles')+' Build a plan',"ai('plan')",'primary')}</div>
  <div class="card">${list.map(d=>{let p=plan(d),x=get(d);return btn(`<div style="width:45px"><small>${nice(d,{weekday:'short'})}</small><div class="big">${date(d).getDate()}</div></div><div class="fill">${esc(p.name)}<br><small>${x.status==='done'?'Completed':x.status==='skip'?'Skipped':p.min?p.min+' min':'Rest'}${fixed(d)?' · Fixed diet':x.menu?' · Meal plan':''}</small></div>${I('chevron-right')}`,`dayPlan('${d}')`,'full left item')}).join('')}</div>${next?btn('Shopping list','shopping()','soft'):''}`}
-function dayPlan(d){day=d;render();sheet(nice(d),workCard()+(fixed(d)?btn("View fixed diet","go(1)","soft"):"")+`<h3>Meal ideas</h3><textarea id="menu" placeholder="Breakfast, lunch, dinner…">${esc(D().menu)}</textarea>`+btn('Save meal ideas',"D().menu=val('menu');commit()",'soft')+btn('Choose workout','go(2)','dark'))}
+function dayPlan(d){day=d;render();sheet(nice(d),workCard()+(fixed(d)?btn("View fixed diet","go(1)","soft"):"")+`<h3>Meal ideas</h3><textarea id="menu" placeholder="Breakfast, lunch, dinner…">${esc(D().menu)}</textarea>`+btn('Save meal ideas',"D().menu=val('menu');commit()",'soft')+btn('Choose workout','go(2);chooseWorkout()','dark'))}
 function shopping(){let items=[...new Set(days(day).flatMap(d=>get(d).items||[]))];sheet('Shopping list',items.map((x,i)=>`<label class="row"><input style="width:22px;height:22px" type="checkbox" onchange="(db.bought??={})[this.value]=this.checked;save()" value="${esc(x)}" ${db.bought?.[x]?'checked':''}>${esc(x)}</label>`).join('')||'Build an AI plan to generate a grocery list.')}
 let metric='Calories'
 function trends(){
