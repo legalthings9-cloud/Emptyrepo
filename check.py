@@ -988,7 +988,7 @@ with sync_playwright() as p:
  ]}))""")
  reply=a.locator('.coachBubble').last
  assert reply.get_by_role('heading',name='Warm up').is_visible()
- assert reply.locator('li').count()==2 and reply.locator('.coachTone-accent u strong').inner_text()=='five minutes'
+ assert reply.locator('.coachFormatted li').count()==2 and reply.locator('.coachTone-accent u strong').inner_text()=='five minutes'
  assert reply.locator('img').count()==0 and '<img src=x' in reply.inner_text()
  a.emulate_media(color_scheme='dark')
  assert reply.locator('.coachTone-accent').evaluate('el=>getComputedStyle(el).color')=='rgb(182, 199, 255)'
