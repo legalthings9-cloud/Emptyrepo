@@ -8,7 +8,7 @@ All 1,103 dishes have a compact AI-generated illustration bundled offline as a 1
 
 Use Everyday staples in Food Library to find plain milk, whey, unsweetened juice, curd, oats, cooked rice, lentils, fruit and vegetables. The [food data index](FOOD-DATA-INDEX.md) records their portions, nutrient data and illustration files.
 
-In Train, tap a day in the week strip or tap the month to open the full calendar. Log exercise records sets, weight and reps. Log activity records time and notes. Use Workouts → Add custom workout to search the exercise picker. Open Progress to see the seven days ending on the selected date. Create exercise saves a new movement into the exercise library. Coach suggestions for new exercises use the existing review step. Swipe left or use the row’s actions button. Diary deletes require confirmation.
+In Train, tap a day in the week strip or open Calendar. Start workout opens the session timer and exercise checklist. Tap an exercise to enter weight and reps, then mark it done when you’re ready to move on. Use Quick log to record an exercise or activity on the selected date. Use Workouts → Add custom workout to search the exercise picker. Open Progress to see the seven days ending on the selected date. Create exercise saves a new movement into the exercise library. Coach suggestions for new exercises use the existing review step. Swipe left or use the row’s actions button. Diary deletes require confirmation.
 
 Original Pace source uses [Apache 2.0](LICENSE). See [third-party notices](THIRD-PARTY.md) for data, artwork and library terms.
 

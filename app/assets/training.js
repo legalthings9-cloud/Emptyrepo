@@ -31,13 +31,19 @@ function trainingWeek(){
   return `<button class="calDay ${state} ${d===today()?'current':''}" aria-label="${nice(d)} ${state}"
    aria-pressed="${d===day}" onclick="choose('${d}')"><small>${labels[i]}</small>${date(d).getDate()}</button>`
  }).join('')
- return `<section class="trainWeek card">
-  <div class="between">
+ const title=nice(day,{weekday:'long',month:'short',day:'numeric'})
+ return `<section class="trainWeek card" aria-label="Training dates">
+  <div class="between trainDateBar">
+   <h2>${day===today()?'<span>Today</span> ':''}${title}</h2>
+   <button class="datePicker soft" onclick="trainMonth()" aria-label="Open training calendar, ${nice(day)}">
+   ${I('calendar-days')} Calendar</button>
+  </div>
+  <div class="trainWeekStrip">
    <button aria-label="Previous week" onclick="choose(shift(day,-7))">${I('chevron-left')}</button>
-   <button class="datePicker" onclick="trainMonth()" aria-label="Open training calendar, ${nice(day)}">
-   ${I('calendar-days')}${nice(day,{month:'long',year:'numeric'})}</button>
+   <div class="trainingDates">${dates}</div>
    <button aria-label="Next week" onclick="choose(shift(day,7))">${I('chevron-right')}</button>
-  </div><div class="trainingDates">${dates}</div>
+  </div>
+  ${day===today()?'':link('Back to today','choose(today())')}
  </section>`
 }
 function scheduleRoutine(i){
@@ -65,22 +71,32 @@ function trainingProgress(){
 }
 function plannedSession(){
  const entry=get(day),workout=plan(),future=day>today()
- const done=entry.status==='done',skipped=entry.status==='skip',started=!!entry.timer
- const state=done?'Completed':started?'In progress':skipped?'Skipped':entry.plan?'Planned workout':'Suggested workout'
- const illustration=workout.type==='Cardio'?sceneArt[2]:art
+ const done=entry.status==='done',skipped=entry.status==='skip',timer=entry.timer
+ const state=done?'Workout finished':timer?'Workout in progress':skipped?'Workout skipped':entry.plan?'Scheduled workout':'Suggested workout'
  const count=workout.moves.length
- const details=workout.min?[workout.min+' min',count+(count===1?' move':' moves'),workout.type].filter(Boolean).join(' · '):'Rest day'
- const primary=done?'View session':started?'Log exercises':workout.min?'Start workout':'View rest day'
- const open=done||!workout.min?'session()':'startWorkout()'
- const action=future?btn('View plan','futureSession()','dark'):
-  btn(I(done?'check':'play')+primary,open,'dark')
- const card=`<section class="work trainPlan">${illustration}<div class="tag">${state}</div>
-  <h2>${esc(workout.name)}</h2><p>${esc(details)}</p>
-  <div class="trainPlanButtons">${action}
-   ${done?'':started?link('Options','session()'):skipped?link('Reschedule','movePlan()'):
-    link('Change','chooseWorkout()')+(workout.min?link('Details','session()'):'')}
-  </div></section>`
- if(done||started)return card
+ const details=workout.min?[workout.type,workout.min+' min',count+(count===1?' exercise':' exercises')].filter(Boolean).join(' · '):'Rest day'
+ let controls
+ if(timer){
+  controls=`<div class="trainTimer"><div><span id="workoutElapsed" aria-label="Elapsed workout time"></span>
+   <small id="workoutTimerStatus">${timer.start?'Elapsed time':'Timer paused'}</small></div>
+   ${btn(timer.start?'Pause timer':'Resume timer','pauseWorkoutTimer(this)','soft')}</div>
+   <div class="trainPlanButtons">${btn('Finish workout','finishActiveWorkout()','primary')}
+   ${link('Workout options','trainingWorkoutDetails()')}</div>`
+ }else if(done){
+  controls=btn(I('check')+' View session',entry.workoutCompletion?'focusWorkoutSection("#workoutExercisesTitle")':'session()','primary')
+ }else if(future){
+  controls=btn('View plan','trainingWorkoutDetails()','primary')
+ }else{
+  controls=btn(I(workout.min?'play':'calendar-days')+(workout.min?' Start workout':' View rest day'),workout.min?'startWorkout()':'session()','primary')+
+   (workout.min?link(skipped?'Reschedule':'Workout details',skipped?'movePlan()':'trainingWorkoutDetails()'):'')
+ }
+ const card=`<section class="trainPlan ${timer?'trainActive':''}">
+  <div class="trainPlanStatus">${I(done?'check':timer?'timer':'dumbbell')}${state}</div>
+  <h2 id="trainPlanTitle" tabindex="-1">${esc(workout.name)}</h2>
+  <p>${esc(details)}</p>
+  ${timer?controls:`<div class="trainPlanButtons">${controls}</div>`}
+ </section>`
+ if(done||timer)return card
  return '<div class="workoutSwipe">'+actionRow(card,workout.name,[['Edit','editWorkout()'],['Delete','deleteWorkout()',true]])+'</div>'
 }
 function startWorkout(){
@@ -93,7 +109,10 @@ function startWorkout(){
   save()
  }
  go(2)
- const heading=$('#workoutExercisesTitle')
+ focusWorkoutSection('#trainPlanTitle')
+}
+function focusWorkoutSection(selector){
+ const heading=$(selector)
  heading?.focus({preventScroll:true})
  heading?.scrollIntoView({block:'start'})
 }
@@ -102,27 +121,48 @@ function workoutExerciseList(){
  if(!run)return ''
  const moves=plan().moves
  const active=!!entry.timer
- return '<section class="card stack workoutExercises" aria-labelledby="workoutExercisesTitle">'+
-  '<div class="between"><h2 id="workoutExercisesTitle" tabindex="-1">Workout exercises</h2>'+
-  '<small id="workoutExerciseCount">'+run.checked.length+' of '+moves.length+' complete</small></div>'+
-  (active?'<div class="between"><span class="big" id="workoutElapsed" aria-label="Elapsed workout time"></span>'+
-   btn(run.start?'Pause timer':'Resume timer','pauseWorkoutTimer(this)','soft')+'</div>':'')+
-  moves.map((name,index)=>workoutExerciseCard(name,index,run,active)).join('')+
-  (active?btn('Finish workout','finishActiveWorkout()','primary'):'')+'</section>'
+ const firstIncomplete=active?moves.findIndex((_,index)=>!run.checked.includes(index)):-1
+ const count=run.checked.length
+ return `<section class="stack workoutExercises" aria-labelledby="workoutExercisesTitle">
+  <div class="workoutExerciseHeading">
+   <div class="between"><h2 id="workoutExercisesTitle" tabindex="-1">Exercises</h2>
+   <small id="workoutExerciseCount" aria-live="polite">${count} of ${moves.length} complete</small></div>
+   ${moves.length?`<progress id="workoutProgress" max="${moves.length}" value="${count}" aria-label="Exercises completed"></progress>`:''}
+  </div>
+  ${moves.map((name,index)=>workoutExerciseCard(name,index,run,active,index===firstIncomplete)).join('')}
+ </section>`
 }
-function workoutExerciseCard(name,index,run,active){
+function workoutExerciseCard(name,index,run,active,open){
  const complete=run.checked.includes(index)
  const sets=run.id?setsOn(day).filter(set=>set.workoutId===run.id&&set.moveIndex===index):[]
  const last=sets.at(-1)
- const check=active?'<label class="workoutCheck"><input type="checkbox" aria-label="Complete '+esc(name)+
-  '" onchange="markWorkoutExercise('+index+',this.checked)"'+(complete?' checked':'')+'> Done</label>':
-  '<small>'+(complete?'Completed':'Unfinished')+'</small>'
- return '<article class="stack workoutExercise"><div class="between"><h3 class="fill">'+esc(name)+'</h3>'+check+'</div>'+
-  '<ol class="workoutSetList" aria-label="Logged sets for '+esc(name)+'" aria-live="polite">'+sets.map(workoutSetText).join('')+'</ol>'+
-  (active?'<form class="workoutSetForm" onsubmit="event.preventDefault();logWorkoutSet('+index+',this)">'+
-   '<label>Weight (kg)<input name="kg" type="number" inputmode="decimal" min="0" max="1500" step="any" required placeholder="0" value="'+(last?.kg??'')+'"></label>'+
-   '<label>Reps<input name="reps" type="number" inputmode="numeric" min="1" max="1000" step="1" required placeholder="10" value="'+(last?.reps??'')+'"></label>'+
-   '<button type="submit" class="soft">Log set</button></form>':'')+'</article>'
+ const bodyId='workoutExerciseBody'+index
+ const heading=`<span class="fill"><strong>${esc(name)}</strong><small class="workoutSetCount">${workoutSetCount(sets.length)}</small></span>`
+ const canExpand=active||sets.length
+ return `<article class="card workoutExercise" data-complete="${complete}">
+  <div class="workoutExerciseTop">
+   ${canExpand?`<button class="workoutExpand" aria-expanded="${open}" aria-controls="${bodyId}" onclick="toggleWorkoutExerciseDetails(this)">${heading}${I('chevron-right')}</button>`:
+    `<div class="workoutExpand">${heading}</div>`}
+   ${active?`<label class="workoutCheck"><input type="checkbox" aria-label="Complete ${esc(name)}" onchange="markWorkoutExercise(${index},this.checked)" ${complete?'checked':''}> Done</label>`:
+    `<small class="workoutCheck">${complete?'Done':'Unfinished'}</small>`}
+  </div>
+  <div id="${bodyId}" class="workoutExerciseBody" ${open?'':'hidden'}>
+   <ol class="workoutSetList" aria-label="Logged sets for ${esc(name)}">${sets.map(workoutSetText).join('')}</ol>
+   ${active?`<form class="workoutSetForm" aria-label="Log a set for ${esc(name)}" onsubmit="event.preventDefault();logWorkoutSet(${index},this)">
+    <label>Weight (kg)<input name="kg" type="number" inputmode="decimal" min="0" max="1500" step="any" required value="${last?.kg??0}"></label>
+    <label>Reps<input name="reps" type="number" inputmode="numeric" min="1" max="1000" step="1" required placeholder="10" value="${last?.reps??''}"></label>
+    <button type="submit" class="primary">Log set</button>
+   </form><small>0 kg for bodyweight</small>`:''}
+  </div>
+ </article>`
+}
+function toggleWorkoutExerciseDetails(button){
+ const body=document.getElementById(button.getAttribute('aria-controls'))
+ body.hidden=!body.hidden
+ button.setAttribute('aria-expanded',String(!body.hidden))
+}
+function workoutSetCount(count){
+ return count?count+(count===1?' set logged':' sets logged'):'No sets logged'
 }
 function workoutSetText(set){
  return '<li>'+esc(liftText(set))+'</li>'
@@ -137,7 +177,9 @@ function logWorkoutSet(index,form){
  entry.sets??=[]
  entry.sets.push(set)
  save()
- form.previousElementSibling.insertAdjacentHTML('beforeend',workoutSetText(set))
+ const list=form.previousElementSibling
+ list.insertAdjacentHTML('beforeend',workoutSetText(set))
+ form.closest('.workoutExercise').querySelector('.workoutSetCount').textContent=workoutSetCount(list.children.length)
  const log=$('.dayLog')
  if(log)log.outerHTML=trainingLog()
  toast('Set logged')
@@ -150,7 +192,9 @@ function markWorkoutExercise(index,complete){
  else checked.delete(index)
  timer.checked=[...checked]
  save()
+ document.getElementById('workoutExerciseBody'+index).closest('.workoutExercise').dataset.complete=String(complete)
  $('#workoutExerciseCount').textContent=checked.size+' of '+moves.length+' complete'
+ $('#workoutProgress').value=checked.size
 }
 function pauseWorkoutTimer(button){
  const timer=D().timer
@@ -161,6 +205,7 @@ function pauseWorkoutTimer(button){
  }else timer.start=Date.now()
  save()
  button.textContent=timer.start?'Pause timer':'Resume timer'
+ $('#workoutTimerStatus').textContent=timer.start?'Elapsed time':'Timer paused'
  tick()
 }
 function finishActiveWorkout(){
@@ -170,11 +215,21 @@ function finishActiveWorkout(){
  if(remaining&&!confirm('Finish with '+remaining+(remaining===1?' exercise':' exercises')+' still unchecked? Logged sets will stay.'))return
  finish()
 }
-function futureSession(){
- const workout=plan()
- sheet(esc(workout.name),'<small>'+nice(day)+' · '+workout.min+' min</small>'+
-  '<ol>'+workout.moves.map(name=>'<li>'+esc(name)+'</li>').join('')+'</ol>'+
-  btn('Reschedule','movePlan()','primary')+btn('Change workout','chooseWorkout()','soft'))
+function trainingWorkoutDetails(){
+ const entry=get(day),workout=plan(),future=day>today()
+ sheet(esc(workout.name),'<small>'+nice(day)+'</small>'+
+  '<ol class="workoutPreviewMoves">'+workout.moves.map(name=>'<li>'+esc(name)+'</li>').join('')+'</ol>'+
+  moveGuides(workout)+
+  (entry.timer?'':(!future&&workout.min?btn('Start workout','startWorkout()','primary'):'')+btn('Change workout','chooseWorkout()','soft'))+
+  btn('Reschedule',entry.timer?"if(confirm('Reschedule this workout? Its timer and checkmarks will reset. Logged sets will stay.'))movePlan()":'movePlan()','soft')+
+  (!future&&workout.min?btn('Skip session',"skipTrainingSession()",'warn'):''))
+}
+function skipTrainingSession(){
+ const entry=D()
+ if(entry.timer&&!confirm('Skip this workout? Logged sets will stay.'))return
+ entry.status='skip'
+ delete entry.timer
+ commit('Workout skipped')
 }
 function liftText(x){return (x.kg?x.kg+' kg':'Bodyweight')+' × '+x.reps}
 function trainingLog(){
@@ -187,27 +242,51 @@ function trainingLog(){
    '<br><small>'+group.map(liftText).join(' • ')+'</small></span>','liftEditor('+index+')','item left full liftLine')
   return actionRow(content,name,[['Edit','liftEditor('+index+')'],['Delete','deleteLift('+index+')',true]])
  }).join('')+entry.logs.map((v,i)=>foodRowActivity(v,i)).join('')
- const summary=sets.length?sets.length+(sets.length===1?' set':' sets')+' · '+Number(volume(day).toFixed(2))+' kg lifted':''
+ const summary=[sets.length?sets.length+(sets.length===1?' set':' sets')+' · '+Number(volume(day).toFixed(2))+' kg lifted':'',
+  entry.logs.length?entry.logs.length+(entry.logs.length===1?' activity':' activities'):''].filter(Boolean).join(' · ')
+ return `<section class="card stack dayLog">
+  <div class="between"><h2>Workout log</h2>${summary?`<small>${summary}</small>`:''}</div>
+  ${entries?'<div>'+entries+'</div>':'<p>No exercises or activities logged on this date.</p>'}
+ </section>`
+}
+function trainingQuickLog(){
+ const entry=get(day)
  const replay=entry.replay?link(I('play')+' Resume workout','replaySheet()'):
   pastEntries('sets').length?link(I('timer')+' Repeat workout','replayPick()'):''
- return `<section class="card stack dayLog">
-  <div class="between"><h2>Workout log</h2>${link(I('scale')+' '+(entry.weight?entry.weight+' kg':'Body weight'),'bodySheet()')}</div>
-  ${entries?'<div>'+(summary?'<small>'+summary+'</small>':'')+entries+'</div>':'<small>No exercises or activities logged yet.</small>'}
-  <div class="grid trainLogButtons">${btn(I('plus')+' Log exercise','liftEditor()','primary')}${btn(I('plus')+' Log activity','logActivity()','soft')}</div>
-  <div class="between trainLogLinks">${link('Log sets with rest timer','setsSheet()')}${replay}</div>
+ return `<section class="card stack trainQuickLog">
+  <h2>Quick log</h2>
+  <div class="grid trainLogButtons">
+   ${btn(I('dumbbell')+'<span><span>Log exercise</span><small>Weight and reps</small></span>','liftEditor()','soft left')}
+   ${btn(I('activity')+'<span><span>Log activity</span><small>Time and notes</small></span>','logActivity()','soft left')}
+  </div>
+  <div class="trainLogLinks">${link(I('timer')+' Log sets with rest timer','setsSheet()')}${replay}
+   ${link(I('scale')+' '+(entry.weight?entry.weight+' kg':'Body weight'),'bodySheet()')}</div>
  </section>`
+}
+function previousActiveWorkout(){
+ if(day!==today()||get(day).timer)return ''
+ const previous=Object.keys(db.days).filter(d=>d<day&&get(d).timer).sort().at(-1)
+ if(!previous)return ''
+ return `<div class="card trainResume"><div class="fill"><strong>${esc(plan(previous).name)}</strong>
+  <small>Workout in progress · ${nice(previous)}</small></div>
+  ${btn('Resume session',`choose('${previous}');focusWorkoutSection('#trainPlanTitle')`,'soft')}</div>`
 }
 function train(){
  const entry=get(day),past=day<today(),future=day>today()
  const showPlan=entry.plan||entry.timer||entry.status||(!future&&!past&&!entry.hideSuggestion&&plan().moves.length)
- const title=nice(day,{weekday:'long',month:'short',day:'numeric'})
  const tools=[['calendar-days','Workouts','chooseWorkout()'],['dumbbell','Exercise library','openLibrary("move")'],['chart-no-axes-column','Progress','trainingProgress()']]
- return trainingWeek()+`<section class="stack trainDay">
-  <div class="between"><h2>${title}</h2></div>
-  ${showPlan?plannedSession():!past?'<div class="card stack"><h3>No workout planned</h3>'+btn(I('plus')+' Plan workout','chooseWorkout()','primary')+'</div>':''}
-  ${workoutExerciseList()}
-  ${future?'':trainingLog()}
- </section><section class="trainingTools">${tools.map(([icon,label,action])=>btn(I(icon)+label,action)).join('')}</section>`
+ return trainingWeek()+`<div class="trainLayout">
+  <div class="stack trainDay">
+   ${previousActiveWorkout()}
+   ${showPlan?plannedSession():`<section class="card trainEmpty"><h2>No workout planned</h2>${btn(I('plus')+' Plan workout','chooseWorkout()','primary')}</section>`}
+   ${workoutExerciseList()}
+  </div>
+  <div class="stack trainSide">
+   ${future?'':trainingQuickLog()}
+   <div class="trainingTools" role="group" aria-label="Training tools">${tools.map(([icon,label,action])=>btn(I(icon)+label,action)).join('')}</div>
+   ${future?'':trainingLog()}
+  </div>
+ </div>`
 }
 function previousLift(name){
  const d=Object.keys(db.days).filter(k=>k<day).sort().reverse().find(k=>setsOn(k).some(s=>s.name.toLowerCase()===name.toLowerCase()))

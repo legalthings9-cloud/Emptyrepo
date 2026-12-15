@@ -54,16 +54,16 @@ const sceneArt=(()=>{
 function pageHeading(){
  if(!page)return week()
  if(page===8)return ''
- if(page===2)return '<div class="pageHeading"><h1>Training</h1>'+btn('Today','choose(today())','soft toDay')+'</div>'
+ if(page===2)return '<div class="pageHeading"><h1>Training</h1></div>'
  return '<div class="pageHeading title'+page+'"><h1>'+['','Food diary','Training','Weekly plan','Your trends','Tools','Study focus','More'][page]+'</h1>'+sceneArt[page]+'</div>'
 }
 function arrangePage(){
  const stack=main.firstElementChild
  stack.classList.add('view'+page)
  if(page===0)stack.querySelector('header .brand').insertAdjacentHTML('afterend',sceneArt[0])
- if(![0,1,2,6,7].includes(page)||page===6&&deskTab)return
+ if(![0,1,6,7].includes(page)||page===6&&deskTab)return
  const nodes=Array.from(stack.children)
- const split=page===0?stack.querySelector('.hero'):page===1?stack.querySelector('.mealCard'):page===2?stack.querySelector('.trainDay'):page===6?stack.querySelector('.study')?.nextElementSibling:nodes[4]
+ const split=page===0?stack.querySelector('.hero'):page===1?stack.querySelector('.mealCard'):page===6?stack.querySelector('.study')?.nextElementSibling:nodes[4]
  if(!split)return
  const first=page===6?3:2
  const cut=nodes.indexOf(split)
@@ -89,5 +89,4 @@ function arrangePage(){
    if(check>0)tail(session,check)
   }
  }
- if(page===2)left.append(right.querySelector('.trainingTools'))
 }

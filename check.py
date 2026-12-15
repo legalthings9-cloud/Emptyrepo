@@ -533,6 +533,8 @@ with sync_playwright() as p:
  a.get_by_label('Previous month').click()
  a.locator('dialog .calDay').nth(7).click()
  logged=js('day')
+ assert a.get_by_role('heading',name=js("nice(day,{weekday:'long',month:'short',day:'numeric'})"),exact=True).is_visible()
+ assert a.get_by_role('button',name='Back to today').is_visible()
  click('Log exercise')
  a.fill('#trainName','Incline press')
  a.fill('#liftRows input[aria-label="Weight in kilograms"]','32.5')
@@ -633,7 +635,9 @@ with sync_playwright() as p:
    js(f"go({tab})")
    assert js("document.documentElement.scrollWidth<=innerWidth"),(width,tab)
    if width>=680:
-    assert js("$('.paneA').getBoundingClientRect().right<$('.paneB').getBoundingClientRect().left"),(width,tab)
+    left,right=('.trainDay','.trainSide') if tab==2 else ('.paneA','.paneB')
+    left_box=a.locator(left).bounding_box()
+    assert left_box['x']+left_box['width']<a.locator(right).bounding_box()['x'],(width,tab)
   js('go(2);liftEditor();addLiftRow();addLiftRow();addLiftRow()')
   js("$('#liftRows').lastElementChild.children[2].focus()")
   short=height//2
@@ -1163,10 +1167,15 @@ with sync_playwright() as p:
  assert js("page===2 && D().timer.start && $('.trainPlan').nextElementSibling.matches('.workoutExercises')")
  cards=a.locator('.workoutExercise')
  first,second,third=[cards.nth(i) for i in range(3)]
+ assert first.get_by_role('button',name='Pushups No sets logged').get_attribute('aria-expanded')=='true'
+ assert not second.locator('form').is_visible()
  def workout_set(card,kg,reps):
+  if not card.locator('form').is_visible():
+   card.locator('.workoutExpand').click()
   card.get_by_label('Weight (kg)').fill(str(kg))
   card.get_by_label('Reps').fill(str(reps))
   card.get_by_role('button',name='Log set').click()
+ assert first.get_by_label('Weight (kg)').input_value()=='0'
  workout_set(first,0,12)
  workout_set(second,22.5,8)
  workout_set(second,25,6)
@@ -1174,11 +1183,15 @@ with sync_playwright() as p:
  second.get_by_role('checkbox').check()
  assert third.locator('.workoutSetList li').count()==0
  assert not third.get_by_role('checkbox').is_checked()
+ assert second.get_by_role('button',name='Dumbbell Row 2 sets logged').is_visible()
+ assert a.locator('#workoutProgress').get_attribute('value')=='2'
  click('Pause timer')
+ assert a.get_by_text('Timer paused',exact=True).is_visible()
  assert js("!D().timer.start && D().sets.length===3")
  a.reload()
  js('go(2)')
  assert a.locator('#workoutExerciseCount').inner_text()=='2 of 3 complete'
+ assert not second.locator('form').is_visible() and third.locator('form').is_visible()
  assert second.locator('li').all_text_contents()==['22.5 kg × 8','25 kg × 6']
  click('Resume timer')
  assert js("!!D().timer.start && document.documentElement.scrollWidth<=320")
@@ -1186,6 +1199,15 @@ with sync_playwright() as p:
  assert js("D().status==='done' && !D().timer && D().sets.length===3")
  assert a.locator('.workoutExercise form').count()==0
  assert a.locator('#workoutExerciseCount').inner_text()=='2 of 3 complete'
+ click('View session')
+ assert a.locator('#workoutExercisesTitle').evaluate('el=>el===document.activeElement')
+ second.get_by_role('button',name='Dumbbell Row 2 sets logged').click()
+ assert second.get_by_text('25 kg × 6',exact=True).is_visible()
+ js("db.days[shift(day,-1)]={...get(shift(day,-1)),plan:{name:'Carryover session',min:15,moves:['Pushups']},timer:{elapsed:60000,checked:[]}};render()")
+ click('Resume session')
+ assert js("day===shift(today(),-1) && $('#workoutElapsed').textContent==='1:00'")
+ click('Back to today')
+ assert js('day===today()')
  assert not errors,errors
  print('Inline workout sets, per-exercise completion, pause, reload and finish passed')
  a.unroute_all(behavior='wait')

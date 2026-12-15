@@ -134,7 +134,6 @@ details summary{min-height:42px}
 .anatomy p{font-size:13px;line-height:1.35;margin:4px 0 10px;overflow-wrap:anywhere}
 .guideStep{display:flex;gap:12px}
 .guideStep b{flex:none;display:grid;place-items:center;border-radius:50%;background:var(--light);color:var(--blue);width:29px;height:29px}
-.toDay{padding:9px 16px}
 .trainMonth{padding:10px 12px 13px}
 .trainMonth .between{padding-left:6px}
 .trainMonth .row{gap:4px}
@@ -265,8 +264,6 @@ nav .on{font-weight:750}
  .trainMonth{padding:16px}
  .calDays{gap:4px}
  .dayLog{padding:20px}
- .view2 .paneB{align-self:stretch}
- .view2 .paneB .dayLog{flex:1}
  .view6 .study{min-height:345px;justify-content:center}
  .view1 .mealCard{padding:18px}
  nav{max-width:640px;bottom:14px;border-radius:24px;padding:12px 8px 14px;box-shadow:0 6px 30px #101a3a21}
@@ -364,61 +361,70 @@ nav:before{width:calc((100% - 16px) / 6)}
 }
 @media(prefers-reduced-motion:reduce){.actionFront{transition:none}}
 
-/* The selected day stays above the tools on phones. */
-.view2 .pageHeading h1{font-size:38px}
-.trainWeek{padding:5px 9px 10px}
-.trainWeek .between button{min-height:42px;padding:8px 10px}
-.trainWeek .datePicker svg{color:var(--blue);width:17px}
-.trainingDates,.trainingTools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.trainingDates .calDay{height:59px;flex-direction:column;gap:2px;font-size:17px}
+/* Train */
+main>.view2:not(:has(>.pane)){max-width:960px}
+.view2 .pageHeading h1{font-size:clamp(38px,8vw,54px)}
+.trainWeek{padding:12px}
+.trainDateBar{gap:8px;padding:0 3px 8px}
+.trainDateBar h2{font:700 clamp(14px,4vw,19px)/1.3 system-ui;text-transform:none;letter-spacing:-.35px}
+.trainDateBar h2 span{display:block;color:var(--blue);font-size:12px}
+.trainDateBar .datePicker{flex:none;padding:8px 10px;min-height:40px}
+.trainDateBar .datePicker svg{width:16px;height:16px}
+.trainWeekStrip{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;gap:3px}
+.trainWeekStrip>button{min-height:44px;padding:0}
+.trainWeekStrip>button svg{width:18px}
+.trainingDates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.trainingDates .calDay{height:53px;flex-direction:column;gap:1px;font-size:16px;border-radius:11px}
 .trainingDates .calDay small{font-size:11px;color:inherit}
-.trainDay>.between{padding:3px 3px 0}
-.trainDay>.between h2{font-size:24px}
-.trainPlan{padding:17px 18px}
-.trainPlan h2{font-size:34px;margin:7px 0 3px}
-.trainPlan p{font-size:13px;max-width:68%;font-weight:550}
-.trainPlan>svg{width:40%;right:-6px;height:85%}
-.trainPlanButtons{display:flex;align-items:center;margin-top:16px;gap:12px}
-.trainPlanButtons .dark{padding:12px 14px}
-.trainPlanButtons .link{color:var(--ink);min-height:42px;background:var(--lime);padding:6px}
-.trainLogButtons button{padding:13px 5px}
-.trainLogLinks button{font-size:13px;text-align:left;min-height:38px}
-.trainLogLinks button+button{text-align:right}
-.trainLogLinks svg{width:15px}
-.trainingTools{grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;background:white;border-radius:20px}
-.trainingTools button{flex-direction:column;gap:6px;padding:12px 2px;font-size:13px}
-.trainingTools svg{color:var(--blue)}
-.trainStats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--light);border-radius:16px;padding:16px 5px;text-align:center;font-size:12px}
+.trainWeek>.link{padding:7px 3px 0;min-height:38px}
+.trainLayout{display:grid;gap:14px;align-items:start}
+.trainDay,.trainSide{min-width:0;gap:12px}
+.trainPlan{background:#172642;color:white;border-radius:22px;padding:17px 18px;width:100%;overflow-wrap:anywhere}
+.trainPlan h2{font-size:clamp(28px,7vw,40px);margin:9px 0 4px;scroll-margin-top:44px}
+.trainPlan p,.trainPlanStatus{color:#dce6fb;font-size:13px;font-weight:550}
+.trainPlanStatus{display:flex;align-items:center;gap:7px;padding-right:42px}
+.trainPlanStatus svg{width:16px;height:16px;color:var(--lime)}
+.trainPlanButtons{display:flex;flex-wrap:wrap;align-items:center;margin-top:12px;gap:5px 12px}
+.trainPlanButtons .primary{min-height:44px;background:var(--lime);color:#16203a;padding:12px 14px}
+.trainPlanButtons .primary svg{width:17px;height:17px}
+.trainPlan .link{min-height:44px;color:#eef2ff;padding:8px 0}
+.trainActive .trainPlanStatus{padding-right:0}
+.trainTimer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding:10px 11px;border-radius:14px;background:#ffffff15}
+#workoutElapsed{display:block;font-weight:750;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+.trainTimer small{color:#dce6fb}
+.trainTimer .soft{background:#ffffff21;color:white;min-height:44px;padding:8px 11px}
+.trainEmpty,.trainResume{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.trainResume small{display:block}
+.trainEmpty h2,.trainQuickLog h2,.dayLog h2{font-size:22px}
+.trainLogButtons{gap:7px}
+.trainLogButtons button{padding:10px;gap:8px;align-items:flex-start;min-height:54px}
+.trainLogButtons button svg{width:17px;height:17px}
+.trainLogButtons button small{display:block;margin-top:2px;color:#4a5680;font-size:11px}
+.trainLogLinks{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.trainLogLinks button{font-size:13px;min-height:38px;text-align:left;padding:6px 0}
+.trainLogLinks svg{width:15px;height:15px}
+.dayLog p{font-size:13px;color:var(--grey)}
+.trainingTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.trainingTools button{min-height:52px;flex-direction:column;gap:5px;background:white;padding:8px 2px;font-size:12px}
+.trainingTools svg{width:17px;height:17px;color:var(--blue)}
+.trainStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--light);border-radius:16px;padding:16px 5px;text-align:center;font-size:12px}
 .trainStats b{display:block;font-size:21px;color:var(--blue);overflow-wrap:anywhere}
-@media(max-width:679px){
- .view2 .paneA{display:contents}
- .view2 .trainingTools{order:1}
-}
+.workoutSwipe .actionRow{border-radius:22px}
+.workoutSwipe .actionFront{background:#172642}
+.workoutSwipe .rowMore{position:absolute;right:5px;top:5px;color:white;min-width:44px;height:44px}
+.trainPlan :focus-visible,.workoutSwipe .rowMore:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(min-width:680px){
- .view2 .trainDay>.between{padding-top:0}
- .view2 .trainDay{gap:16px}
+ .trainWeek{padding:12px 16px}
+ .trainWeekStrip{grid-template-columns:44px minmax(0,1fr) 44px;gap:10px}
+ .trainingDates{gap:6px}
+ .trainLayout{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:16px}
 }
-.view2 .trainPlan>.scene{width:41%;height:70%;right:0}
-.view2 .trainingTools button{font-size:12px}
-@media(max-width:679px){
- .view2 .trainDay,.view2 .pane,main>.stack.view2{gap:10px}
- .view2 .dayLog{gap:9px;padding:12px 15px}
- .view2 .trainPlan{padding:15px}
- .view2 .trainingTools button{padding:9px 2px}
-}
-@media(max-width:365px){
- .trainLogButtons button{font-size:13px}
- .trainLogButtons svg{display:none}
+@media(max-width:360px){
+ .trainWeek{padding-inline:7px}
+ .trainWeekStrip{grid-template-columns:24px minmax(0,1fr) 24px;gap:1px}
+ .trainLogButtons button{padding-inline:7px;gap:5px;font-size:13px}
 }
 
-.workoutSwipe .actionRow{border-radius:22px}
-.workoutSwipe .actionFront{background:var(--lime)}
-.workoutSwipe .trainPlan{width:100%;padding-right:18px}
-.workoutSwipe .trainPlan>svg{top:12%;height:68%;width:35%;right:2px}
-.workoutSwipe .rowMore{position:absolute;right:5px;top:4px;color:var(--ink);min-width:44px;height:40px}
-.workoutSwipe .trainPlanButtons{flex-wrap:wrap}
-.workoutSwipe .trainPlan .tag{padding-right:36px}
-.workoutSwipe .trainPlan p{max-width:64%}
 #liftMatches,#setMatches,#ingredientMatches,#workoutChoices{max-height:31dvh;overflow-y:auto;overscroll-behavior:contain}
 #ingredientMatches:empty,#liftMatches:empty,#setMatches:empty{display:none}
 .liftChip,.ingredientOption,.workoutOption{display:flex;width:100%;align-items:center;justify-content:flex-start;gap:10px;text-align:left;background:white;color:var(--ink);border-radius:0;border-bottom:1px solid #edf0f5;margin:0;padding:6px 3px;font-size:14px}
@@ -426,15 +432,30 @@ nav:before{width:calc((100% - 16px) / 6)}
 .liftChip .muscleThumb,.workoutOption .muscleThumb{width:42px;height:54px;border-radius:10px}
 .ingredientOption .dishArt,#foodlist .dishArt,.mealCard .dishArt{width:46px;height:46px;border-radius:12px}
 .workoutOption{overflow-wrap:anywhere}
-.workoutExercises{scroll-margin-top:14px}
-.workoutExercises h2{font-size:23px}
-.workoutExercise{border-top:1px solid #e6ebf6;padding:12px 0 0;gap:8px}
-.workoutExercise h3{overflow-wrap:anywhere}
-.workoutCheck{display:flex;align-items:center;gap:6px;min-height:44px}
-.workoutCheck input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
-.workoutSetList{margin:0;padding-inline-start:24px;font-size:13px;color:var(--grey)}
+.workoutExercises{gap:8px}
+.workoutExerciseHeading{padding:2px 2px 4px}
+.workoutExerciseHeading h2{font-size:23px;scroll-margin-top:14px}
+.workoutExerciseHeading progress{display:block;width:100%;height:6px;margin-top:8px;border:0;border-radius:6px;background:#e2e8f3;accent-color:var(--blue)}
+.workoutExerciseHeading progress::-webkit-progress-bar{background:#e2e8f3;border-radius:6px}
+.workoutExerciseHeading progress::-webkit-progress-value{background:var(--blue);border-radius:6px}
+.workoutExercise.card{padding:0;border-radius:16px;box-shadow:0 0 0 1px #e1e7f1}
+.workoutExercise[data-complete=true]{box-shadow:0 0 0 1px #bfdfd2}
+.workoutExerciseTop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-right:8px}
+.workoutExpand{display:flex;align-items:center;gap:6px;text-align:left;min-height:55px;padding:8px 12px;background:transparent;border-radius:10px}
+.workoutExpand strong,.workoutExpand small{display:block}
+.workoutExpand small{margin-top:2px}
+.workoutExpand svg{width:16px;height:16px;color:var(--blue)}
+.workoutExpand[aria-expanded=true] svg{transform:rotate(-90deg)}
+.workoutCheck{display:flex;align-items:center;gap:5px;min-height:44px;padding:5px 6px;font-weight:650}
+.workoutCheck input{width:19px;height:19px;margin:0;accent-color:var(--blue)}
+.workoutExercise[data-complete=true] .workoutCheck{color:#13664d}
+.workoutExerciseBody{padding:8px 12px 10px;border-top:1px solid #e6ebf6}
+.workoutExerciseBody>small{display:block;margin-top:6px}
+.workoutSetList{margin:0 0 8px;padding-inline-start:20px;font-size:13px;color:var(--grey)}
 .workoutSetList:empty{display:none}
-.workoutSetForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px}
-.workoutSetForm label{min-width:0}
-.workoutSetForm input{padding:10px 8px}
+.workoutSetForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:7px}
+.workoutSetForm label{min-width:0;font-size:12px}
+.workoutSetForm input{padding:9px 7px;min-height:44px}
 .workoutSetForm button{min-height:44px;white-space:nowrap;padding:9px 10px}
+.workoutPreviewMoves{margin:0;padding-inline-start:23px}
+.workoutPreviewMoves li+li{margin-top:4px}
