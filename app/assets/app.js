@@ -367,10 +367,18 @@ function sendAI(kind){
  let journal=days(kind==='review'?shift(day,-6):day,kind==='review'?7:1).map(d=>[d,...['kcal','p','c','f'].map(k=>total(k,d)),get(d).logs.reduce((n,x)=>n+x.min,0)])
  let prompt='Respond in JSON only. General wellness only. Avoid diagnosis, restriction, shame and compensatory exercise. Respect recovery. '+(kind==='coach'?coachRules+' Today '+today()+' Selected date '+day+(previous?' Prior proposal '+JSON.stringify(previous):'')+calculationContext():tasks[kind][2])+(kind==='meal'?'':' Goals '+JSON.stringify(db.goals)+(kind==='coach'&&!$('#readLogs').checked?'':' Journal [date,kcal,protein,carbs,fat,exercise minutes] '+JSON.stringify(journal)))+' Request: '+val('request')
  pending={kind,day,provider,message};requestCredentials.set(pending,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:keyRing.request(),model:db.model})
- if(kind==='coach'){Object.assign(pending,startRead(prompt));selectedImage=null;askCoach(pending)}
- else sendProviderRequest(pending,prompt,photo)
+ const request=pending,image=photo
+ if(kind==='coach')Object.assign(request,startRead(prompt))
+ selectedImage=null
  photo=''
- sheet('Working on it','<p>Waiting for '+provider+'…</p>'+btn('Discard reply','pending.discard=true;closeSheet()','soft'))
+ sheet(kind==='coach'?'Pace Coach':tasks[kind][0],coachProgress(request)+
+  btn('Discard reply','closeSheet()','soft'))
+ try{
+  if(kind==='coach')askCoach(request)
+  else sendProviderRequest(request,prompt,image)
+ }catch{
+  if(pending===request)aiError('Could not send the request. Check your AI settings and try again.')
+ }
 }
 function openProviderSettings(provider){
  settings()
@@ -395,7 +403,7 @@ function aiResult(s){
  if(kind==='coach')data=coachNutritionReply(pending,data)
  if(pending.chat)return captureChatReply(pending,data)
  day=pending.day;render()
- if(kind==='coach'){coachReview(data);showSources(pending)}else if(kind==='plan'){
+ if(kind==='coach'){coachReview(data);showCoachLookupDetails(pending)}else if(kind==='plan'){
  if(data.days.length!==7)throw Error()
  proposal=data.days.map((x,i)=>{
  if(typeof x.name!=='string'||!Array.isArray(x.moves)||!Number.isInteger(x.min)||x.min<0||x.min>240||typeof x.menu!=='string'||!Array.isArray(x.items))throw Error()

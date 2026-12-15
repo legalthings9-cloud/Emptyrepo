@@ -1,6 +1,6 @@
-# Pace Fitness 3.9 Standard
+# Pace Fitness 4.0 Standard
 
-- Pace Coach shows an animated status while preparing a reply and names the Pace records or libraries it checks as it works.
-- Open Activity under a reply to see which lookups completed. The animation respects reduced motion.
+- Coach shortcuts across Pace now show the same animated progress as the Coach tab. Open Activity on a reply to see any completed record or library lookups.
+- Meal scanning, meal suggestions, week planning and weekly review show progress specific to each task.
 
-Install over Pace 3.8 Standard to keep your journal.
+Install over Pace 3.9 Standard to keep your journal.

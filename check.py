@@ -725,6 +725,7 @@ with sync_playwright() as p:
  a.fill('#request','Toast')
  click('Send to Gemini')
  assert js("calls.at(-1).key==='synthetic-two'")
+ assert a.locator('dialog .coachStage').inner_text()=='Estimating your meal…'
  js("aiError('Offline');closeSheet();settings()")
  click('Gemini settings')
  a.locator('#keyRows button').last.click()
@@ -847,10 +848,19 @@ with sync_playwright() as p:
  assert a.locator('#readFocus').is_checked()
  click('Send to Gemini')
  assert js("JSON.parse(focusCalls[0].schema).properties.read.items.properties.panel.enum.includes('focus')")
- js("aiResult(JSON.stringify({read:[{panel:'focus'}]}))")
+ assert a.locator('dialog .coachStage').inner_text()=='Thinking…'
+ js("""window.originalLookup=lookup;
+ lookup=(request,query)=>new Promise(resolve=>window.finishLookup=()=>resolve(originalLookup(request,query)));
+ void aiResult(JSON.stringify({read:[{panel:'focus'}]}))""")
+ assert 'focus settings' in a.locator('dialog .coachStage').inner_text()
+ js("finishLookup();lookup=originalLookup")
  a.wait_for_function("focusCalls.length===2 && focusCalls[1].prompt.includes('completedMinutes')")
+ assert a.locator('dialog .coachStage').inner_text()=='Preparing your reply…'
  js("aiResult(JSON.stringify({text:'Try longer rounds',focus:{minutes:40,rest:10,goal:80,rounds:2},widget:{title:'Focus time',primary:'focus',secondary:'focusTimer',theme:'dark'}}))")
  assert js("study().minutes===25 && $('#studyTime').textContent==='25:00'")
+ a.locator('dialog .coachActivity summary').click()
+ assert 'Checked focus settings' in a.locator('dialog .coachActivity').inner_text()
+ assert not a.locator('dialog #coachProgress').count()
  click('Apply changes')
  assert js("page===6 && study().minutes===40 && study().goal===80 && study().rounds===2")
  js("startStudy()")

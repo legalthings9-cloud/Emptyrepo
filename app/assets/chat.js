@@ -34,18 +34,26 @@ function coachActivityList(panels){
  const steps=[...new Set(panels.map(coachActivityLabel).filter(Boolean))]
  return steps.length?'<ul class="coachSteps">'+steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ul>':''
 }
+function coachActivity(panels=[]){
+ const list=coachActivityList(panels)
+ return list?'<details class="coachActivity"><summary>Activity</summary>'+list+'</details>':''
+}
+const taskProgressLabels={
+ meal:'Estimating your meal…',plan:'Building your week…',
+ review:'Preparing your weekly review…',recipe:'Preparing your meal suggestion…'
+}
 function coachProgress(request){
  const active=request.activityPanel
  const label=request.discard?'Cancelling…':active?'Checking '+active+'…':
-  request.round?'Preparing your reply…':'Thinking…'
+  request.round?'Preparing your reply…':taskProgressLabels[request.kind]||'Thinking…'
  return '<div class="coachProgress" id="coachProgress"><div class="coachProgressStatus" role="status">'+
   '<span class="coachDots" aria-hidden="true"><i></i><i></i><i></i></span>'+
   '<span class="coachStage">'+esc(label)+'</span></div><div class="coachProgressSteps">'+
-  coachActivityList(request.results.map(result=>result.panel))+'</div></div>'
+  coachActivityList((request.results||[]).map(result=>result.panel))+'</div></div>'
 }
 function updateCoachProgress(request){
- if(!request.chat||request!==pending)return
- const current=$('#coachProgress')
+ if(request!==pending||request.discard)return
+ const current=$(request.chat?'#chatHistory #coachProgress':'dialog #coachProgress')
  if(!current)return
  const next=document.createElement('template')
  next.innerHTML=coachProgress(request)
@@ -53,14 +61,14 @@ function updateCoachProgress(request){
   const target=current.querySelector(selector),html=next.content.querySelector(selector).innerHTML
   if(target.innerHTML!==html)target.innerHTML=html
  }
- activateCoachChat()
+ if(request.chat)activateCoachChat()
 }
 function chatBubble(message,index){
  const reply=message.role==='coach'
  const review=message.proposal&&!message.applied
  return '<article class="chatBubble '+(reply?'coachBubble':'userBubble')+'"><small>'+(reply?'Pace Coach':'You')+
   (message.photo?' · Photo attached':'')+'</small>'+
-  (message.activity?.length?'<details class="coachActivity"><summary>Activity</summary>'+coachActivityList(message.activity)+'</details>':'')+
+  coachActivity(message.activity)+
   (message.typicalEstimate?'<small>Typical estimate · no verified nutrition source</small>':'')+
   renderCoachText(message.text,reply?message.format:null)+(reply?nutritionLinks(message.nutritionSources):'')+
   (message.localPanel?btn('Open '+({food:'food diary',activity:'activity',focus:'Focus',training:'training log'}[message.localPanel]),'openLocalChatRecord('+index+')','soft'):'')+

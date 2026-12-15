@@ -179,28 +179,27 @@ async function lookup(p,q){
 async function readPanels(p,queries){
  try{
   p.round++
-  const output=[]
   for(let q of queries.slice(0,6)){
    if(p.discard||p!==pending)break
-   if(p.chat&&p.access.includes(q?.panel)){
+   if(p.access.includes(q?.panel)){
     p.activityPanel=q.panel==='foodSearch'?'the food library':q.panel==='exerciseSearch'?'the exercise library':
      panelNames[q.panel]?.toLowerCase()
     updateCoachProgress(p)
    }
-   output.push(await lookup(p,q))
+   const result=await lookup(p,q)
+   if(p===pending&&!p.discard)p.results.push(result)
   }
   if(p!==pending)return
   if(p.discard){pending=null;if(p.chat)refreshCoachChat();return}
-  p.results.push(...output)
   if(JSON.stringify(p.results).length>180000)return aiError('Too much data for one answer. Try a shorter date range.')
-  if(p.chat){
-   p.activityPanel=null
-   updateCoachProgress(p)
-  }else sheet('Checking Pace',`<p>${esc(p.sources.join('\n')||'Looking up available records…')}</p>${btn('Discard reply','closeSheet()','soft')}`)
+  p.activityPanel=null
+  updateCoachProgress(p)
   askCoach(p)
  }catch{if(p===pending)aiError('Could not load the requested records. Try a shorter date range.')}
 }
-function showSources(p){
- if(p.sources.length)$('dialog h2').parentElement.insertAdjacentHTML('afterend',`<small>Shared with ${p.provider||aiProvider()} · ${[...new Set(p.sources)].map(esc).join(' · ')}</small>`)
+function showCoachLookupDetails(p){
+ const header=$('dialog h2').parentElement
+ header.insertAdjacentHTML('afterend',coachActivity(p.results.map(result=>result.panel)))
+ if(p.sources.length)header.insertAdjacentHTML('afterend',`<small>Shared with ${p.provider||aiProvider()} · ${[...new Set(p.sources)].map(esc).join(' · ')}</small>`)
 }
 
