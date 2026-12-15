@@ -196,7 +196,18 @@ function basketChange(i,inside){
 function workoutBasket(){
  sheet('Build workout',link('‹ Exercise library','openLibrary("move",true)')+
  (building.length?input('routineTitle','Workout name','My workout','text','maxlength="70"')+input('routineTime','Minutes',30)+input('routineDay','Schedule for',day,'date')+
- building.map((i,n)=>'<div class="between"><b class="fill">'+(n+1)+'. '+esc(movementDB[i][0])+'</b>'+link('Remove','building.splice('+n+',1);workoutBasket()')+'</div>').join('')+btn('Schedule workout','saveBasket()','primary'):'<p>Open an exercise and tap + Workout to add it here.</p>'))
+ building.map((i,n)=>'<div class="between"><b class="fill">'+(n+1)+'. '+esc(movementDB[i][0])+'</b>'+link('Remove','building.splice('+n+',1);workoutBasket()')+'</div>').join('')+btn('Save to My workouts','saveBasketToLibrary()','soft')+btn('Schedule workout','saveBasket()','primary'):'<p>Open an exercise and tap + Workout to add it here.</p>'))
+}
+function saveBasketToLibrary(){
+ const name=val('routineTitle'),min=num('routineTime')
+ if(!name||!building.length||min<1||min>360||!Number.isInteger(min))
+  return alert('Enter a name, 1–360 minutes and at least one exercise.')
+ rememberTemplate({name,min,type:'Custom',moves:building.map(i=>movementDB[i][0])})
+ save()
+ building=[]
+ render()
+ chooseWorkout()
+ toast('Saved to My workouts')
 }
 function saveBasket(){
  const d=val('routineDay'),name=val('routineTitle'),min=num('routineTime'),x=get(d)

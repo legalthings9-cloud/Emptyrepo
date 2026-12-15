@@ -86,6 +86,7 @@ function showCustomWorkout(){
   '<label>Find exercises<input id="workoutSearch" type="search" value="'+esc(customWorkout.query)+'" placeholder="Search exercise library"></label>'+
   muscleDefs()+'<div id="workoutChoices"></div>'+
   btn('+ Create exercise','rememberWorkout();exerciseEditor(-1,true)','soft')+
+  (customWorkout.editing?'':btn('Save to My workouts','saveCustomToLibrary()','soft'))+
   btn(customWorkout.editing?'Save changes':'Schedule workout','scheduleCustom()','primary workoutSubmit'))
  $('#workoutSearch').oninput=showWorkoutChoices
  showWorkoutChoices()
@@ -116,6 +117,17 @@ function toggleWorkoutExercise(name){
   showWorkoutChoices()
   $('#workoutChoices').querySelectorAll('input')[idx]?.focus({preventScroll:true})
  }else showWorkoutChoices()
+}
+function saveCustomToLibrary(){
+ rememberWorkout()
+ const {name,moves}=customWorkout,min=Number(customWorkout.minutes)
+ if(!name||!moves.length||!Number.isInteger(min)||min<1||min>360)
+  return alert('Enter a name, 1–360 minutes and at least one exercise.')
+ rememberTemplate({name,min,type:'Custom',moves:[...moves]})
+ save()
+ render()
+ chooseWorkout()
+ toast('Saved to My workouts')
 }
 function scheduleCustom(){
  rememberWorkout()
