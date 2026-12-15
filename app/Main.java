@@ -17,6 +17,7 @@ import org.json.*;
 
 public class Main extends Activity {
  WebView web;
+ android.widget.FrameLayout frame;
  boolean loaded;
  boolean foreground;
  long healthReadSequence;
@@ -24,19 +25,8 @@ public class Main extends Activity {
  Uri cameraPhoto;
  final ExecutorService worker=Executors.newSingleThreadExecutor();
  static final String ROOT="https://pace.invalid/";
- protected void onCreate(Bundle b){
-  super.onCreate(b);
-  web=new WebView(this);
-  // Resize the actual web surface. WebView padding alone can leave CSS dialogs under the IME.
-  android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
-  frame.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
-  if(Build.VERSION.SDK_INT>=35) frame.setOnApplyWindowInsetsListener((v,w)->{
-   android.graphics.Insets i=w.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.ime()|android.view.WindowInsets.Type.displayCutout());
-   v.setPadding(i.left,i.top,i.right,i.bottom);return android.view.WindowInsets.CONSUMED;});
-  setContentView(frame);
-  boolean dark=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-      == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-  int statusBackground=android.graphics.Color.parseColor(dark?"#19243a":"#f5f7fc");
+ private void applyAppearance(boolean dark){
+  int statusBackground=android.graphics.Color.parseColor(dark?"#181f2d":"#f4f6fa");
   getWindow().setStatusBarColor(statusBackground);
   frame.setBackgroundColor(statusBackground);
   if(Build.VERSION.SDK_INT>=30){
@@ -44,6 +34,19 @@ public class Main extends Activity {
    if(controller!=null)controller.setSystemBarsAppearance(dark?0:android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
   }else getWindow().getDecorView().setSystemUiVisibility(dark?0:android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+ }
+ protected void onCreate(Bundle b){
+  super.onCreate(b);
+  web=new WebView(this);
+  // Resize the actual web surface. WebView padding alone can leave CSS dialogs under the IME.
+  frame=new android.widget.FrameLayout(this);
+  frame.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+  if(Build.VERSION.SDK_INT>=35) frame.setOnApplyWindowInsetsListener((v,w)->{
+   android.graphics.Insets i=w.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.ime()|android.view.WindowInsets.Type.displayCutout());
+   v.setPadding(i.left,i.top,i.right,i.bottom);return android.view.WindowInsets.CONSUMED;});
+  setContentView(frame);
+  applyAppearance((getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+      == android.content.res.Configuration.UI_MODE_NIGHT_YES);
   web.getSettings().setJavaScriptEnabled(true);
   web.getSettings().setDomStorageEnabled(true);
   web.getSettings().setAllowFileAccess(false);
@@ -176,6 +179,7 @@ public class Main extends Activity {
   }
  }
  class Bridge {
+  @JavascriptInterface public void setAppearance(boolean dark){runOnUiThread(()->applyAppearance(dark));}
   @JavascriptInterface public boolean motionEnabled(){return android.animation.ValueAnimator.areAnimatorsEnabled();}
   @JavascriptInterface public void shareReview(String review){runOnUiThread(()->{
    if(review==null||review.isEmpty()||review.length()>5000)return;

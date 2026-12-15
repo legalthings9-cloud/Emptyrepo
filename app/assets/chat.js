@@ -8,23 +8,27 @@ function addCoachMessage(message){
 }
 function coachChatPage(){
  const messages=coachMessages(),busy=!!pending
- return '<section class="chatBox card"><div class="between chatHeader"><span><b>Pace Coach</b><small>'+aiProvider()+'</small></span>'+
-  '<div class="row">'+link(nice(day),'calendar()')+link('History','coachHistorySheet()')+link('New chat','newCoachChat()')+'</div></div>'+
+ return '<section class="chatBox" aria-label="Pace Coach"><header class="chatHeader"><div class="chatIdentity"><span class="coachMark">'+I('wand-sparkles')+'</span><div><h1>Pace Coach</h1><small>'+aiProvider()+'</small></div></div>'+
+  '<div class="chatHeaderActions">'+link('History','coachHistorySheet()')+link('New chat','newCoachChat()')+
+  '<button type="button" class="chatSettings" aria-label="Settings" onclick="settings()">'+I('settings')+'</button></div></header>'+
   '<div class="chatHistory" id="chatHistory" role="log" aria-label="Coach conversation">'+
-  (messages.length?messages.map(chatBubble).join(''):'<div class="chatIntro"><span class="symbol">'+I('wand-sparkles')+'</span><h2>What can I help with?</h2><div class="stack">'+
-   ['Find a high-protein lunch','Find a beginner dumbbell exercise','Help me plan a study session'].map(text=>btn(esc(text),'fillChat('+JSON.stringify(text)+')','soft')).join('')+'</div></div>')+
+  (messages.length?messages.map(chatBubble).join(''):'<div class="chatIntro"><span class="coachMark">'+I('wand-sparkles')+'</span><h2>What are you working on?</h2><div class="chatSuggestions">'+
+   ['Find a high-protein lunch','Build a beginner workout','Plan a study session'].map(text=>btn(esc(text),'fillChat('+JSON.stringify(text)+')','soft')).join('')+'</div></div>')+
   (pending?.chat?coachProgress(pending):'')+'</div>'+
-   '<div class="chatCompose stack"><details><summary id="coachAccessSummary">'+coachAccessLabel()+'</summary>'+
-  coachRecordChoices.map(([id,label])=>toggle(id,label,coachRecordEnabled(id))).join('')+
-  '</details><textarea id="chatText" maxlength="8000" aria-label="Message to Pace Coach" placeholder="Message Pace Coach…">'+esc(chatComposer.text)+'</textarea>'+
-  (chatComposer.image?'<div class="row"><img class="chatPhoto" src="data:image/jpeg;base64,'+chatComposer.image+'" alt="Attached photo">'+link('Remove photo','removeChatPhoto()')+'</div>':'')+
-  '<div class="chatActions"><details class="chatAttach"><summary>'+I('camera')+' Attach photo</summary><div class="stack">'+
+  '<div class="chatCompose"><div class="chatInputSurface">'+
+  (chatComposer.image?'<div class="chatAttachment row"><img class="chatPhoto" src="data:image/jpeg;base64,'+chatComposer.image+'" alt="Attached photo">'+link('Remove photo','removeChatPhoto()')+'</div>':'')+
+  '<textarea id="chatText" rows="2" maxlength="8000" aria-label="Message to Pace Coach" placeholder="Message Pace Coach…">'+esc(chatComposer.text)+'</textarea>'+
+  '<div class="chatActions"><details class="chatAttach"><summary>'+I('plus')+' Attach photo</summary><div class="stack">'+
   btn('Take photo',"pickCoachPhoto('chatCamera')",'soft')+
   btn('Upload photo',"pickCoachPhoto('chatUpload')",'soft')+'</div></details>'+
-  (busy?pending.chat&&!pending.discard?btn('Cancel','cancelCoachChat()','soft'):'':btn(I('send')+' Send','sendCoachChat()','primary'))+'</div>'+
+  (busy?pending.chat&&!pending.discard?btn('Cancel','cancelCoachChat()','soft chatSend'):'':btn(I('send')+' Send','sendCoachChat()','primary chatSend'))+'</div></div>'+
+  '<details class="chatShare"><summary id="coachAccessSummary">'+coachAccessLabel()+'</summary><div class="chatSharePanel stack"><b>Records shared with '+aiProvider()+'</b>'+
+  coachRecordChoices.map(([id,label])=>toggle(id,label,coachRecordEnabled(id))).join('')+
+  link('Journal date · '+nice(day),'calendar()')+
+  '<small>Messages, recent chat context, selected records and attachments go to '+aiProvider()+'.</small></div></details>'+
   '<input hidden class="mealPhotoInput chatPhotoInput" id="chatCamera" type="file" accept="image/*" capture="environment">'+
   '<input hidden class="mealPhotoInput chatPhotoInput" id="chatUpload" type="file" accept="image/*">'+
-  '<small aria-live="polite">'+esc(chatComposer.loading?'Preparing photo…':chatComposer.error||('Messages, selected records and attachments go to '+aiProvider()+'. Recent messages and proposals are included for context.'))+'</small></div></section>'
+  '<small class="chatStatus" role="status">'+esc(chatComposer.loading?'Preparing photo…':chatComposer.error)+'</small></div></section>'
 }
 function coachActivityLabel(panel){
  if(panel==='foodSearch')return 'Searched the food library'

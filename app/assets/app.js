@@ -51,7 +51,7 @@ function menuRows(rows){
 function render(){
  const chatPosition=coachScrollPosition()
  nav.innerHTML=navigationTabs.map(i=>btn(I(['house','utensils','dumbbell','calendar-days','chart-no-axes-column','list-checks','timer','settings','wand-sparkles'][i])+tabs[i],`go(${i})`,(page>=3&&page<=5?7:page)===i?'on':'')).join('')
- main.innerHTML=`<div class="stack"><header class="between"><div class="brand"><i class="logo"></i>Pace</div><div class="row">${page===2||page>=6?'':btn(nice(day)+I('calendar-days'),'calendar()','clear small')}${round('settings','settings()')}</div></header>${pageHeading()}${[home,food,train,planner,trends,tools,focusPage,more,coachChatPage][page]()}</div>`
+ main.innerHTML=`<div class="stack">${page===8?'':`<header class="between"><div class="brand"><i class="logo"></i>Pace</div><div class="row">${page===2||page>=6?'':btn(nice(day)+I('calendar-days'),'calendar()','clear small')}${round('settings','settings()')}</div></header>`}${pageHeading()}${[home,food,train,planner,trends,tools,focusPage,more,coachChatPage][page]()}</div>`
  arrangePage()
  paceMotion.renderPage()
  tick()
@@ -344,8 +344,19 @@ function trends(){
  return btn("Progress review","bodyReview()","soft")+`<div class="card stack"><div class="between"><h3>Last 7 days</h3><small>${nice(list[0])} – ${nice(day)}</small></div>${select('metric','Measure',Object.keys(series),metric).replace('<select','<select onchange="metric=this.value;render()"')}<div class="bars">${a.map((x,i)=>`<div>${x?+x.toFixed(1):'–'}<i style="height:${x/max*95+2}px"></i>${nice(list[i],{weekday:'short'})}</div>`).join('')}</div><small>Average on days with a positive entry</small><div class="big">${+(a.reduce((s,x)=>s+x,0)/Math.max(1,a.filter(Boolean).length)).toFixed(1)} ${metric}</div></div>
  <div class="grid">${['done','skip'].map((s,i)=>`<div class="card"><div class="big">${list.filter(d=>get(d).status===s).length}</div>${i?'Skipped':'Completed'} sessions</div>`).join('')}</div>${btn('Review my week',"ai('review')",'primary')}${head('Check-in','Edit','checkin()')}${wellness()}${btn('Health Connect','metrics()','soft')}`
 }
+const systemAppearance=matchMedia('(prefers-color-scheme: dark)')
+function appearance(){return ['System','Light','Dark'].includes(db.appearance)?db.appearance:'System'}
+function applyAppearance(){
+ const mode=appearance()
+ const dark=mode==='Dark'||(mode==='System'&&systemAppearance.matches)
+ document.documentElement.dataset.theme=dark?'dark':'light'
+ window.Phone?.setAppearance?.(dark)
+}
+systemAppearance.addEventListener?.('change',applyAppearance)
+applyAppearance()
 function settings(){
- sheet('Settings',`<h3>Daily goals</h3><small>Starter values are examples. Set your own targets.</small><div class="grid">${Object.entries(db.goals).map(([k,v],i)=>input(k,['Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)','Water (ml)','Steps'][i],v)).join('')}</div>`+select('mode','Accountability',['Firm','Gentle'],db.mode)+select('aiProvider','AI provider',['Gemini','NVIDIA NIM'],aiProvider())+keyRing.form()+nvidiaSettings()+btn('Save settings','updateSettings()','primary')+btn('Health Connect','metrics()','soft')+btn('Home screen widgets','widgets()','soft')+btn('Evening reminder','eveningSettings()','soft')+`<p class="small">Logs stay on this device. AI requests send selected data to the provider you choose. Review estimates and training plans before using them. This is a wellness journal, not medical advice.</p>`+btn('Erase local history','erase()','warn'))
+ sheet('Settings',select('appearance','Appearance',['System','Light','Dark'],appearance())+`<h3>Daily goals</h3><small>Starter values are examples. Set your own targets.</small><div class="grid">${Object.entries(db.goals).map(([k,v],i)=>input(k,['Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)','Water (ml)','Steps'][i],v)).join('')}</div>`+select('mode','Accountability',['Firm','Gentle'],db.mode)+select('aiProvider','AI provider',['Gemini','NVIDIA NIM'],aiProvider())+keyRing.form()+nvidiaSettings()+btn('Save settings','updateSettings()','primary')+btn('Health Connect','metrics()','soft')+btn('Home screen widgets','widgets()','soft')+btn('Evening reminder','eveningSettings()','soft')+`<p class="small">Logs stay on this device. AI requests send selected data to the provider you choose. Review estimates and training plans before using them. This is a wellness journal, not medical advice.</p>`+btn('Erase local history','erase()','warn'))
+ $('#appearance').onchange=()=>{db.appearance=val('appearance');save();applyAppearance()}
  $('#aiProvider').onchange=()=>{
   if(val('aiProvider')==='NVIDIA NIM')$('#nvidiaSettings').open=true
  }
