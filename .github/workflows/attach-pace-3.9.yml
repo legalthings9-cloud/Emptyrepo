@@ -1,0 +1,24 @@
+name: Attach Pace 3.9 downloads
+on:
+  push:
+    branches: [release-assets]
+    paths:
+      - '.github/workflows/attach-pace-3.9.yml'
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify release files
+        run: |
+          set -eu
+          base="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}"
+          curl -fsSL "$base/Pace-Fitness-3.9-Standard.apk" -o Pace-Fitness-3.9-Standard.apk
+          curl -fsSL "$base/Pace-Fitness-3.9-source.zip" -o Pace-Fitness-3.9-source.zip
+          curl -fsSL "$base/SHA256SUMS" -o SHA256SUMS
+          tail -n 2 SHA256SUMS | sha256sum -c -
+      - name: Attach APK and source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v3.9 Pace-Fitness-3.9-source.zip --clobber --repo "$GITHUB_REPOSITORY"
