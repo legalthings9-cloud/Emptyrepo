@@ -1,6 +1,6 @@
-# Pace Fitness 4.3 Standard
+# Pace Fitness 4.4 Standard
 
-- Save a routine directly to Choose workout → My workouts without scheduling it first.
-- The workout builder keeps individual exercises in the exercise library and saves selected exercise lists as workout routines.
+- Coach searches Pace’s food and exercise libraries before suggesting food or workout entries.
+- It reuses exact matching library names and IDs. It only proposes a new exercise when explicitly requested and no equivalent exercise exists.
 
-Install over Pace 4.2 Standard to keep your journal.
+Install over Pace 4.3 Standard to keep your journal.

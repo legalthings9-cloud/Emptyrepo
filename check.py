@@ -890,6 +890,8 @@ with sync_playwright() as p:
  click('Send')
  assert js("chatCalls.length===1&&JSON.parse(chatCalls[0].image).length===1&&!JSON.stringify(localStorage).includes('data:image/jpeg')")
  assert js("pending.access.includes('food')&&pending.access.includes('foodSearch')")
+ assert 'reuse the exact returned foodId or exercise name' in js('chatCalls[0].prompt')
+ assert 'Do not create a food library record' in js('chatCalls[0].prompt')
  assert a.locator('.coachStage').inner_text()=='Thinking…'
  assert a.locator('.coachDots i').count()==3
  js("""aiResult(JSON.stringify({text:'Looking up the catalog',read:[{panel:'foodSearch',query:'masala dosa'},{panel:'exerciseSearch',query:'push ups'}]}))""")
