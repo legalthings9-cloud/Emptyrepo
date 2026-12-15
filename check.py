@@ -876,9 +876,13 @@ with sync_playwright() as p:
  click('Send')
  assert js("chatCalls.length===1&&JSON.parse(chatCalls[0].image).length===1&&!JSON.stringify(localStorage).includes('data:image/jpeg')")
  assert js("pending.access.includes('food')&&pending.access.includes('foodSearch')")
+ assert a.locator('.coachStage').inner_text()=='Thinking…'
+ assert a.locator('.coachDots i').count()==3
  js("""aiResult(JSON.stringify({text:'Looking up the catalog',read:[{panel:'foodSearch',query:'masala dosa'},{panel:'exerciseSearch',query:'push ups'}]}))""")
  a.wait_for_function("chatCalls.length===2")
  assert js("chatCalls[1].prompt.includes('serving')&&chatCalls[1].prompt.includes('Pushups')")
+ assert a.locator('.coachStage').inner_text()=='Preparing your reply…'
+ assert 'Searched the exercise library' in a.locator('#coachProgress').inner_text()
  js("""window.foodId=smartSearch.rank(dishIndex,'masala dosa','dish',r=>dishes[r.i][1])[0].id;
  window.baselineFoods=D().food.length;window.baselineTasks=listFor('tasks').length;window.baselineWater=D().water;
  delete D().timer;delete D().status;delete D().plan;
@@ -887,6 +891,9 @@ with sync_playwright() as p:
   {kind:'task',title:'Maths exercises',minutes:45},{kind:'water',ml:250},
   {kind:'set',exercise:'Pushups',kg:0,reps:10},{kind:'goal',metric:'water',target:2300},{kind:'habit',title:'Read 10 pages'}]}))""")
  assert js("D().food.length===baselineFoods && listFor('tasks').length===baselineTasks && !D().plan")
+ assert not a.locator('#coachProgress').count()
+ a.locator('.coachActivity summary').last.click()
+ assert 'Searched the food library' in a.locator('.coachActivity').last.inner_text()
  click('Review proposal')
  assert js("dlg.textContent.includes('150 g')&&dlg.textContent.includes('Pushups')")
  a.fill('#reviewGrams0','200')

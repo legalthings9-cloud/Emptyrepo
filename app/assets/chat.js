@@ -13,7 +13,7 @@ function coachChatPage(){
   '<div class="chatHistory" id="chatHistory" role="log" aria-label="Coach conversation">'+
   (messages.length?messages.map(chatBubble).join(''):'<div class="chatIntro"><span class="symbol">'+I('wand-sparkles')+'</span><h2>What can I help with?</h2><div class="stack">'+
    ['Find a high-protein lunch','Find a beginner dumbbell exercise','Help me plan a study session'].map(text=>btn(esc(text),'fillChat('+JSON.stringify(text)+')','soft')).join('')+'</div></div>')+
-  (pending?.chat?'<p class="chatStatus" role="status">'+(pending.discard?'Cancelling…':pending.round?'Searching Pace…':esc(aiProvider())+' is replying…')+'</p>':'')+'</div>'+
+  (pending?.chat?coachProgress(pending):'')+'</div>'+
    '<div class="chatCompose stack"><details><summary id="coachAccessSummary">'+coachAccessLabel()+'</summary>'+
   coachRecordChoices.map(([id,label])=>toggle(id,label,coachRecordEnabled(id))).join('')+
   '</details><textarea id="chatText" maxlength="8000" aria-label="Message to Pace Coach" placeholder="Message Pace Coach…">'+esc(chatComposer.text)+'</textarea>'+
@@ -25,11 +25,42 @@ function coachChatPage(){
   '<input hidden class="mealPhotoInput chatPhotoInput" id="chatUpload" type="file" accept="image/*">'+
   '<small aria-live="polite">'+esc(chatComposer.loading?'Preparing photo…':chatComposer.error||('Messages, selected records and attachments go to '+aiProvider()+'. Recent messages and proposals are included for context.'))+'</small></div></section>'
 }
+function coachActivityLabel(panel){
+ if(panel==='foodSearch')return 'Searched the food library'
+ if(panel==='exerciseSearch')return 'Searched the exercise library'
+ return Object.hasOwn(panelNames,panel)?'Checked '+panelNames[panel].toLowerCase():null
+}
+function coachActivityList(panels){
+ const steps=[...new Set(panels.map(coachActivityLabel).filter(Boolean))]
+ return steps.length?'<ul class="coachSteps">'+steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ul>':''
+}
+function coachProgress(request){
+ const active=request.activityPanel
+ const label=request.discard?'Cancelling…':active?'Checking '+active+'…':
+  request.round?'Preparing your reply…':'Thinking…'
+ return '<div class="coachProgress" id="coachProgress"><div class="coachProgressStatus" role="status">'+
+  '<span class="coachDots" aria-hidden="true"><i></i><i></i><i></i></span>'+
+  '<span class="coachStage">'+esc(label)+'</span></div><div class="coachProgressSteps">'+
+  coachActivityList(request.results.map(result=>result.panel))+'</div></div>'
+}
+function updateCoachProgress(request){
+ if(!request.chat||request!==pending)return
+ const current=$('#coachProgress')
+ if(!current)return
+ const next=document.createElement('template')
+ next.innerHTML=coachProgress(request)
+ for(const selector of ['.coachStage','.coachProgressSteps']){
+  const target=current.querySelector(selector),html=next.content.querySelector(selector).innerHTML
+  if(target.innerHTML!==html)target.innerHTML=html
+ }
+ activateCoachChat()
+}
 function chatBubble(message,index){
  const reply=message.role==='coach'
  const review=message.proposal&&!message.applied
  return '<article class="chatBubble '+(reply?'coachBubble':'userBubble')+'"><small>'+(reply?'Pace Coach':'You')+
   (message.photo?' · Photo attached':'')+'</small>'+
+  (message.activity?.length?'<details class="coachActivity"><summary>Activity</summary>'+coachActivityList(message.activity)+'</details>':'')+
   (message.typicalEstimate?'<small>Typical estimate · no verified nutrition source</small>':'')+
   renderCoachText(message.text,reply?message.format:null)+(reply?nutritionLinks(message.nutritionSources):'')+
   (message.localPanel?btn('Open '+({food:'food diary',activity:'activity',focus:'Focus',training:'training log'}[message.localPanel]),'openLocalChatRecord('+index+')','soft'):'')+
@@ -136,6 +167,7 @@ function captureChatReply(request,data){
  const proposal=checkCoach(data,request.day)
  const {text,format,typicalEstimate,nutritionSources,...changes}=proposal
  addCoachMessage({role:'coach',date:request.day,text:text||'Review the suggested changes.',format,typicalEstimate,nutritionSources,
+  activity:[...new Set(request.results.map(result=>result.panel).filter(coachActivityLabel))],
   sources:[...new Set(request.sources)],proposal:Object.keys(changes).length?proposal:null})
  pending=null
  save()

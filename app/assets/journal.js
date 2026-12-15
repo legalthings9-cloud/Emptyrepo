@@ -182,14 +182,21 @@ async function readPanels(p,queries){
   const output=[]
   for(let q of queries.slice(0,6)){
    if(p.discard||p!==pending)break
+   if(p.chat&&p.access.includes(q?.panel)){
+    p.activityPanel=q.panel==='foodSearch'?'the food library':q.panel==='exerciseSearch'?'the exercise library':
+     panelNames[q.panel]?.toLowerCase()
+    updateCoachProgress(p)
+   }
    output.push(await lookup(p,q))
   }
   if(p!==pending)return
   if(p.discard){pending=null;if(p.chat)refreshCoachChat();return}
   p.results.push(...output)
   if(JSON.stringify(p.results).length>180000)return aiError('Too much data for one answer. Try a shorter date range.')
-  if(p.chat)refreshCoachChat()
-  else sheet('Checking Pace',`<p>${esc(p.sources.join('\n')||'Looking up available records…')}</p>${btn('Discard reply','closeSheet()','soft')}`)
+  if(p.chat){
+   p.activityPanel=null
+   updateCoachProgress(p)
+  }else sheet('Checking Pace',`<p>${esc(p.sources.join('\n')||'Looking up available records…')}</p>${btn('Discard reply','closeSheet()','soft')}`)
   askCoach(p)
  }catch{if(p===pending)aiError('Could not load the requested records. Try a shorter date range.')}
 }
