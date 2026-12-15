@@ -117,7 +117,7 @@ public final class AppGuard extends Service {
                     loop.post(poll);
                 });
             }catch(Exception e){
-                loop.post(()->{if(generation==limitGeneration && id.equals(limitApp))fail();});
+                loop.post(()->{if(generation==limitGeneration && id.equals(limitApp))limitApp="";});
             }
         });
     }
@@ -148,11 +148,11 @@ public final class AppGuard extends Service {
                 template=s.useDelimiter("\\A").next();
             }
             running=true;
-            cursor=System.currentTimeMillis()-2000;
+            cursor=System.currentTimeMillis()-120000;
             loop.removeCallbacks(poll);
             loop.post(poll);
-        }catch(Exception e){fail();}
-        return START_NOT_STICKY;
+        }catch(Exception e){fail();return START_NOT_STICKY;}
+        return START_STICKY;
     }
     void fail(){
         hide();
@@ -181,16 +181,16 @@ public final class AppGuard extends Service {
                 boolean awake=getSystemService(PowerManager.class).isInteractive()&&
                     !getSystemService(KeyguardManager.class).isKeyguardLocked();
                 if(awake)checkForeground();
-                else {hide();limitApp="";passApp="";}
+                else {hide();limitApp="";}
                 loop.postDelayed(this,awake?950:3000);
-            }catch(Exception e){fail();}
+            }catch(Exception e){hide();loop.postDelayed(this,3000);}
         }
     };
     void checkForeground(){
         long now=System.currentTimeMillis();
         if(now<cursor)cursor=now-2000;
         UsageEvents events=getSystemService(UsageStatsManager.class).queryEvents(Math.max(cursor-1500,now-120000),now);
-        if(events==null){hide();return;}
+        if(events==null)return;
         String next=current;
         UsageEvents.Event event=new UsageEvents.Event();
         while(events.hasNextEvent()){
@@ -203,8 +203,7 @@ public final class AppGuard extends Service {
         cursor=now;
         if(!current.equals(next)){
             hide();limitApp="";current=next;
-            // A visit ends on switching apps. Emergency time remains available on return.
-            passApp="";
+            // The pass retains its original elapsed-time deadline across app switches.
         }
         if(!selected(this).contains(current)||!labels.containsKey(current)){hide();return;}
         refreshLimit();
@@ -231,7 +230,7 @@ public final class AppGuard extends Service {
         w.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
             public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail){
-                if(popup==v)fail();
+                if(popup==v)hide();
                 return true;
             }
             public void onPageFinished(WebView v,String url){
@@ -259,7 +258,7 @@ public final class AppGuard extends Service {
         if(choice==0){
             current="";limitApp="";
             try{startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}catch(Exception e){stopSelf();}
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}catch(Exception ignored){}
             hide();
             return;
         }

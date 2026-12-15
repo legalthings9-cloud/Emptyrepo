@@ -379,7 +379,7 @@ function sendAI(kind){
  if(!window.Phone)return alert('AI requests run inside the Android app.')
  const provider=aiProvider()
  if(provider==='NVIDIA NIM'){
-  if(!Phone.askNvidia)return alert('NVIDIA NIM requires the updated Android app.')
+  if(!(Phone.askNvidiaStream||Phone.askNvidia))return alert('NVIDIA NIM requires the updated Android app.')
   if($('#api')){
    const value=val('api')
    if(!nvidiaValidKey(value))return alert('Enter your NVIDIA NIM key.')
@@ -394,7 +394,7 @@ function sendAI(kind){
  if(!val('request')&&!photo&&['meal','coach'].includes(kind))return alert('Add a message or photo.')
  let journal=days(kind==='review'?shift(day,-6):day,kind==='review'?7:1).map(d=>[d,...['kcal','p','c','f'].map(k=>total(k,d)),get(d).logs.reduce((n,x)=>n+x.min,0)])
  let prompt='Respond in JSON only. General wellness only. Avoid diagnosis, restriction, shame and compensatory exercise. Respect recovery. '+(kind==='coach'?coachRules+' Today '+today()+' Selected date '+day+(previous?' Prior proposal '+JSON.stringify(previous):'')+calculationContext():tasks[kind][2])+(kind==='meal'?'':' Goals '+JSON.stringify(db.goals)+(kind==='coach'&&!$('#readLogs').checked?'':' Journal [date,kcal,protein,carbs,fat,exercise minutes] '+JSON.stringify(journal)))+' Request: '+val('request')
- pending={kind,day,provider,message};requestCredentials.set(pending,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:keyRing.request(),model:db.model})
+ pending={id:crypto.randomUUID(),kind,day,provider,message,rawStream:'',streamText:''};requestCredentials.set(pending,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:keyRing.request(),model:db.model})
  const request=pending,image=photo
  if(kind==='coach')Object.assign(request,startRead(prompt))
  selectedImage=null
@@ -421,13 +421,68 @@ function aiError(s){
  if(show)sheet(provider,`<p>${esc(s)}</p>`+
   btn(provider==='Gemini'?'Gemini settings':'NVIDIA NIM settings','openProviderSettings('+JSON.stringify(provider)+')','soft'))
 }
+function aiStreamChunk(event){
+ try{
+  const {id,value}=JSON.parse(event)
+  if(!pending||pending.id!==id||pending.discard||typeof value!=='string')return
+  pending.rawStream+=value
+  pending.streamText=partialJsonText(pending.rawStream)
+  updateCoachProgress(pending)
+ }catch{}
+}
+function aiStreamDone(event){
+ try{
+  const {id,value}=JSON.parse(event)
+  if(!pending||pending.id!==id)return
+  if(pending.discard){const chat=pending.chat;pending=null;if(chat)refreshCoachChat();return}
+  if(typeof value!=='string')return
+  aiResult(value)
+ }catch{if(pending)aiError('Could not read the streaming reply. Try again.')}
+}
+function aiStreamFailure(event){
+ try{
+  const {id,value}=JSON.parse(event)
+  if(pending?.id===id){
+   if(pending.discard){const chat=pending.chat;pending=null;if(chat)refreshCoachChat()}
+   else aiError(value||'The reply could not be streamed.')
+  }
+ }catch{}
+}
+function partialJsonText(source){
+ const match=/^\s*(?:```(?:json)?\s*)?\{\s*"text"\s*:\s*"/i.exec(source.replace(/<think>[\s\S]*?<\/think>/gi,''))
+ if(!match)return ''
+ let text=''
+ for(let i=match.index+match[0].length;i<source.length;i++){
+  const char=source[i]
+  if(char==='"')break
+  if(char!=='\\'){text+=char;continue}
+  if(++i>=source.length)break
+  const escaped=source[i]
+  if(escaped==='n')text+='\n'
+  else if(escaped==='r')text+='\r'
+  else if(escaped==='t')text+='\t'
+  else if(escaped==='b')text+='\b'
+  else if(escaped==='f')text+='\f'
+  else if(escaped==='"'||escaped==='\\'||escaped==='/')text+=escaped
+  else if(escaped==='u'){
+   const hex=source.slice(i+1,i+5)
+   if(hex.length!==4||!/^[\da-f]{4}$/i.test(hex))break
+   text+=String.fromCharCode(parseInt(hex,16))
+   i+=4
+  }
+ }
+ return text
+}
 function aiResult(s){
  if(!pending||pending.discard){const chat=pending?.chat;pending=null;if(chat)refreshCoachChat();return}
  let kind=pending.kind
  try{
  const response=pending.provider==='NVIDIA NIM'?s.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i,'$1'):s
  let data=JSON.parse(response)
- if(kind==='coach'&&Array.isArray(data.read)&&data.read.length&&pending.round<3)return readPanels(pending,data.read)
+ if(kind==='coach'&&Array.isArray(data.read)&&data.read.length){
+  if(pending.round<3)return readPanels(pending,data.read)
+  return aiError('Coach did not finish after checking your records. Try a shorter request.')
+ }
  if(kind==='coach')data=coachNutritionReply(pending,data)
  if(pending.chat)return captureChatReply(pending,data)
  day=pending.day;render()

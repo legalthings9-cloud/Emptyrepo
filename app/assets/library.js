@@ -16,6 +16,7 @@ const yogaMoves=[
 ]
 for(const [name,mainGroup,other,guide] of yogaMoves)
  movementDB.push([name,[mainGroup],[other],'body only',['Boat','Warrior','Triangle','Locust','Downward'].some(x=>name.startsWith(x))?'intermediate':'beginner','yoga',guide.split(/(?<=\.) /)])
+appendMachineExercises()
 const dishArtGroups=[
  [10,'Sweets',/kheer|halwa|barfi|burfi|ladd?oo|laddu|cake|jamun|jalebi|pudding|custard|kulfi|sweet |payas|chikki|rasgull|shrikhand|mishti|toffee|ice cream|sandesh|chocolate|biscuit|candy|pastry|rasmalai|tart|cookie|mithai|sugar|mousse|fudge|modak|mysore pak/],
  [11,'Drinks',/\btea\b|chai\b|coffee|juice|lassi|drink|milk shake|smoothie|sharbat|sherbet|beverage|lemonade|buttermilk|shake|cooler|jaljeera|shikanji|chaas|sol kadhi|squash/],

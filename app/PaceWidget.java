@@ -158,7 +158,9 @@ public class PaceWidget extends AppWidgetProvider {
             case "lime": background = R.drawable.widgetlime; text = 0xff151821; accent = 0xff283a12; break;
             case "dark": background = R.drawable.widgetdark; break;
         }
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.pacewidget);
+        String design = config.optString("layout");
+        int layout = "split".equals(design) ? R.layout.pacewidgetsplit : "center".equals(design) ? R.layout.pacewidgetcenter : R.layout.pacewidget;
+        RemoteViews views = new RemoteViews(context.getPackageName(), layout);
         views.setImageViewResource(R.id.widgetbg, background);
         views.setTextColor(R.id.widgettitle, accent);
         views.setTextColor(R.id.widgetmain, text);

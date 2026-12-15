@@ -56,7 +56,7 @@ const smartSearch=(()=>{
  }
  function score(x,q,words,t,sorted,joined){
   if(x.plain===q)return 0
-  const aliases=db.nicknames?.[t]?.[x.name]
+  const aliases=[...(db.nicknames?.[t]?.[x.name]||[]),...(t==='move'?machineAliases[x.name]||[]:[])]
   if(Array.isArray(aliases)&&aliases.some(a=>normalize(a)===q))return 1
   if(t==='dish'&&Object.hasOwn(stapleAliases,x.name)&&stapleAliases[x.name].includes(q))return 1.5
   if(x.joined===joined)return 2

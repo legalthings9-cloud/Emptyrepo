@@ -509,7 +509,7 @@ with sync_playwright() as p:
  a.wait_for_timeout(300)
  assert js("db.librarySaved.dish.length>0")
  js("go(2);openLibrary('move')")
- assert js("movementDB.length===901 && movementDB.every(x=>x[6].length&&x[1].some(m=>anatomicalParts.some(y=>y[1]===regionFor(m))))")
+ assert js("movementDB.length>901 && movementDB.every(x=>x[6].length&&x[1].some(m=>anatomicalParts.some(y=>y[1]===regionFor(m))))")
  a.fill('#libSearch','Pushups')
  js("moveDetail(movementDB.findIndex(x=>x[0]==='Pushups'))")
  assert a.locator('.bodyMap use[fill="#2346ee"]').count()>0
@@ -879,7 +879,7 @@ with sync_playwright() as p:
  print('Focus widget, timed snapshot, coach consent, settings review and active-session protection passed')
  # Dedicated chat, photos, live catalog lookup, and reviewed writes
  js("""closeSheet();pending=null;db.aiProvider='Gemini';sessionKey='test-gemini';window.chatCalls=[];
- window.Phone={ask:(key,model,prompt,image,schema)=>chatCalls.push({key,prompt,image,schema})};day=today();go(8)""")
+ window.Phone={askStream:(id,key,model,prompt,image,schema)=>{window.streamingId=id;chatCalls.push({key,prompt,image,schema})}};day=today();go(8)""")
  assert a.locator('nav .on').text_content().strip()=='Coach'
  assert a.get_by_label('Message to Pace Coach').is_visible()
  a.fill('#chatText','Log a dosa, add pushups to my plan, and add a maths task')
@@ -894,6 +894,9 @@ with sync_playwright() as p:
  assert 'Do not create a food library record' in js('chatCalls[0].prompt')
  assert a.locator('.coachStage').inner_text()=='Thinking…'
  assert a.locator('.coachDots i').count()==3
+ js("aiStreamChunk(JSON.stringify({id:streamingId,value:'{\\\"text\\\":\\\"I am typing'}))")
+ assert a.locator('#coachProgress .coachLiveText').inner_text()=='I am typing'
+ assert js("partialJsonText('{\\\"text\\\":\\\"Line one\\\\nLine two\\\"}')==='Line one\\nLine two'")
  js("""aiResult(JSON.stringify({text:'Looking up the catalog',read:[{panel:'foodSearch',query:'masala dosa'},{panel:'exerciseSearch',query:'push ups'}]}))""")
  a.wait_for_function("chatCalls.length===2")
  assert js("chatCalls[1].prompt.includes('serving')&&chatCalls[1].prompt.includes('Pushups')")
@@ -902,10 +905,10 @@ with sync_playwright() as p:
  js("""window.foodId=smartSearch.rank(dishIndex,'masala dosa','dish',r=>dishes[r.i][1])[0].id;
  window.baselineFoods=D().food.length;window.baselineTasks=listFor('tasks').length;window.baselineWater=D().water;
  delete D().timer;delete D().status;delete D().plan;
- aiResult(JSON.stringify({text:'I found both items.',actions:[
+ aiStreamDone(JSON.stringify({id:streamingId,value:JSON.stringify({text:'I found both items.',actions:[
   {kind:'food',foodId,grams:150,meal:'Lunch'}, {kind:'planExercise',exercise:'Pushups'},
   {kind:'task',title:'Maths exercises',minutes:45},{kind:'water',ml:250},
-  {kind:'set',exercise:'Pushups',kg:0,reps:10},{kind:'goal',metric:'water',target:2300},{kind:'habit',title:'Read 10 pages'}]}))""")
+  {kind:'set',exercise:'Pushups',kg:0,reps:10},{kind:'goal',metric:'water',target:2300},{kind:'habit',title:'Read 10 pages'}]})}))""")
  assert js("D().food.length===baselineFoods && listFor('tasks').length===baselineTasks && !D().plan")
  assert not a.locator('#coachProgress').count()
  a.locator('.coachActivity summary').last.click()
@@ -1221,5 +1224,38 @@ with sync_playwright() as p:
  assert js('day===today()')
  assert not errors,errors
  print('Inline workout sets, per-exercise completion, pause, reload and finish passed')
+ # Synthetic mixed Coach requests must reach the model and keep streaming after macros.
+ js("""go(8); db.aiProvider='NVIDIA NIM'; nvidiaKey='nvapi-synthetic';
+ window.coachRequests=[]; window.Phone={askNvidiaStream:(id,key,prompt)=>coachRequests.push({id,prompt})};
+ const d=shift(today(),-1); db.days[d]={food:[{name:'Synthetic dal',meal:'Lunch',kcal:260,p:13,c:32,f:8}],logs:[{name:'Walk',min:20}],water:0};
+ render()""")
+ for question in [
+  "I am 16. Review yesterday's diet and macros, steps and other activity. How can I lose fat without losing muscle?",
+  "I have an Indian diet. How can my carbs be less? Can I eat egg whites?"
+ ]:
+  a.fill('#chatText',question)
+  click('Send')
+  assert js('!!pending && coachRequests.at(-1).id===pending.id')
+  if 'yesterday' in question:
+   assert js("""pending.results.find(r=>r.panel==='health').value[0].steps===null &&
+   pending.results.find(r=>r.panel==='training').value[0].logs[0].name==='Walk' &&
+   pending.results.find(r=>r.panel==='food').value[0].totals.p===13 &&
+   coachRequests.at(-1).prompt.includes('I am 16')""")
+  js("""aiStreamChunk(JSON.stringify({id:pending.id,value:'{"text":"Logged protein was 13 g.'}))""")
+  assert a.locator('.coachLiveText').inner_text()=='Logged protein was 13 g.'
+  js("""aiStreamChunk(JSON.stringify({id:pending.id,value:' Steps were not recorded. Your walk lasted 20 minutes. Egg whites can be part of a balanced meal. Fuel growth with regular meals."}'}))""")
+  assert 'Fuel growth' in a.locator('.coachLiveText').inner_text()
+  js("aiStreamDone(JSON.stringify({id:pending.id,value:pending.rawStream}))")
+  assert 'Fuel growth' in a.locator('.coachBubble').last.inner_text()
+ assert js("diaryQuestion('Show my food diary for yesterday').text.includes('Synthetic dal')")
+ for layout in ['split','center']:
+  assert js(f"""widgetPreview(validateWidget({{title:'Custom',primary:'water',secondary:'steps',theme:'dark',layout:'{layout}'}})).includes('widget-layout-{layout}')""")
+ js("closeSheet();go(2);custom()")
+ a.fill('#workoutSearch','pendulum squat')
+ a.get_by_label('Plate-loaded pendulum squat').check()
+ assert js("""customWorkout.moves.includes('Plate-loaded pendulum squat') &&
+ catalogResults('exerciseSearch','pendulum squat').some(x=>x.exercise==='Plate-loaded pendulum squat')""")
+ assert not errors,errors
+ print('Mixed nutrition requests, missing steps, streamed completion and widget layout previews passed')
  a.unroute_all(behavior='wait')
  b.close()

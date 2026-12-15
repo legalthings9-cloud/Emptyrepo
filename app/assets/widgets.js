@@ -6,12 +6,13 @@ const widgetPresets=[
  {title:'Study Focus',primary:'focus',secondary:'focusTimer',theme:'dark'}
 ]
 const widgetMetrics=['calories','steps','water','workout','focus','focusTimer']
+const widgetLayouts=['stack','split','center']
 const widgetThemes=['blue','lime','dark']
 function validateWidget(config){
  if(!config||typeof config.title!=='string'||!config.title.trim()||config.title.length>24||
   !widgetMetrics.includes(config.primary)||![...widgetMetrics,'none'].includes(config.secondary)||
-  !widgetThemes.includes(config.theme)||config.primary===config.secondary)throw Error('Invalid widget')
- return {title:config.title.trim(),primary:config.primary,secondary:config.secondary,theme:config.theme}
+  !widgetThemes.includes(config.theme)||(config.layout!=null&&!widgetLayouts.includes(config.layout))||config.primary===config.secondary)throw Error('Invalid widget')
+ return {title:config.title.trim(),primary:config.primary,secondary:config.secondary,theme:config.theme,...(config.layout?{layout:config.layout}:{})}
 }
 function widgetLine(metric){
  const d=today()
@@ -29,8 +30,8 @@ function widgetLine(metric){
  }
 }
 function widgetPreview(w){
- return `<div class="widgetpreview ${w.theme}"><div class="tag">Pace / ${esc(w.title)}</div>
- <b>${esc(widgetLine(w.primary))}</b><small>${esc(widgetLine(w.secondary))}</small></div>`
+ return `<div class="widgetpreview ${w.theme} widget-layout-${w.layout||'stack'}"><div class="tag">Pace / ${esc(w.title)}</div>
+ <div class="widgetMetrics"><b>${esc(widgetLine(w.primary))}</b><small>${esc(widgetLine(w.secondary))}</small></div></div>`
 }
 function focusClock(end){
  return new Date(end).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})

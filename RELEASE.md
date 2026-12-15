@@ -1,6 +1,9 @@
-# Pace Fitness 4.4 Standard
+# Pace Fitness 4.5 Standard
 
-- Coach searches Pace’s food and exercise libraries before suggesting food or workout entries.
-- It reuses exact matching library names and IDs. It only proposes a new exercise when explicitly requested and no equivalent exercise exists.
+- Coach streams reply text from Gemini and NVIDIA NIM and keeps proposed changes available for review after the full reply.
+- Mixed diary and nutrition questions go to Coach with available records and missing step counts marked explicitly.
+- Focus timed passes retain their deadlines when switching apps, and the overlay can recover after its renderer exits.
+- Coach can design stacked, split, and centered Android widgets with preview and confirmation.
+- The exercise library includes more machine movements and aliases. See MACHINE-COVERAGE.md for sources and gaps.
 
-Install over Pace 4.3 Standard to keep your journal.
+Install over Pace 4.4 Standard to keep your journal.

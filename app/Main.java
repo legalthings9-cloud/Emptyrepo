@@ -369,6 +369,125 @@ public class Main extends Activity {
     }
    });
   }
+  private void emitStream(String fn,String id,String value){
+   try{emit(fn,new JSONObject().put("id",id).put("value",value).toString());}
+   catch(JSONException ignored){}
+  }
+  private void readNvidiaStream(HttpsURLConnection connection,String id,StringBuilder content)throws IOException,JSONException{
+   try(BufferedReader in=new BufferedReader(new InputStreamReader(connection.getInputStream(),"UTF-8"))){
+    for(String line;(line=in.readLine())!=null;){
+     if(!line.startsWith("data:"))continue;
+     String data=line.substring(5).trim();
+     if("[DONE]".equals(data))break;
+     if(data.isEmpty())continue;
+     JSONObject packet=new JSONObject(data);
+     JSONArray choices=packet.optJSONArray("choices");
+     if(choices==null||choices.length()==0)continue;
+     JSONObject choice=choices.getJSONObject(0);
+     if("length".equals(choice.optString("finish_reason")))throw new IOException("Incomplete reply");
+     JSONObject delta=choice.optJSONObject("delta");
+     if(delta==null)continue;
+     String part=delta.isNull("content")?"":delta.optString("content","");
+     if(part.isEmpty())continue;
+     content.append(part);
+     emitStream("aiStreamChunk",id,part);
+    }
+   }
+  }
+  @JavascriptInterface public void askNvidiaStream(String id,String key,String prompt,String photo,boolean weeklyPlan,boolean coach){
+   worker.execute(()->{
+    HttpsURLConnection connection=null;
+    try{
+     JSONArray parts=new JSONArray().put(new JSONObject().put("type","text").put("text",prompt));
+     if(!photo.isEmpty()){
+      JSONArray images=photo.startsWith("[")?new JSONArray(photo):new JSONArray().put(photo);
+      for(int i=0;i<Math.min(3,images.length());i++){
+       JSONObject image=new JSONObject().put("url","data:image/jpeg;base64,"+images.getString(i));
+       parts.put(new JSONObject().put("type","image_url").put("image_url",image));
+      }
+     }
+     JSONObject message=new JSONObject().put("role","user").put("content",photo.isEmpty()?prompt:parts);
+     JSONObject body=new JSONObject().put("model",NvidiaCoachPolicy.MODEL)
+      .put("messages",new JSONArray().put(message)).put("temperature",0.1).put("stream",true);
+     int status;
+     boolean thinking=coach,includeSetting=true;
+     for(;;){
+      if(includeSetting)body.put("chat_template_kwargs",new JSONObject().put("enable_thinking",thinking));
+      else body.remove("chat_template_kwargs");
+      body.put("max_tokens",NvidiaCoachPolicy.maxTokens(thinking,weeklyPlan));
+      connection=openNvidia(key,body);
+      status=connection.getResponseCode();
+      if(!thinking||(status!=400&&status!=422))break;
+      NvidiaCoachPolicy.Retry retry=NvidiaCoachPolicy.retryWithoutThinking(thinking,status,nvidiaErrorText(connection));
+      if(retry==NvidiaCoachPolicy.Retry.NONE)break;
+      includeSetting=retry!=NvidiaCoachPolicy.Retry.OMIT_SETTING;
+      connection.disconnect();
+      thinking=false;
+     }
+     if(status!=200){emitStream("aiStreamFailure",id,"NVIDIA NIM returned "+status+". Check your key, model access, credits or request limit.");return;}
+     StringBuilder content=new StringBuilder();
+     readNvidiaStream(connection,id,content);
+     String visible=NvidiaCoachPolicy.visibleContent(content.toString());
+     if(visible.isEmpty())emitStream("aiStreamFailure",id,"NVIDIA returned an empty reply. Try again.");
+     else emitStream("aiStreamDone",id,visible);
+    }catch(Exception e){emitStream("aiStreamFailure",id,"No usable NVIDIA NIM reply. Check your connection and try again.");}
+    finally{if(connection!=null)connection.disconnect();}
+   });
+  }
+  @JavascriptInterface public void askStream(String id,String key,String model,String prompt,String photo,String schema){
+   worker.execute(()->{
+    HttpsURLConnection connection=null;
+    try{
+     if(!model.matches("[a-zA-Z0-9.-]+"))throw new IOException();
+     URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/"+model+":streamGenerateContent?alt=sse");
+     connection=(HttpsURLConnection)url.openConnection();
+     connection.setInstanceFollowRedirects(false);connection.setConnectTimeout(15000);connection.setReadTimeout(60000);
+     connection.setRequestProperty("x-goog-api-key",key);connection.setRequestProperty("Content-Type","application/json");connection.setDoOutput(true);
+     JSONArray parts=new JSONArray().put(new JSONObject().put("text",prompt));
+     if(!photo.isEmpty()){
+      JSONArray images=photo.startsWith("[")?new JSONArray(photo):new JSONArray().put(photo);
+      for(int i=0;i<Math.min(3,images.length());i++)
+       parts.put(new JSONObject().put("inline_data",new JSONObject().put("mime_type","image/jpeg").put("data",images.getString(i))));
+     }
+     JSONObject generation=new JSONObject().put("responseMimeType","application/json");
+     if(!schema.isEmpty())generation.put("responseSchema",new JSONObject(schema));
+     JSONObject body=new JSONObject().put("contents",new JSONArray().put(new JSONObject().put("parts",parts)))
+      .put("generationConfig",generation);
+     try(OutputStream out=connection.getOutputStream()){out.write(body.toString().getBytes("UTF-8"));}
+     int status=connection.getResponseCode();
+     if(status!=200){
+      String message=status==404?"Gemini could not find "+model+" for this key. Check available models in Settings.":"Google returned "+status+". Check your key, quota and model.";
+      emitStream("aiStreamFailure",id,message);return;
+     }
+     StringBuilder response=new StringBuilder();
+     try(BufferedReader in=new BufferedReader(new InputStreamReader(connection.getInputStream(),"UTF-8"))){
+      for(String line;(line=in.readLine())!=null;){
+       if(!line.startsWith("data:"))continue;
+       String data=line.substring(5).trim();
+       if("[DONE]".equals(data))break;
+     if(data.isEmpty())continue;
+       JSONArray candidates=new JSONObject(data).optJSONArray("candidates");
+       if(candidates==null||candidates.length()==0)continue;
+       JSONObject candidate=candidates.getJSONObject(0);
+       String finish=candidate.optString("finishReason","");
+       if(!finish.isEmpty()&&!"STOP".equals(finish))throw new IOException("Incomplete reply");
+       JSONObject content=candidate.optJSONObject("content");
+       JSONArray output=content==null?null:content.optJSONArray("parts");
+       if(output==null)continue;
+       for(int i=0;i<output.length();i++){
+        JSONObject part=output.getJSONObject(i);
+        if(part.optBoolean("thought"))continue;
+        String delta=part.optString("text","");
+        if(!delta.isEmpty()){response.append(delta);emitStream("aiStreamChunk",id,delta);}
+       }
+      }
+     }
+     if(response.toString().trim().isEmpty())emitStream("aiStreamFailure",id,"Google returned an empty reply. Try again.");
+     else emitStream("aiStreamDone",id,response.toString());
+    }catch(Exception e){emitStream("aiStreamFailure",id,"No usable reply. Check connection and model, then try again.");}
+    finally{if(connection!=null)connection.disconnect();}
+   });
+  }
   @JavascriptInterface public void askNvidia(String key,String prompt,String photo,boolean weeklyPlan,boolean coach){
    worker.execute(()->{
     HttpsURLConnection connection=null;

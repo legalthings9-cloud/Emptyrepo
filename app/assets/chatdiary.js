@@ -18,6 +18,9 @@ function diaryQuestion(message){
  const q=message.toLowerCase().replace(/[’']/g,'').trim()
  if(!q||/\b(log|record|add|delete|remove|change|replace|edit|update|suggest|recommend|should|plan)\b/.test(q)||
   /\b(week|month|year|average|compare|between|ago|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(q))return null
+ // Route advice and mixed requests to Coach instead of ending with a diary card.
+ if(/\b(how (?:can|should|do) (?:i|my)|can i (?:eat|drink|reduce)|lose|losing|cutting|deficit|review)\b/.test(q)||
+  (/\b(steps|activity|training|workout)\b/.test(q)&&/\b(diet|food|meals|macros|carbs|protein)\b/.test(q)))return null
  const explicit=q.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]
  const previous=coachMessages().slice().reverse().find(item=>item.localPanel)
  const followup=/^(and|what about)\b/.test(q)
@@ -68,7 +71,7 @@ function primeCoachDiary(request,message){
  const explicit=q.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]
  const d=explicit||(/\byesterday\b/.test(q)?shift(today(),-1):/\btoday\b/.test(q)?today():request.day)
  if(key(date(d))!==d || d>today())return
- if(request.access.includes('food')&&/\b(ate|eaten|food|meal|breakfast|lunch|dinner|snacks?|calories|macros|protein|carbs|hydration|water)\b/.test(q)){
+ if(request.access.includes('food')&&/\b(ate|eaten|diet|food|meal|breakfast|lunch|dinner|snacks?|calories|macros|protein|carbs|hydration|water)\b/.test(q)){
   const record=readDay('food',d,request)
   // The usual lookup remains available for longer logs.
   if(JSON.stringify(record).length<=10000){
@@ -76,11 +79,18 @@ function primeCoachDiary(request,message){
    request.sources.push('Food diary · '+nice(d))
   }
  }
- if(request.access.includes('training')&&/\b(exercise|workout|training|sets|reps)\b/.test(q)){
+ if(request.access.includes('training')&&/\b(exercise|workout|training|sets|reps|activity)\b/.test(q)){
   const record=readDay('training',d,request)
   if(JSON.stringify(record).length<=10000){
    request.results.push({panel:'training',value:[record]})
    request.sources.push('Training · '+nice(d))
   }
  }
+ if(request.access.includes('health')&&/\b(steps|activity)\b/.test(q)){
+  const entry=get(d)
+  request.results.push({panel:'health',value:[{date:d,steps:loggedCoachSteps(entry),activeMinutes:entry.health?.minutes??null,distanceKm:entry.health?.km??null}]})
+  request.sources.push('Activity · '+nice(d))
+ }
 }
+
+function loggedCoachSteps(entry){return entry.override??entry.health?.steps??entry.steps??null}

@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
 cp -R app "$work/"
 cd "$work/app"
 suffix=""
@@ -15,4 +16,5 @@ fi
 sed -i 's/fit\.pace\.daily/fit.pace.study/g;s/android:label="Pace"/android:label="Pace Fitness"/' AndroidManifest.xml *.java
 sed -i 's|fit/pace/daily|fit/pace/study|g' build.sh
 bash build.sh
-cp ../Pace.apk "$OLDPWD/Pace-Fitness-4.4${suffix}.apk"
+if [ "${PACE_UNSIGNED:-0}" = 1 ]; then suffix="$suffix-unsigned"; fi
+cp ../Pace.apk "$OLDPWD/Pace-Fitness-4.5${suffix}.apk"

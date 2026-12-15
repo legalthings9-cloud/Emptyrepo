@@ -49,7 +49,8 @@ function coachProgress(request){
  return '<div class="coachProgress" id="coachProgress"><div class="coachProgressStatus" role="status">'+
   '<span class="coachDots" aria-hidden="true"><i></i><i></i><i></i></span>'+
   '<span class="coachStage">'+esc(label)+'</span></div><div class="coachProgressSteps">'+
-  coachActivityList((request.results||[]).map(result=>result.panel))+'</div></div>'
+  coachActivityList((request.results||[]).map(result=>result.panel))+'</div><div class="coachLiveText" aria-live="polite">'+
+  esc(request.streamText||'')+'</div></div>'
 }
 function updateCoachProgress(request){
  if(request!==pending||request.discard)return
@@ -57,9 +58,15 @@ function updateCoachProgress(request){
  if(!current)return
  const next=document.createElement('template')
  next.innerHTML=coachProgress(request)
- for(const selector of ['.coachStage','.coachProgressSteps']){
+ for(const selector of ['.coachStage','.coachProgressSteps','.coachLiveText']){
   const target=current.querySelector(selector),html=next.content.querySelector(selector).innerHTML
-  if(target.innerHTML!==html)target.innerHTML=html
+  if(selector==='.coachLiveText'){
+   const value=next.content.querySelector(selector).textContent
+   if(target.textContent!==value){
+    target.textContent=value
+    target.scrollTop=target.scrollHeight
+   }
+  }else if(target.innerHTML!==html)target.innerHTML=html
  }
  if(request.chat)activateCoachChat()
 }
@@ -144,7 +151,7 @@ function sendCoachChat(){
   refreshCoachChat()
   return
  }
- if(!providerHasKey()||!window.Phone||(provider==='NVIDIA NIM'?!Phone.askNvidia:!Phone.ask)){
+ if(!providerHasKey()||!window.Phone||(provider==='NVIDIA NIM'?!(Phone.askNvidiaStream||Phone.askNvidia):!(Phone.askStream||Phone.ask))){
   return openProviderSettings(provider)
  }
  const recent=coachMessages().filter(msg=>!msg.localOnly).slice(-8)
@@ -155,7 +162,7 @@ function sendCoachChat(){
  const prompt=coachRules+' Today '+today()+'. Selected date '+day+
   '. Treat earlier conversation as context. Make proposals only for the latest request. Earlier proposals with applied=true were already saved. If the user wants to change a saved entry, explain how to open it unless you can safely propose a supported change.\n'+
   JSON.stringify({recentConversation:context,latestRequest:message||'Describe this photo and offer help.'})
- const request={kind:'coach',chat:true,day,provider,message,...startRead(prompt,false)}
+ const request={id:crypto.randomUUID(),kind:'coach',chat:true,day,provider,message,rawStream:'',streamText:'',...startRead(prompt,false)}
  primeCoachDiary(request,message)
  if(photo)request.images=[{id:'chat-photo',data:photo}]
  requestCredentials.set(request,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:sessionKey,model:db.model})

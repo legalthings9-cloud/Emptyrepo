@@ -137,8 +137,13 @@ function nvidiaValidKey(key){return /^nvapi-[A-Za-z0-9_-]+$/.test(key)}
 function sendProviderRequest(request,prompt,images,schema=''){
  const auth=requestCredentials.get(request)
  if(!auth)return aiError('Select an AI provider and enter its API key.')
+ request.rawStream=''
+ request.streamText=''
+ updateCoachProgress(request)
  if(auth.provider==='NVIDIA NIM'){
   const format=schema?'\nReturn one JSON object using this schema: '+schema:''
-  Phone.askNvidia(auth.key,prompt+format,images,request.kind==='plan',request.kind==='coach')
- }else Phone.ask(auth.key,auth.model,prompt,images,schema)
+  if(Phone.askNvidiaStream)Phone.askNvidiaStream(request.id,auth.key,prompt+format,images,request.kind==='plan',request.kind==='coach')
+  else Phone.askNvidia(auth.key,prompt+format,images,request.kind==='plan',request.kind==='coach')
+ }else if(Phone.askStream)Phone.askStream(request.id,auth.key,auth.model,prompt,images,schema)
+ else Phone.ask(auth.key,auth.model,prompt,images,schema)
 }
