@@ -1,5 +1,6 @@
-# Pace Fitness 4.6.1 Standard
+# Pace Fitness 4.6.2 Standard
 
+- Redesigned Coach conversation and composer, with System, Light, and Dark appearance settings.
 - Coach advice, mixed questions and follow-ups reach the selected provider. Diary links can accompany the streamed reply.
 - Food details keep the library ready to restore its scroll and focus on Back.
 - Coach streams reply text from Gemini and NVIDIA NIM and keeps proposed changes available for review after the full reply.
