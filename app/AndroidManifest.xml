@@ -15,7 +15,7 @@
 <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
 <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent>
 </queries>
-<application android:label="Pace" android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<application android:label="Pace" android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/icon" android:theme="@style/PaceTheme">
 <provider android:name=".MealPhotoProvider" android:authorities="fit.pace.daily.mealphotos" android:exported="false" android:grantUriPermissions="true"/>
 <service android:name=".AppGuard" android:exported="false" android:foregroundServiceType="specialUse">
 <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled focus reminders over selected distracting apps, using local usage events"/>

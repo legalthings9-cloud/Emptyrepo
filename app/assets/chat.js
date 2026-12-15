@@ -9,7 +9,7 @@ function addCoachMessage(message){
 function coachChatPage(){
  const messages=coachMessages(),busy=!!pending
  return '<section class="chatBox card"><div class="between chatHeader"><span><b>Pace Coach</b><small>'+aiProvider()+'</small></span>'+
-  '<div class="row">'+link(nice(day),'calendar()')+link('New chat','clearCoachChat()')+'</div></div>'+
+  '<div class="row">'+link(nice(day),'calendar()')+link('History','coachHistorySheet()')+link('New chat','newCoachChat()')+'</div></div>'+
   '<div class="chatHistory" id="chatHistory" role="log" aria-label="Coach conversation">'+
   (messages.length?messages.map(chatBubble).join(''):'<div class="chatIntro"><span class="symbol">'+I('wand-sparkles')+'</span><h2>What can I help with?</h2><div class="stack">'+
    ['Find a high-protein lunch','Find a beginner dumbbell exercise','Help me plan a study session'].map(text=>btn(esc(text),'fillChat('+JSON.stringify(text)+')','soft')).join('')+'</div></div>')+
@@ -18,8 +18,9 @@ function coachChatPage(){
   coachRecordChoices.map(([id,label])=>toggle(id,label,coachRecordEnabled(id))).join('')+
   '</details><textarea id="chatText" maxlength="8000" aria-label="Message to Pace Coach" placeholder="Message Pace Coach…">'+esc(chatComposer.text)+'</textarea>'+
   (chatComposer.image?'<div class="row"><img class="chatPhoto" src="data:image/jpeg;base64,'+chatComposer.image+'" alt="Attached photo">'+link('Remove photo','removeChatPhoto()')+'</div>':'')+
-  '<div class="chatActions">'+btn(I('camera')+' Take photo', "$('#chatCamera').click()", 'soft')+
-  btn('Upload photo', "$('#chatUpload').click()", 'soft')+
+  '<div class="chatActions"><details class="chatAttach"><summary>'+I('camera')+' Attach photo</summary><div class="stack">'+
+  btn('Take photo',"pickCoachPhoto('chatCamera')",'soft')+
+  btn('Upload photo',"pickCoachPhoto('chatUpload')",'soft')+'</div></details>'+
   (busy?pending.chat&&!pending.discard?btn('Cancel','cancelCoachChat()','soft'):'':btn(I('send')+' Send','sendCoachChat()','primary'))+'</div>'+
   '<input hidden class="mealPhotoInput chatPhotoInput" id="chatCamera" type="file" accept="image/*" capture="environment">'+
   '<input hidden class="mealPhotoInput chatPhotoInput" id="chatUpload" type="file" accept="image/*">'+
@@ -49,26 +50,29 @@ function coachProgress(request){
  return '<div class="coachProgress" id="coachProgress"><div class="coachProgressStatus" role="status">'+
   '<span class="coachDots" aria-hidden="true"><i></i><i></i><i></i></span>'+
   '<span class="coachStage">'+esc(label)+'</span></div><div class="coachProgressSteps">'+
-  coachActivityList((request.results||[]).map(result=>result.panel))+'</div><div class="coachLiveText" aria-live="polite">'+
+  coachActivityList((request.results||[]).map(result=>result.panel))+'</div><div class="coachLiveText" aria-live="off">'+
   esc(request.streamText||'')+'</div></div>'
 }
-function updateCoachProgress(request){
+function updateCoachProgress(request,textOnly=false){
  if(request!==pending||request.discard)return
  const current=$(request.chat?'#chatHistory #coachProgress':'dialog #coachProgress')
  if(!current)return
- const next=document.createElement('template')
- next.innerHTML=coachProgress(request)
- for(const selector of ['.coachStage','.coachProgressSteps','.coachLiveText']){
-  const target=current.querySelector(selector),html=next.content.querySelector(selector).innerHTML
-  if(selector==='.coachLiveText'){
-   const value=next.content.querySelector(selector).textContent
-   if(target.textContent!==value){
-    target.textContent=value
-    target.scrollTop=target.scrollHeight
-   }
-  }else if(target.innerHTML!==html)target.innerHTML=html
+ const follow=coachScrollPosition()===null
+ const live=current.querySelector('.coachLiveText')
+ if(live.textContent!==(request.streamText||'')){
+  const atEnd=live.scrollHeight-live.scrollTop-live.clientHeight<24
+  live.textContent=request.streamText||''
+  if(atEnd)live.scrollTop=live.scrollHeight
  }
- if(request.chat)activateCoachChat()
+ if(!textOnly){
+  const next=document.createElement('template')
+  next.innerHTML=coachProgress(request)
+  for(const selector of ['.coachStage','.coachProgressSteps']){
+   const target=current.querySelector(selector),html=next.content.querySelector(selector).innerHTML
+   if(target.innerHTML!==html)target.innerHTML=html
+  }
+ }
+ if(request.chat&&follow)activateCoachChat()
 }
 function chatBubble(message,index){
  const reply=message.role==='coach'
@@ -82,10 +86,48 @@ function chatBubble(message,index){
   (message.applied?'<small>Changes saved</small>':review?btn('Review proposal','openChatProposal('+index+')','soft'):'')+
   (message.sources?.length?'<details><summary>Records used</summary><small>'+esc(message.sources.join(' · '))+'</small></details>':'')+'</article>'
 }
-function activateCoachChat(){
- if(page!==8)return
+function coachScrollPosition(){
  const history=$('#chatHistory')
- if(history)history.scrollTop=history.scrollHeight
+ return history&&history.scrollHeight-history.scrollTop-history.clientHeight>32?history.scrollTop:null
+}
+function activateCoachChat(position=null){
+ const history=$('#chatHistory')
+ if(history)history.scrollTop=position??history.scrollHeight
+}
+function pickCoachPhoto(id){
+ $('.chatAttach').open=false
+ $('#'+id).click()
+}
+function archiveCoachChat(){
+ if(!coachMessages().length)return
+ ;(db.coachChatHistory??=[]).unshift({messages:coachMessages(),savedAt:Date.now()})
+}
+function newCoachChat(){
+ if(pending)return toast('Wait for the current request to finish')
+ archiveCoachChat()
+ resetCoachChat([])
+}
+function resetCoachChat(messages){
+ db.coachChat=messages
+ chatComposer.text=''
+ removeChatPhoto(false)
+ commit()
+ activateCoachChat()
+}
+function coachHistorySheet(){
+ if(pending)return toast('Wait for the current request to finish')
+ const rows=(db.coachChatHistory||[]).map(({messages,savedAt},index)=>
+  btn('<span class="fill">'+esc(messages.find(x=>x.role==='user')?.text?.slice(0,90)||'Photo conversation')+
+   '<br><small>'+esc(new Date(savedAt).toLocaleString())+'</small></span>'+I('chevron-right'),
+   'reopenCoachChat('+index+')','item full left')).join('')
+ sheet('Chat history',(rows||'<small>No previous chats yet.</small>')+
+  (coachMessages().length?btn('Clear current chat','clearCoachChat()','warn'):''))
+}
+function reopenCoachChat(index){
+ if(pending||!db.coachChatHistory?.[index])return
+ const [chat]=db.coachChatHistory.splice(index,1)
+ archiveCoachChat()
+ resetCoachChat(chat.messages)
 }
 function refreshCoachChat(){
  if(page!==8)return

@@ -2,7 +2,7 @@
 const paceMotion=(()=>{
  const preference=matchMedia('(prefers-reduced-motion: reduce)')
  const root=document.documentElement
- let previous=null,enabled=false,opening,closing
+ let previous=null,enabled=false,opening,closing,detail
  const ease='cubic-bezier(.18,.78,.22,1)'
  function refresh(){
   enabled=!preference.matches&&window.Phone?.motionEnabled?.()!==false&&!!Element.prototype.animate
@@ -79,7 +79,55 @@ const paceMotion=(()=>{
   anim.cancel()
   dlg.classList.remove('leaving')
  }
+ function captureCard(source){
+  if(!source?.isConnected)return null
+  return {box:source.getBoundingClientRect(),radius:getComputedStyle(source).borderRadius}
+ }
+ function morphFrames(source,target){
+  const box=target.getBoundingClientRect()
+  if(!source?.box.width||!source.box.height||!box.width||!box.height)return null
+  return [{transformOrigin:'0 0',transform:'translate('+(source.box.left-box.left)+'px,'+
+   (source.box.top-box.top)+'px) scale('+source.box.width/box.width+','+source.box.height/box.height+')',
+   borderRadius:source.radius},{transformOrigin:'0 0',transform:'none',borderRadius:getComputedStyle(target).borderRadius}]
+ }
+ function expandCard(source,target,back){
+  if(!source||!target)return
+  opening?.cancel()
+  const frames=morphFrames(source,target)
+  detail={source,target,back,animation:frames&&play(target,frames,210)}
+ }
+ function collapseCard(){
+  if(!detail)return false
+  const state=detail
+  state.animation?.cancel()
+  if(state.closing){
+   detail=null
+   state.back()
+   return true
+  }
+  const frames=morphFrames(state.source,state.target)
+  const animation=frames&&play(state.target,frames.reverse(),170)
+  if(!animation){
+   detail=null
+   state.back()
+   return true
+  }
+  state.closing=true
+  state.animation=animation
+  animation.onfinish=animation.oncancel=()=>{
+   if(detail!==state)return
+   detail=null
+   state.back()
+  }
+  return true
+ }
+ function cancelCard(){
+  const state=detail
+  detail=null
+  state?.animation?.cancel()
+ }
  function dismiss(){
+  if(collapseCard())return
   if(closing)return
   if(!enabled||document.hidden||!dlg.open||pending)return closeSheet()
   opening?.cancel()
@@ -117,5 +165,5 @@ const paceMotion=(()=>{
    play(bar,[{width:Math.max(0,from)+'%'},{width:to+'%'}],300)
   }
  }
- return {dismiss,cancelDismiss,renderPage,panel,checked,pop,rise,refresh}
+ return {captureCard,expandCard,collapseCard,cancelCard,dismiss,cancelDismiss,renderPage,panel,checked,pop,rise,refresh}
 })()

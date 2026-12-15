@@ -53,6 +53,7 @@ function scheduleRoutine(i){
  assign(routine(i))
 }
 function chooseWorkout(){
+ routineManagement=false
  sheet('Choose workout',`<small>For ${nice(day)}</small>`+
   btn(I('plus')+' Add custom workout','custom()','primary')+
   btn(I('wand-sparkles')+' Build with Coach',"coach('workout')",'soft')+
@@ -81,14 +82,14 @@ function plannedSession(){
    <small id="workoutTimerStatus">${timer.start?'Elapsed time':'Timer paused'}</small></div>
    ${btn(timer.start?'Pause timer':'Resume timer','pauseWorkoutTimer(this)','soft')}</div>
    <div class="trainPlanButtons">${btn('Finish workout','finishActiveWorkout()','primary')}
-   ${link('Workout options','trainingWorkoutDetails()')}</div>`
+   ${link('Workout options','trainingWorkoutDetails(this)')}</div>`
  }else if(done){
   controls=btn(I('check')+' View session',entry.workoutCompletion?'focusWorkoutSection("#workoutExercisesTitle")':'session()','primary')
  }else if(future){
-  controls=btn('View plan','trainingWorkoutDetails()','primary')
+  controls=btn('View plan','trainingWorkoutDetails(this)','primary')
  }else{
   controls=btn(I(workout.min?'play':'calendar-days')+(workout.min?' Start workout':' View rest day'),workout.min?'startWorkout()':'session()','primary')+
-   (workout.min?link(skipped?'Reschedule':'Workout details',skipped?'movePlan()':'trainingWorkoutDetails()'):'')
+   (workout.min?link(skipped?'Reschedule':'Workout details',skipped?'movePlan()':'trainingWorkoutDetails(this)'):'')
  }
  const card=`<section class="trainPlan ${timer?'trainActive':''}">
   <div class="trainPlanStatus">${I(done?'check':timer?'timer':'dumbbell')}${state}</div>
@@ -135,7 +136,8 @@ function workoutExerciseList(){
 function workoutExerciseCard(name,index,run,active,open){
  const complete=run.checked.includes(index)
  const sets=run.id?setsOn(day).filter(set=>set.workoutId===run.id&&set.moveIndex===index):[]
- const last=sets.at(-1)
+ const sameExercise=set=>set.name.toLowerCase()===name.toLowerCase()
+ const last=setsOn(day).findLast(sameExercise)||previousLift(name)?.sets.at(-1)
  const bodyId='workoutExerciseBody'+index
  const heading=`<span class="fill"><strong>${esc(name)}</strong><small class="workoutSetCount">${workoutSetCount(sets.length)}</small></span>`
  const canExpand=active||sets.length
@@ -215,14 +217,19 @@ function finishActiveWorkout(){
  if(remaining&&!confirm('Finish with '+remaining+(remaining===1?' exercise':' exercises')+' still unchecked? Logged sets will stay.'))return
  finish()
 }
-function trainingWorkoutDetails(){
+function trainingWorkoutDetails(trigger){
+ const source=paceMotion.captureCard(trigger?.closest('.trainPlan'))
  const entry=get(day),workout=plan(),future=day>today()
- sheet(esc(workout.name),'<small>'+nice(day)+'</small>'+
+ sheet('Workout details','<section class="trainPlan workoutDetailHero"><div class="trainPlanStatus">'+I('dumbbell')+esc(nice(day))+'</div><h2>'+esc(workout.name)+'</h2></section>'+
   '<ol class="workoutPreviewMoves">'+workout.moves.map(name=>'<li>'+esc(name)+'</li>').join('')+'</ol>'+
   moveGuides(workout)+
   (entry.timer?'':(!future&&workout.min?btn('Start workout','startWorkout()','primary'):'')+btn('Change workout','chooseWorkout()','soft'))+
   btn('Reschedule',entry.timer?"if(confirm('Reschedule this workout? Its timer and checkmarks will reset. Logged sets will stay.'))movePlan()":'movePlan()','soft')+
   (!future&&workout.min?btn('Skip session',"skipTrainingSession()",'warn'):''))
+ if(source)paceMotion.expandCard(source,$('.workoutDetailHero'),()=>{
+  closeSheet()
+  trigger.focus({preventScroll:true})
+ })
 }
 function skipTrainingSession(){
  const entry=D()
@@ -277,7 +284,8 @@ function train(){
  const tools=[['calendar-days','Workouts','chooseWorkout()'],['dumbbell','Exercise library','openLibrary("move")'],['chart-no-axes-column','Progress','trainingProgress()']]
  return trainingWeek()+`<div class="trainLayout">
   <div class="stack trainDay">
-   ${previousActiveWorkout()}
+   ${entry.timer?btn('Resume workout','focusWorkoutSection("#workoutExercisesTitle")','primary full'):previousActiveWorkout()}
+   ${btn('My routines','manageRoutines()','soft full')}
    ${showPlan?plannedSession():`<section class="card trainEmpty"><h2>No workout planned</h2>${btn(I('plus')+' Plan workout','chooseWorkout()','primary')}</section>`}
    ${workoutExerciseList()}
   </div>

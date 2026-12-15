@@ -12,7 +12,8 @@ function setCoachRecordAccess(id,on){
  if(summary)summary.textContent=coachAccessLabel()
 }
 function coachAccessLabel(){
- return 'Records to share · '+coachRecordChoices.filter(([id])=>coachRecordEnabled(id)).length+' of '+coachRecordChoices.length+' enabled'
+ const count=coachRecordChoices.filter(([id])=>coachRecordEnabled(id)).length
+ return count?'Records to share · '+count+' of '+coachRecordChoices.length+' enabled':'Records to share · None (0 of '+coachRecordChoices.length+')'
 }
 function diaryQuestion(message){
  const q=message.toLowerCase().replace(/[’']/g,'').trim()

@@ -122,7 +122,7 @@ function filterLibrary(append=false){
  $('#libList').innerHTML=(f?'':muscleDefs())+found.slice(0,library.limit).map(({i,id})=>{
   const x=f?dishes[i]:movementDB[i]
   const sub=f?fmt(x[2])+' kcal · '+x[3]+'g protein':titleCase(x[1].join(', '))+' · '+x[3]
-  const content=btn((f?dishArt(i):'<span class="muscleThumb">'+muscleArt(i,true)+'</span>')+'<span class="fill"><b>'+esc(x[f?1:0])+'</b><br><small>'+esc(sub)+'</small></span>'+I(favs.has(id)?'bookmark':'chevron-right'),'library.scroll=dlg.scrollTop;'+(f?'dishDetail':'moveDetail')+'('+i+')','item full left catalogItem')
+  const content=btn((f?dishArt(i):'<span class="muscleThumb">'+muscleArt(i,true)+'</span>')+'<span class="fill"><b>'+esc(x[f?1:0])+'</b><br><small>'+esc(sub)+'</small></span>'+I(favs.has(id)?'bookmark':'chevron-right'),'library.scroll=dlg.scrollTop;'+(f?'dishDetail('+i+',this)':'moveDetail('+i+')'),'item full left catalogItem')
   const detail=(f?'dishDetail':'moveDetail')+'('+i+')'
   const saveAction=[favs.has(id)?'Unsave':'Save','toggleLibrarySaved("'+library.type+'",'+i+');filterLibrary(true)']
   const actions=f?[['Serving',detail],saveAction]:i>=builtInExerciseCount?
@@ -147,10 +147,11 @@ function libTop(type,i,back){
  const id=(type==='dish'?dishes:movementDB)[i][0]
  return '<div class="between">'+link('‹ '+(type==='dish'?'Foods':'Exercises'),back)+'<button id="saveLibrary" class="link" onclick="saveLibrary(\''+type+'\','+i+')">'+(db.librarySaved?.[type]?.includes(id)?'Saved ✓':'Save')+'</button></div>'
 }
-function dishDetail(i){
+function dishDetail(i,trigger){
+ const source=paceMotion.captureCard(trigger)
  const [id,name,k,p,c,f,unit,g,fibre]=dishes[i]
  const portion=unit?(/^[¼½¾]/.test(unit)?unit:'1 '+unit)+' · ~'+g+' g':'100 g'
- sheet('Food details',libTop('dish',i,'openLibrary("dish",true)')+
+ sheet('Food details',libTop('dish',i,'if(!paceMotion.collapseCard())openLibrary("dish",true)')+
  '<section class="dishHero">'+dishArt(i,true)+'<div><small>'+dishByIndex.get(i).group+'</small><h2>'+esc(name)+'</h2></div></section>'+
  select('dishMeal','Meal',meals,meals[mealIndex])+
  '<div class="grid">'+input('dishQuantity','Quantity',1)+select('dishUnit','Portion',[portion,...(unit?['100 g']:[]),'Grams'],portion)+'</div>'+
@@ -162,6 +163,11 @@ function dishDetail(i){
    '<div class="grid three">'+['Protein','Carbs','Fat'].map((v,n)=>'<div class="macroBox"><b>'+m[['p','c','f'][n]]+' g</b><br><small>'+v+'</small></div>').join('')+'</div>'+
    (fibre==null?'':'<small>Fibre · '+Math.round(fibre*amount/10)/10+' g</small>')
  }
+ if(source)paceMotion.expandCard(source,$('.dishHero'),()=>{
+  openLibrary('dish',true)
+  const row=[...dlg.querySelectorAll('.catalogItem')].find(x=>x.getAttribute('onclick')===trigger.getAttribute('onclick'))
+  row?.focus({preventScroll:true})
+ })
  $('#dishQuantity').oninput=update
  $('#dishUnit').onchange=()=>{$('#dishQuantity').value=val('dishUnit')==='Grams'?g:1;update()}
  update()
@@ -174,8 +180,7 @@ function portionValues(i,grams){
 function logDish(i){
  const grams=dishGrams(i)
  if(grams<1||grams>5000)return alert('Use a portion between 1 and 5,000 g.')
- D().food.push({name:dishes[i][1]+' · '+(Math.round(grams*10)/10)+' g',meal:val('dishMeal'),...portionValues(i,grams)})
- commit('Added to food diary')
+ appendFoodWithUndo([{name:dishes[i][1]+' · '+(Math.round(grams*10)/10)+' g',meal:val('dishMeal'),...portionValues(i,grams)}],'Added to food diary')
 }
 function moveDetail(i,inside=false){
  const [name,p,s,e,l,kind,steps]=movementDB[i]

@@ -884,6 +884,7 @@ with sync_playwright() as p:
  assert a.get_by_label('Message to Pace Coach').is_visible()
  a.fill('#chatText','Log a dosa, add pushups to my plan, and add a maths task')
  with a.expect_file_chooser() as choose_file:
+  click('Attach photo')
   click('Upload photo')
  choose_file.value.set_files({'name':'meal.png','mimeType':'image/png','buffer':png})
  a.wait_for_function("!!chatComposer.image")

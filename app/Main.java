@@ -34,6 +34,16 @@ public class Main extends Activity {
    android.graphics.Insets i=w.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.ime()|android.view.WindowInsets.Type.displayCutout());
    v.setPadding(i.left,i.top,i.right,i.bottom);return android.view.WindowInsets.CONSUMED;});
   setContentView(frame);
+  boolean dark=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+      == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+  int statusBackground=android.graphics.Color.parseColor(dark?"#19243a":"#f5f7fc");
+  getWindow().setStatusBarColor(statusBackground);
+  frame.setBackgroundColor(statusBackground);
+  if(Build.VERSION.SDK_INT>=30){
+   android.view.WindowInsetsController controller=getWindow().getInsetsController();
+   if(controller!=null)controller.setSystemBarsAppearance(dark?0:android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+       android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+  }else getWindow().getDecorView().setSystemUiVisibility(dark?0:android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
   web.getSettings().setJavaScriptEnabled(true);
   web.getSettings().setDomStorageEnabled(true);
   web.getSettings().setAllowFileAccess(false);

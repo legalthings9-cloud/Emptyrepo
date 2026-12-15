@@ -38,19 +38,26 @@ function workoutIds(){
  return [...Object.keys(workoutTemplates()).filter(id=>id.startsWith('custom-')), ...routines.keys()]
   .filter(id=>templateAt(id))
 }
-function workoutRows(){
+function workoutRows(manage=false){
  const ids=workoutIds()
+ const customIds=ids.filter(id=>typeof id==='string')
  function group(title,items){
   if(!items.length)return ''
   return '<h3>'+title+'</h3><div>'+items.map(id=>{
    const p=templateAt(id),key=JSON.stringify(id)
    const content=btn('<span class="fill">'+esc(p.name)+'<br><small>'+esc(p.type)+
-    (p.min?' · '+p.min+' min':'')+'</small></span>'+I('chevron-right'),'preview('+key+')','item full left')
+    (p.min?' · '+p.min+' min':'')+'</small></span>'+I('chevron-right'),(manage?'editWorkout(':'preview(')+key+')','item full left')
    return actionRow(content,p.name,[['Edit','editWorkout('+key+')'],['Delete','deleteWorkout('+key+')',true]])
   }).join('')+'</div>'
  }
- return group('My workouts',ids.filter(id=>typeof id==='string'))+
+ if(manage)return group('Saved routines',customIds)||'<small>No saved routines yet.</small>'
+ return group('My workouts',customIds)+
   group('Ready-made workouts',ids.filter(Number.isInteger))
+}
+let routineManagement=false
+function manageRoutines(){
+ routineManagement=true
+ sheet('My routines',btn('Add custom workout','custom()','primary')+workoutRows(true))
 }
 function editWorkout(id=null){
  const p=id===null?plan():templateAt(id)
@@ -74,7 +81,7 @@ function deleteWorkout(id=null){
  else workoutTemplates()[id]=null
  save()
  render()
- chooseWorkout()
+ returnToRoutines()
 }
 function preview(id){
  const p=templateAt(id)
@@ -83,3 +90,5 @@ function preview(id){
   p.moves.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ol>'+
   btn('Schedule for '+nice(day),'scheduleRoutine('+JSON.stringify(id)+')','primary'))
 }
+
+function returnToRoutines(){if(routineManagement)manageRoutines();else chooseWorkout()}

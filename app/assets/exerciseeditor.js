@@ -87,7 +87,7 @@ function showCustomWorkout(){
   muscleDefs()+'<div id="workoutChoices"></div>'+
   btn('+ Create exercise','rememberWorkout();exerciseEditor(-1,true)','soft')+
   (customWorkout.editing?'':btn('Save to My workouts','saveCustomToLibrary()','soft'))+
-  btn(customWorkout.editing?'Save changes':'Schedule workout','scheduleCustom()','primary workoutSubmit'))
+  (routineManagement&&!customWorkout.editing?'':btn(customWorkout.editing?'Save changes':'Schedule workout','scheduleCustom()','primary workoutSubmit')))
  $('#workoutSearch').oninput=showWorkoutChoices
  showWorkoutChoices()
 }
@@ -126,7 +126,7 @@ function saveCustomToLibrary(){
  rememberTemplate({name,min,type:'Custom',moves:[...moves]})
  save()
  render()
- chooseWorkout()
+ returnToRoutines()
  toast('Saved to My workouts')
 }
 function scheduleCustom(){
@@ -141,7 +141,7 @@ function scheduleCustom(){
   workoutTemplates()[id]=workout
   save()
   render()
-  chooseWorkout()
+  returnToRoutines()
   return
  }
  const entry=get(scheduled)

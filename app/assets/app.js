@@ -11,8 +11,8 @@ db.modelVersion=1
 loadCustomExercises()
 const get=d=>db.days[d]||{food:[],logs:[],water:0},D=()=>db.days[day]??=(get(day)),save=()=>{localStorage.pace=JSON.stringify(db);publishDashboard()}
 function toast(s){$('#toast').textContent=s;clearTimeout(toastTime);toastTime=setTimeout(()=>$('#toast').textContent='',3600)}
-function closeSheet(){paceMotion.cancelDismiss();photo="";selectedImage=null;if(pending&&!pending.chat)pending.discard=true;dlg.close();dlg.innerHTML=''}
-function sheet(title,body){const opened=dlg.open,same=dlg.querySelector("h2")?.innerHTML===title;dlg.innerHTML=`<div class="stack"><div class="between"><h2>${title}</h2>${btn(I('x'),'paceMotion.dismiss()','clear')}</div>${body}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;paceMotion.panel(opened,same)}
+function closeSheet(){paceMotion.cancelCard();paceMotion.cancelDismiss();photo="";selectedImage=null;if(pending&&!pending.chat)pending.discard=true;dlg.close();dlg.innerHTML=''}
+function sheet(title,body){paceMotion.cancelCard();const opened=dlg.open,same=dlg.querySelector("h2")?.innerHTML===title;dlg.innerHTML=`<div class="stack"><div class="between"><h2>${title}</h2>${btn(I('x'),'paceMotion.dismiss()','clear')}</div>${body}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;paceMotion.panel(opened,same)}
 dlg.oncancel=e=>{e.preventDefault();paceMotion.dismiss()}
 dlg.onclick=e=>{if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect().top)paceMotion.dismiss()}
 function backPage(){if(dlg.open)paceMotion.dismiss();else if(page)go(0);else return false;return true}
@@ -36,12 +36,13 @@ function menuRows(rows){
  return '<div class="card">'+rows.map(([icon,title,action])=>btn(I(icon)+'<span class="fill">'+title+'</span>'+I('chevron-right'),action,'full left item')).join('')+'</div>'
 }
 function render(){
+ const chatPosition=coachScrollPosition()
  nav.innerHTML=navigationTabs.map(i=>btn(I(['house','utensils','dumbbell','calendar-days','chart-no-axes-column','list-checks','timer','settings','wand-sparkles'][i])+tabs[i],`go(${i})`,(page>=3&&page<=5?7:page)===i?'on':'')).join('')
  main.innerHTML=`<div class="stack"><header class="between"><div class="brand"><i class="logo"></i>Pace</div><div class="row">${page===2||page>=6?'':btn(nice(day)+I('calendar-days'),'calendar()','clear small')}${round('settings','settings()')}</div></header>${pageHeading()}${[home,food,train,planner,trends,tools,focusPage,more,coachChatPage][page]()}</div>`
  arrangePage()
  paceMotion.renderPage()
  tick()
- activateCoachChat()
+ activateCoachChat(chatPosition)
 }
 function energy(){
  let g=db.goals,n=total('kcal'),pct=Math.round(n/g.kcal*100)
@@ -167,16 +168,24 @@ const foods=[
 const meals=['Breakfast','Lunch','Dinner','Snacks']
 function food(){return libButton(true)+btn(I('calendar-days')+' Copy a meal','copyMenu()','soft full')+energy()+'<div class="grid">'+btn(I('salad')+' Plan meals','mealWizard()','soft')+btn(I('book-open')+' Recipes','kitchenSheet()','soft')+'</div>'+dietCard()+`<div class="grid">${btn('+ Log food','addFood()','dark')}${btn(I('camera')+' Estimate',"ai('meal')",'soft')}</div>`+meals.map((m,i)=>`<section class="card mealCard"><div class="between"><h3 class="row">${I(['coffee','sandwich','utensils','apple'][i])}${m}</h3><div class="row small">${fmt(D().food.filter(x=>x.meal===m).reduce((s,x)=>s+x.kcal,0))} kcal ${btn(I('plus'),`addFood(${i})`,'clear')}</div></div>${D().food.map((x,j)=>x.meal===m?actionRow(foodRow(x,`editFood(D().food[${j}],${j})`),x.name,[['Edit',`editFood(D().food[${j}],${j})`],['Delete',`deleteFood(${j})`,true]]):'').join('')}</section>`).join('')+btn(I('wand-sparkles')+' Suggest my next meal',"ai('recipe')",'primary')+btn('Log water','water()','soft')}
 function foodRow(x,fn){return btn(foodThumb(x.name)+`<span class="fill">${esc(x.name)}</span><small>${fmt(x.kcal)} kcal</small>${I('chevron-right')}`,fn,'full left item')}
-let options=[],mealIndex=0
+let options=[],recentFoodNames=new Set(),mealIndex=0
 function addFood(i=[0,0,1,1,2,2,3][Math.floor(new Date().getHours()/4)]){
  mealIndex=i
  let recent=Object.keys(db.days).sort().reverse().flatMap(d=>get(d).food.slice().reverse())
- options=[...new Map([...recent,...foods,...foodExtras()].map(x=>[x.name,x])).values()]
- sheet('Log food',libButton(true)+`<div class="grid">${btn('Custom food','editFood({})','dark')}${btn(I('camera')+' Estimate',"ai('meal')",'soft')}</div><input type="search" oninput="filterFood(this.value)" placeholder="Search foods, e.g. roti or दाल"><small>Recent foods and estimated servings</small><div id="foodlist"></div>`);filterFood('')
+ recentFoodNames=new Set(recent.map(x=>x.name))
+ const unique=new Map()
+ for(const item of [...recent,...foods,...foodExtras()])if(!unique.has(item.name))unique.set(item.name,item)
+ options=[...unique.values()]
+ sheet('Log food',libButton(true)+`<div class="grid">${btn('Custom food','editFood({})','dark')}${btn(I('camera')+' Estimate',"ai('meal')",'soft')}</div><input type="search" oninput="filterFood(this.value)" placeholder="Search foods, e.g. roti or दाल"><div id="foodShortcuts"></div><div id="foodlist"></div>`);filterFood('')
 }
 function filterFood(s){
  const opt=smartSearch.rank(options.map((x,j)=>({x,j})),s,'dish',r=>r.x.name)
- $('#foodlist').innerHTML=opt.map(({x,j})=>foodRow(x,`editFood(options[${j}])`)).join('')
+ const idle=!s.trim(), recent=idle?opt.filter(({x})=>recentFoodNames.has(x.name)).slice(0,8):[]
+ const visible=idle?opt.filter(({x})=>!recentFoodNames.has(x.name)):opt
+ const row=({x,j})=>foodRow(x,`editFood(options[${j}])`)
+ $('#foodShortcuts').innerHTML=idle?btn('Repeat last meal','repeatLastMeal()','soft full'):''
+ $('#foodlist').innerHTML=(idle?
+  (recent.length?'<h3>Recent foods</h3>'+recent.map(row).join(''):'')+'<h3>Suggested foods</h3>':'')+visible.map(({x,j})=>foodRow(x,`editFood(options[${j}])`)).join('')
  if(s.trim()){
   const matches=smartSearch.rank(dishIndex,s,'dish',r=>dishes[r.i][1])
   if(matches.length)$('#foodlist').insertAdjacentHTML('beforeend','<h3>Food library</h3>'+matches.slice(0,10).map(({i})=>btn(dishArt(i)+'<span class="fill">'+esc(dishes[i][1])+'<br><small>'+fmt(dishes[i][2])+' kcal / 100 g</small></span>'+I('chevron-right'),'library={type:"dish",q:'+JSON.stringify(s)+',group:"All",limit:20,scroll:0};dishDetail('+i+')','full left item catalogItem')).join(''))
@@ -197,7 +206,28 @@ function storeFood(j){let x={slot:D().food[j]?.slot,meal:val('meal'),name:val('n
  if(!x.name||!n||!val('kcal')||num('kcal')*n>100000)return alert('Enter a name, calories and serving size.')
  for(let k of ['kcal','p','c','f'])x[k]=Math.round(num(k)*n*10)/10
  if(n!==1)x.name=n+' × '+x.name
- D().food[j<0?D().food.length:j]=x;commit('Food saved')}
+ if(j<0)return appendFoodWithUndo([x],'Food saved')
+ D().food[j]=x;commit('Food saved')}
+let foodUndo
+function appendFoodWithUndo(items,message){
+ const date=day
+ D().food.push(...items)
+ commit(message)
+ foodUndo={date,items}
+ $('#toast').append(' ',Object.assign(document.createElement('button'),{textContent:'Undo',onclick:undoFoodAdd}))
+ clearTimeout(toastTime)
+ toastTime=setTimeout(()=>{$('#toast').textContent='';foodUndo=null},9000)
+}
+function undoFoodAdd(){
+ if(!foodUndo)return
+ const {date,items}=foodUndo
+ foodUndo=null
+ const entry=get(date)
+ entry.food=entry.food.filter(item=>!items.includes(item))
+ save()
+ render()
+ toast('Food added just now was removed')
+}
 const routines=[
  ['Full body',20,'Strength','Chair squats|Wall push-ups|Glute bridges|Bird dogs|Calf raises'],
  ['Easy miles',25,'Cardio','Walk briskly|Easy jog|Walk at a comfortable pace|Easy jog|Slow walk'],
@@ -427,7 +457,7 @@ function aiStreamChunk(event){
   if(!pending||pending.id!==id||pending.discard||typeof value!=='string')return
   pending.rawStream+=value
   pending.streamText=partialJsonText(pending.rawStream)
-  updateCoachProgress(pending)
+  updateCoachProgress(pending,true)
  }catch{}
 }
 function aiStreamDone(event){

@@ -157,8 +157,7 @@ function stopDiet(){if(confirm('Stop this recurring menu from '+nice(day)+'? Log
 function eat(i){
  let m=fixed(day)[i],slot=m.time+'-'+i+'-'+m.name
  if(day>today())return alert('You can log this meal on its scheduled day.')
- if(!D().food.some(x=>x.slot===slot))D().food.push({...m,slot})
- commit('Meal logged')
+ if(!D().food.some(x=>x.slot===slot))appendFoodWithUndo([{...m,slot}],'Meal logged')
 }
 function manualDiet(){
  if(!D().food.length)return sheet('Use diary as diet','<p>Log a day of meals in Food, then choose “Use diary as diet” to repeat them each day.</p>'+btn('Add a meal','addFood()','primary'))

@@ -54,12 +54,20 @@ function goalWeek(end=day){
 function pastEntries(kind){
  return Object.keys(db.days).filter(d=>d<day&&get(d)[kind]?.length).sort().reverse()
 }
-function copyMenu(source=pastEntries('food')[0]){
+function repeatLastMeal(){
+ const source=[day,...pastEntries('food')].find(date=>get(date).food.some(row=>meals.includes(row.meal)))
+ if(!source)return copyMenu()
+ const last=get(source).food.findLast(row=>meals.includes(row.meal))
+ copyMenu(source,last.meal)
+}
+function copyMenu(source=pastEntries('food')[0],preselect=null){
  if(!source)return sheet('Copy a meal','<p>Log food on an earlier day to copy it here.</p>'+btn('Log food','addFood()','primary'))
  const rows=get(source).food
- sheet('Copy a meal',select('fromMealDay','From',pastEntries('food'),source)+'<small>Adding to '+nice(day)+'. Select the items to copy.</small>'+
- meals.map((m,j)=>rows.some(x=>x.meal===m)?'<div class="between"><h3>'+m+'</h3>'+link('Select meal','pickMeal('+j+')')+'</div>'+rows.map((x,i)=>x.meal===m?'<label class="mealPick"><input type="checkbox" value="'+i+'" data-meal="'+j+'"><b class="fill">'+esc(x.name)+'</b>'+fmt(x.kcal)+' kcal</label>':'').join(''):'').join('')+
+ const dates=source===day?[day,...pastEntries('food')]:pastEntries('food')
+ sheet('Copy a meal',select('fromMealDay','From',dates,source)+'<small>Adding to '+nice(day)+'. Select the items to copy.</small>'+
+ meals.map((m,j)=>rows.some(x=>x.meal===m)?'<div class="between"><h3>'+m+'</h3>'+link('Select meal','pickMeal('+j+')')+'</div>'+rows.map((x,i)=>x.meal===m?'<label class="mealPick"><input type="checkbox" value="'+i+'" data-meal="'+j+'"><b class="fill">'+esc(x.name)+'</b>'+fmt(x.kcal)+' kcal · '+fmt(x.p)+'P / '+fmt(x.c)+'C / '+fmt(x.f)+'F g</label>':'').join(''):'').join('')+
  select('mealTarget','Destination',['Original meals',...meals],'Original meals')+btn('Copy selected','copySelected()','primary'))
+ if(preselect)pickMeal(meals.indexOf(preselect))
  $('#fromMealDay').onchange=()=>copyMenu(val('fromMealDay'))
 }
 function pickMeal(j){
@@ -74,8 +82,7 @@ function copySelected(){
  })
  if(!items.length)return alert('Select food to copy.')
  if(items.some(x=>D().food.some(y=>x.name===y.name&&x.meal===y.meal))&&!confirm('Some items are already logged for this meal. Add them again?'))return
- D().food.push(...items)
- commit(items.length+' items copied')
+ appendFoodWithUndo(items,items.length+' items copied')
 }
 function nextAction(){
  if(day!==today())return ''

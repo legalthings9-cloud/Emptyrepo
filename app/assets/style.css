@@ -467,3 +467,11 @@ main>.view2:not(:has(>.pane)){max-width:960px}
 .widget-layout-split .widgetMetrics{grid-template-columns:1fr 1fr;align-items:center;gap:8px}
 .widget-layout-center{text-align:center}
 @media(prefers-reduced-motion:reduce){.coachLiveText:not(:empty)::after{animation:none}}
+.chatAttach{position:relative}
+.chatAttach summary{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;background:var(--light);font-weight:700;color:var(--ink);min-height:44px;cursor:pointer}
+.chatAttach summary svg{width:18px;height:18px}
+.chatAttach[open]>.stack{position:absolute;bottom:calc(100% + 5px);left:0;width:145px;padding:7px;gap:5px;border-radius:14px;background:white;box-shadow:0 3px 16px #16233c30;z-index:2}
+.chatActions .primary{min-height:44px;min-width:96px}
+#toast:has(button){pointer-events:auto}
+#toast button{margin-inline-start:7px;padding:5px 9px;background:#fff;color:#172642}
+.dishHero,.workoutDetailHero{border-radius:22px;transform-origin:0 0}
