@@ -931,20 +931,20 @@ with sync_playwright() as p:
  assert a.get_by_text('You logged your lunch.',exact=True).is_visible()
  assert not errors,errors
  print('Coach chat photo, catalog reads, reviewed writes, navigation and local history passed')
- # All Coach record categories enabled on upgrade, plus immediate diary answers
+ # Explicit diary navigation stays on device. Mixed questions use the provider below.
  js("""go(8);delete db.coachRecordAccess;db.coachChat=[];day=shift(today(),-1);
  D().food=[{name:'Yesterday oats',meal:'Breakfast',kcal:100,p:4,c:17,f:2}];
  (db.days[today()]??=get(today())).food=[{name:'Today dal',meal:'Lunch',kcal:200,p:12,c:25,f:5}];
- window.Phone={ask:()=>{throw Error('Local answer used AI')}};sessionKey='';render()""")
+ window.Phone={ask:()=>{throw Error('Local navigation used AI')}};sessionKey='';render()""")
  assert js("coachRecordChoices.every(([id])=>$('#'+id).checked)")
- a.fill('#chatText','Can u tell me what i ate today')
+ a.fill('#chatText','Open food diary for today')
  click('Send')
- assert js("!pending && coachMessages().at(-1).localOnly && coachMessages().at(-1).text.includes('Today dal') && !coachMessages().at(-1).text.includes('Yesterday oats')")
- a.fill('#chatText','What I ate yesterday')
+ assert js("!pending && page===1 && day===today() && D().food[0].name==='Today dal'")
+ js("go(8)")
+ a.fill('#chatText','Show my food diary for yesterday')
  click('Send')
- a.fill('#chatText','And my protein?')
- click('Send')
- assert js("coachMessages().at(-1).text.includes('4 g protein') && coachMessages().at(-1).date===shift(today(),-1)")
+ assert js("!pending && page===1 && day===shift(today(),-1) && D().food[0].name==='Yesterday oats'")
+ js("go(8)")
  click('Records to share · 5 of 5 enabled')
  a.uncheck('#readHealth')
  a.reload()
@@ -979,29 +979,34 @@ with sync_playwright() as p:
  assert js("Object.values(foodPhotos).every(i=>/^food[a-z0-9]+\\.webp$/.test(i.asset))")
  assert not errors,errors
  print('Offline WebP artwork, generated labels and complete food coverage passed')
- # Offline catalog hit and a plain-milk miss on the same ordinary Coach path.
- js("""closeSheet();go(8);sessionKey='';window.Phone={ask:()=>{throw Error('Unexpected network request')}};
- window.foodBefore=D().food.length; window.milkLookup=catalogResults;
- window.milkLookups=[]; catalogResults=(panel,query)=>{milkLookups.push(query);return milkLookup(panel,query)}""")
+ # The ordinary chat flow lets the provider finish both nutrition lookup hits and misses.
+ js("""closeSheet();go(8);db.aiProvider='Gemini';sessionKey='fake-test-key';
+ window.Phone={askStream:()=>{},openNutritionSource:id=>window.openedFdc=id};
+ window.foodBefore=D().food.length; window.milkLookup=catalogResults""")
  a.fill('#chatText','How many calories are in 100 g of whole milk?')
  click('Send')
- assert js("milkLookups.includes('Plain whole milk (3.25%)') && coachMessages().at(-1).text.includes('61 kcal') && coachMessages().at(-1).localOnly")
+ js("""aiResult(JSON.stringify({read:[{panel:'foodSearch',query:'Plain whole milk (3.25%)'}]}))""")
+ a.wait_for_function("pending.results.some(r=>r.value?.some(food=>food.foodId==='PS001'))")
+ js("""aiResult(JSON.stringify({text:'One 100 g serving of whole milk has about 61 kcal.',nutritionSources:['PS001','unverified-source']}))""")
  assert a.locator('.coachBubble').last.get_by_role('link',name='USDA · Plain whole milk (3.25%)').is_visible()
- js("catalogResults=(panel,query)=>{milkLookups.push(query);return []}")
+ assert a.locator('.coachBubble').last.get_by_role('link').count()==1
+ js("catalogResults=()=>[]")
  a.fill('#chatText','How many calories and how much protein are in plain milk?')
  click('Send')
- assert js("milkLookups.includes('Plain skim milk (nonfat)') && coachMessages().at(-1).text.includes('148.8 kcal') && coachMessages().at(-1).text.includes('83.3 kcal') && D().food.length===foodBefore")
- assert a.locator('.coachBubble').last.get_by_role('link').count()==4
- js("catalogResults=milkLookup;window.Phone.openNutritionSource=id=>window.openedFdc=id")
- a.locator('.coachBubble').last.get_by_role('link',name='USDA · Plain skim milk (nonfat)').click()
- assert js('openedFdc===171269')
- print('Coach plain-milk catalog hit and miss, linked offline references and no diary write passed')
+ js("""aiResult(JSON.stringify({read:[{panel:'foodSearch',query:'plain milk'}]}))""")
+ a.wait_for_function("pending.results.some(r=>r.panel==='foodSearch' && r.value.length===0)")
+ js("""aiResult(JSON.stringify({text:'For about 240 mL of plain whole cow’s milk, a typical estimate is around 150 kcal and 8 g protein. Fat level and brand affect the values.',typicalEstimate:true,nutritionSources:['PS004']}))""")
+ assert 'Typical estimate' in a.locator('.coachBubble').last.inner_text()
+ assert a.locator('.coachBubble').last.get_by_role('link').count()==0
+ assert js("D().food.length===foodBefore")
+ js("catalogResults=milkLookup")
+ print('Coach milk lookup hit and miss, verified source and labeled estimate passed')
 
  # Rich model reply, malformed fallback and literal HTML.
  js("""window.Phone={ask:()=>{}};sessionKey='fake-test-key';go(8)""")
  a.fill('#chatText','Give me a short workout warmup')
  click('Send')
- js("""aiResult(JSON.stringify({text:'Warm up gently',format:[
+ js("""aiResult(JSON.stringify({text:'Warm up\\nWalk for five minutes\\nTry easy movements <img src=x onerror=alert(1)>',format:[
  {kind:'heading',spans:[{text:'Warm up'}]},
  {kind:'bullet',spans:[{text:'Walk for '},{text:'five minutes',bold:true,underline:true,tone:'accent'}]},
  {kind:'bullet',spans:[{text:'Try easy movements',tone:'positive'},{text:' <img src=x onerror=alert(1)>'}]}
@@ -1017,6 +1022,7 @@ with sync_playwright() as p:
  assert js("renderCoachText('Readable fallback',[{kind:'iframe',spans:[{text:'bad'}]}]).includes('Readable fallback')")
 
 
+ assert js("!checkCoach({text:'First answer. Remaining answer.',format:[{kind:'paragraph',spans:[{text:'First answer.'}]}]}).format")
  # Unsourced online answers remain useful and carry an explicit estimate label.
  a.fill('#chatText','How many calories in homemade nut and seed crackers?')
  click('Send')
@@ -1228,6 +1234,7 @@ with sync_playwright() as p:
  # Synthetic mixed Coach requests must reach the model and keep streaming after macros.
  js("""go(8); db.aiProvider='NVIDIA NIM'; nvidiaKey='nvapi-synthetic';
  window.coachRequests=[]; window.Phone={askNvidiaStream:(id,key,prompt)=>coachRequests.push({id,prompt})};
+ setCoachRecordAccess('readLogs',true);setCoachRecordAccess('readHealth',true);
  const d=shift(today(),-1); db.days[d]={food:[{name:'Synthetic dal',meal:'Lunch',kcal:260,p:13,c:32,f:8}],logs:[{name:'Walk',min:20}],water:0};
  render()""")
  for question in [
@@ -1248,7 +1255,7 @@ with sync_playwright() as p:
   assert 'Fuel growth' in a.locator('.coachLiveText').inner_text()
   js("aiStreamDone(JSON.stringify({id:pending.id,value:pending.rawStream}))")
   assert 'Fuel growth' in a.locator('.coachBubble').last.inner_text()
- assert js("diaryQuestion('Show my food diary for yesterday').text.includes('Synthetic dal')")
+ assert js("diaryNavigation('Show my food diary for yesterday')===shift(today(),-1)")
  for layout in ['split','center']:
   assert js(f"""widgetPreview(validateWidget({{title:'Custom',primary:'water',secondary:'steps',theme:'dark',layout:'{layout}'}})).includes('widget-layout-{layout}')""")
  js("closeSheet();go(2);custom()")

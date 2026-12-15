@@ -20,8 +20,9 @@ document.addEventListener('pointerdown',event=>{
  const row=event.target.closest('.actionFront')?.parentElement
  if(revealedRow&&revealedRow!==event.target.closest('.actionRow'))revealRow(revealedRow,false)
  if(!row||event.target.closest('.rowMore'))return
- rowDrag={row,id:event.pointerId,x:event.clientX,y:event.clientY,horizontal:false,
-  start:row.classList.contains('actionsOpen')?-row.querySelector('.actionTray').offsetWidth:0}
+ const width=row.querySelector('.actionTray').offsetWidth
+ rowDrag={row,width,id:event.pointerId,x:event.clientX,y:event.clientY,horizontal:false,
+  start:row.classList.contains('actionsOpen')?-width:0}
 })
 document.addEventListener('pointermove',event=>{
  if(rowDrag?.id!==event.pointerId)return
@@ -29,10 +30,14 @@ document.addEventListener('pointermove',event=>{
  if(!rowDrag.horizontal&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){rowDrag=null;return}
  if(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy))rowDrag.horizontal=true
  if(rowDrag.horizontal){
-  const row=rowDrag.row
-  const width=row.querySelector('.actionTray').offsetWidth
-  row.classList.add('actionsDragging')
-  row.style.setProperty('--row-shift',Math.min(0,Math.max(-width,rowDrag.start+dx))+'px')
+  const drag=rowDrag
+  drag.shift=Math.min(0,Math.max(-drag.width,drag.start+dx))
+  if(!drag.frame)drag.frame=requestAnimationFrame(()=>{
+   drag.frame=0
+   if(rowDrag!==drag)return
+   drag.row.classList.add('actionsDragging')
+   drag.row.style.setProperty('--row-shift',drag.shift+'px')
+  })
  }
 })
 document.addEventListener('pointerup',event=>{

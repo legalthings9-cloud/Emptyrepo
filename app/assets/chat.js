@@ -80,6 +80,7 @@ function chatBubble(message,index){
  return '<article class="chatBubble '+(reply?'coachBubble':'userBubble')+'"><small>'+(reply?'Pace Coach':'You')+
   (message.photo?' · Photo attached':'')+'</small>'+
   coachActivity(message.activity)+
+  (message.lookupErrors?.length?'<small>Lookup issues · '+esc(message.lookupErrors.join(' · '))+'</small>':'')+
   (message.typicalEstimate?'<small>Typical estimate · no verified nutrition source</small>':'')+
   renderCoachText(message.text,reply?message.format:null)+(reply?nutritionLinks(message.nutritionSources):'')+
   (message.localPanel?btn('Open '+({food:'food diary',activity:'activity',focus:'Focus',training:'training log'}[message.localPanel]),'openLocalChatRecord('+index+')','soft'):'')+
@@ -184,19 +185,23 @@ function sendCoachChat(){
  if(chatComposer.loading)return toast('Wait for the photo to load')
  const provider=aiProvider(),message=chatComposer.text.trim(),photo=chatComposer.image
  if(!message&&!photo)return toast('Add a message or photo')
- const local=photo?null:diaryQuestion(message)||plainMilkAnswer(message)
- if(local){
-  addCoachMessage({role:'user',text:message,localOnly:true})
-  addCoachMessage({role:'coach',date:local.date,text:local.text,localPanel:local.panel,nutritionSources:local.nutritionSources,localOnly:true})
+ const diaryDate=photo?null:diaryNavigation(message)
+ if(diaryDate){
   chatComposer.text=''
-  save()
-  refreshCoachChat()
+  chatComposer.error=''
+  day=diaryDate
+  go(localChatPages.food)
   return
  }
  if(!providerHasKey()||!window.Phone||(provider==='NVIDIA NIM'?!(Phone.askNvidiaStream||Phone.askNvidia):!(Phone.askStream||Phone.ask))){
-  return openProviderSettings(provider)
+  chatComposer.error=provider+' is unavailable. Check your AI settings, then tap Send to retry.'
+  refreshCoachChat()
+  return
  }
- const recent=coachMessages().filter(msg=>!msg.localOnly).slice(-8)
+ chatComposer.error=''
+ const reads=startRead('',false)
+ const recent=coachMessages().filter(msg=>!msg.localOnly&&(msg.role!=='coach'||
+  (msg.sharedPanels??coachPrivatePanels).every(panel=>reads.access.includes(panel)))).slice(-8)
  const context=recent.map(({role,text,applied,proposal},i)=>({
   role,text:text.slice(0,1800),
   ...(proposal&&i>=recent.length-3?{proposal:JSON.stringify(proposal).slice(0,3000),applied:!!applied}:{})
@@ -204,8 +209,8 @@ function sendCoachChat(){
  const prompt=coachRules+' Today '+today()+'. Selected date '+day+
   '. Treat earlier conversation as context. Make proposals only for the latest request. Earlier proposals with applied=true were already saved. If the user wants to change a saved entry, explain how to open it unless you can safely propose a supported change.\n'+
   JSON.stringify({recentConversation:context,latestRequest:message||'Describe this photo and offer help.'})
- const request={id:crypto.randomUUID(),kind:'coach',chat:true,day,provider,message,rawStream:'',streamText:'',...startRead(prompt,false)}
- primeCoachDiary(request,message)
+ const request={id:crypto.randomUUID(),kind:'coach',chat:true,day,provider,message,rawStream:'',streamText:'',...reads,prompt,contextPanels:recent.flatMap(msg=>msg.role==='coach'?(msg.sharedPanels??coachPrivatePanels):[])}
+ primeCoachDiary(request,message,[...recent].reverse().find(msg=>msg.role==='user')?.text)
  if(photo)request.images=[{id:'chat-photo',data:photo}]
  requestCredentials.set(request,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:sessionKey,model:db.model})
  addCoachMessage({role:'user',text:message,photo:!!photo})
@@ -223,9 +228,16 @@ function sendChatRequest(request){
 function captureChatReply(request,data){
  const proposal=checkCoach(data,request.day)
  const {text,format,typicalEstimate,nutritionSources,...changes}=proposal
- addCoachMessage({role:'coach',date:request.day,text:text||'Review the suggested changes.',format,typicalEstimate,nutritionSources,
+ const hasChanges=Object.keys(changes).length>0
+ if(!text?.trim()&&!hasChanges)return coachChatError(request,'Coach returned an empty answer.')
+ const foodResult=request.results.find(result=>result.panel==='food'&&result.value?.length===1)
+ const sharedPanels=[...new Set([...(request.contextPanels||[]),
+  ...request.results.map(result=>result.panel).filter(panel=>coachPrivatePanels.includes(panel))])]
+ addCoachMessage({role:'coach',date:foodResult?.value[0].date||request.day,text:text||'Review the suggested changes.',format,typicalEstimate,nutritionSources,
+  sharedPanels,localPanel:foodResult?'food':undefined,
+  lookupErrors:[...new Set(request.results.map(result=>result.error||result.value?.error).filter(Boolean))],
   activity:[...new Set(request.results.map(result=>result.panel).filter(coachActivityLabel))],
-  sources:[...new Set(request.sources)],proposal:Object.keys(changes).length?proposal:null})
+  sources:[...new Set(request.sources)],proposal:hasChanges?proposal:null})
  pending=null
  save()
  refreshCoachChat()
@@ -233,7 +245,11 @@ function captureChatReply(request,data){
 function coachChatError(request,message){
  pending=null
  if(!request.discard){
-  addCoachMessage({role:'coach',date:request.day,text:message})
+  addCoachMessage({role:'coach',date:request.day,text:message+' To retry, send your question again.',localOnly:true})
+  if(!chatComposer.text&&!chatComposer.image){
+   chatComposer.text=request.message||''
+   chatComposer.image=request.images.find(image=>image.id==='chat-photo')?.data||''
+  }
   save()
  }
  refreshCoachChat()
@@ -249,7 +265,10 @@ document.addEventListener('input',event=>{
 })
 document.addEventListener('change',event=>{
  if(event.target.closest('.chatCompose,.panel')&&event.target.type==='checkbox'){
-  setCoachRecordAccess(event.target.id,event.target.checked)
+  const {id,checked}=event.target
+  const revoked=!checked&&coachRecordChoices.some(([key])=>key===id)&&coachRecordEnabled(id)
+  setCoachRecordAccess(id,checked)
+  if(revoked&&pending?.chat)cancelCoachChat()
  }
  if(event.target.matches('.chatPhotoInput'))selectChatPhoto(event.target)
 })

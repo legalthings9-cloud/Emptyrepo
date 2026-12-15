@@ -17,7 +17,7 @@ const paceMotion=(()=>{
   return el.animate(frames,{duration,delay,easing:ease,fill:'backwards'})
  }
  function rise(el,delay=0,offset=10){
-  play(el,[{opacity:.35,transform:'translateY('+offset+'px)'},{opacity:1,transform:'none'}],245,delay)
+  return play(el,[{opacity:.35,transform:'translateY('+offset+'px)'},{opacity:1,transform:'none'}],245,delay)
  }
  function pop(el){
   play(el,[{transform:'scale(.86)'},{transform:'scale(1.06)',offset:.55},{transform:'scale(1)'}],290)
@@ -80,33 +80,38 @@ const paceMotion=(()=>{
   dlg.classList.remove('leaving')
  }
  function captureCard(source){
-  if(!source?.isConnected)return null
-  return {box:source.getBoundingClientRect(),radius:getComputedStyle(source).borderRadius}
+  if(!enabled||!source?.isConnected)return null
+  return source.getBoundingClientRect()
  }
  function morphFrames(source,target){
   const box=target.getBoundingClientRect()
-  if(!source?.box.width||!source.box.height||!box.width||!box.height)return null
-  return [{transformOrigin:'0 0',transform:'translate('+(source.box.left-box.left)+'px,'+
-   (source.box.top-box.top)+'px) scale('+source.box.width/box.width+','+source.box.height/box.height+')',
-   borderRadius:source.radius},{transformOrigin:'0 0',transform:'none',borderRadius:getComputedStyle(target).borderRadius}]
+  if(!source?.width||!source.height||!box.width||!box.height)return null
+  return [{transformOrigin:'0 0',transform:'translate('+(source.left-box.left)+'px,'+
+   (source.top-box.top)+'px) scale('+source.width/box.width+','+source.height/box.height+')'},{transformOrigin:'0 0',transform:'none'}]
  }
  function expandCard(source,target,back){
-  if(!source||!target)return
   opening?.cancel()
-  const frames=morphFrames(source,target)
-  detail={source,target,back,animation:frames&&play(target,frames,210)}
+  const frames=source&&target&&morphFrames(source,target)
+  detail={frames,target,back,width:innerWidth,height:innerHeight,animation:frames&&play(target,frames,210)}
  }
  function collapseCard(){
   if(!detail)return false
   const state=detail
-  state.animation?.cancel()
   if(state.closing){
+   state.animation?.cancel()
    detail=null
    state.back()
    return true
   }
-  const frames=morphFrames(state.source,state.target)
-  const animation=frames&&play(state.target,frames.reverse(),170)
+  let animation=state.animation
+  const canReverse=enabled&&state.frames&&state.width===innerWidth&&state.height===innerHeight
+  if(canReverse&&animation?.playState==='running'&&animation.currentTime>0){
+   animation.reverse()
+  }else{
+   const completed=animation?.playState==='finished'
+   animation?.cancel()
+   animation=canReverse&&completed&&play(state.target,[...state.frames].reverse(),170)
+  }
   if(!animation){
    detail=null
    state.back()
@@ -130,9 +135,12 @@ const paceMotion=(()=>{
   if(collapseCard())return
   if(closing)return
   if(!enabled||document.hidden||!dlg.open||pending)return closeSheet()
-  opening?.cancel()
+  const reverse=opening?.effect?.target===dlg&&opening.playState==='running'&&opening.currentTime>0
   dlg.classList.add('leaving')
-  const anim=closing=play(dlg,[{transform:'none',opacity:1},{transform:'translateY(30px)',opacity:0}],145)
+  if(reverse)opening.reverse()
+  else opening?.cancel()
+  const anim=closing=reverse?opening:play(dlg,[{transform:'none',opacity:1},{transform:'translateY(30px)',opacity:0}],145)
+  opening=null
   anim.oncancel=anim.onfinish=()=>{
    if(closing!==anim)return
    closing=null
@@ -140,13 +148,13 @@ const paceMotion=(()=>{
    closeSheet()
   }
  }
- function panel(wasOpen,same){
+ function panel(wasOpen,same,morph=false){
   cancelDismiss()
-  if(!enabled)return
+  opening?.cancel()
+  if(!enabled||morph)return
   if(!wasOpen){
-   opening?.cancel()
    opening=play(dlg,[{opacity:.45,transform:'translateY(42px)'},{opacity:1,transform:'none'}],245)
-  }else if(!same)rise(dlg.firstElementChild,0,8)
+  }else if(!same)opening=rise(dlg.firstElementChild,0,8)
   const graph=dlg.querySelector('.replayBanner polyline')
   if(graph){
    graph.setAttribute('pathLength','100')

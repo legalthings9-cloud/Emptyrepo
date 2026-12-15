@@ -12,7 +12,15 @@ loadCustomExercises()
 const get=d=>db.days[d]||{food:[],logs:[],water:0},D=()=>db.days[day]??=(get(day)),save=()=>{localStorage.pace=JSON.stringify(db);publishDashboard()}
 function toast(s){$('#toast').textContent=s;clearTimeout(toastTime);toastTime=setTimeout(()=>$('#toast').textContent='',3600)}
 function closeSheet(){paceMotion.cancelCard();paceMotion.cancelDismiss();photo="";selectedImage=null;if(pending&&!pending.chat)pending.discard=true;dlg.close();dlg.innerHTML=''}
-function sheet(title,body){paceMotion.cancelCard();const opened=dlg.open,same=dlg.querySelector("h2")?.innerHTML===title;dlg.innerHTML=`<div class="stack"><div class="between"><h2>${title}</h2>${btn(I('x'),'paceMotion.dismiss()','clear')}</div>${body}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;paceMotion.panel(opened,same)}
+function sheet(title,body,{morph=false,prepare}={}){
+ paceMotion.cancelCard()
+ const opened=dlg.open,same=dlg.querySelector('h2')?.innerHTML===title
+ dlg.innerHTML=`<div class="stack"><div class="between"><h2>${title}</h2>${btn(I('x'),'paceMotion.dismiss()','clear')}</div>${body}</div>`
+ prepare?.()
+ if(!opened)dlg.showModal()
+ if(opened&&dlg.scrollTop)dlg.scrollTop=0
+ paceMotion.panel(opened,same,morph)
+}
 dlg.oncancel=e=>{e.preventDefault();paceMotion.dismiss()}
 dlg.onclick=e=>{if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect().top)paceMotion.dismiss()}
 function backPage(){if(dlg.open)paceMotion.dismiss();else if(page)go(0);else return false;return true}
@@ -404,8 +412,6 @@ document.addEventListener('change',event=>{
 function sendAI(kind){
  if(pending)return
  const message=val('request')
- const local=kind==='coach'&&!photo?plainMilkAnswer(message):null
- if(local)return coachReview(local)
  if(!window.Phone)return alert('AI requests run inside the Android app.')
  const provider=aiProvider()
  if(provider==='NVIDIA NIM'){
@@ -422,11 +428,26 @@ function sendAI(kind){
  }
  if(photo===null)return alert('Wait for the photo to load.')
  if(!val('request')&&!photo&&['meal','coach'].includes(kind))return alert('Add a message or photo.')
- let journal=days(kind==='review'?shift(day,-6):day,kind==='review'?7:1).map(d=>[d,...['kcal','p','c','f'].map(k=>total(k,d)),get(d).logs.reduce((n,x)=>n+x.min,0)])
- let prompt='Respond in JSON only. General wellness only. Avoid diagnosis, restriction, shame and compensatory exercise. Respect recovery. '+(kind==='coach'?coachRules+' Today '+today()+' Selected date '+day+(previous?' Prior proposal '+JSON.stringify(previous):'')+calculationContext():tasks[kind][2])+(kind==='meal'?'':' Goals '+JSON.stringify(db.goals)+(kind==='coach'&&!$('#readLogs').checked?'':' Journal [date,kcal,protein,carbs,fat,exercise minutes] '+JSON.stringify(journal)))+' Request: '+val('request')
- pending={id:crypto.randomUUID(),kind,day,provider,message,rawStream:'',streamText:''};requestCredentials.set(pending,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:keyRing.request(),model:db.model})
+ let prompt='Respond in JSON only. General wellness only. Avoid diagnosis, restriction, shame and compensatory exercise. Respect recovery. '
+ if(kind==='coach'){
+  prompt+=coachRules+' Today '+today()+'. Selected date '+day+'.'+
+   (previous?' Prior proposal '+JSON.stringify(previous):'')+calculationContext()
+ }else{
+  prompt+=tasks[kind][2]
+  if(kind!=='meal'){
+   const journal=days(kind==='review'?shift(day,-6):day,kind==='review'?7:1)
+    .map(d=>[d,...['kcal','p','c','f'].map(k=>total(k,d)),get(d).logs.reduce((n,x)=>n+x.min,0)])
+   prompt+=' Goals '+JSON.stringify(db.goals)+' Journal [date,kcal,protein,carbs,fat,exercise minutes] '+JSON.stringify(journal)
+  }
+ }
+ prompt+=' Request: '+message
+ pending={id:crypto.randomUUID(),kind,day,provider,message,rawStream:'',streamText:''}
+ requestCredentials.set(pending,{provider,key:provider==='NVIDIA NIM'?nvidiaKey:keyRing.request(),model:db.model})
  const request=pending,image=photo
- if(kind==='coach')Object.assign(request,startRead(prompt))
+ if(kind==='coach'){
+  Object.assign(request,startRead(prompt))
+  primeCoachDiary(request,message)
+ }
  selectedImage=null
  photo=''
  sheet(kind==='coach'?'Pace Coach':tasks[kind][0],coachProgress(request)+
@@ -478,11 +499,36 @@ function aiStreamFailure(event){
   }
  }catch{}
 }
+function coachTextStart(source){
+ const prefix=/^\s*(?:<think>[\s\S]*?<\/think>\s*)?(?:```(?:json)?\s*)?\{/.exec(source)
+ if(!prefix)return -1
+ // Scan complete keys and values until the top-level text string starts.
+ // This also accepts replies that emit optional properties before text.
+ const tokens=/"(?:[^"\\]|\\[\s\S])*"|[\[\]{}:,]/g
+ tokens.lastIndex=prefix[0].length
+ let depth=1,keyExpected=true
+ for(let token;(token=tokens.exec(source));){
+  const value=token[0]
+  if(depth===1&&keyExpected){
+   if(!value.startsWith('"'))return -1
+   if(value==='"text"'){
+    const start=/^\s*:\s*"/.exec(source.slice(tokens.lastIndex))
+    return start?tokens.lastIndex+start[0].length:-1
+   }
+   keyExpected=false
+  }
+  if(value==='{'||value==='[')depth++
+  if(value==='}'||value===']')depth--
+  if(depth<1)return -1
+  if(depth===1&&value===',')keyExpected=true
+ }
+ return -1
+}
 function partialJsonText(source){
- const match=/^\s*(?:```(?:json)?\s*)?\{\s*"text"\s*:\s*"/i.exec(source.replace(/<think>[\s\S]*?<\/think>/gi,''))
- if(!match)return ''
+ const start=coachTextStart(source)
+ if(start<0)return ''
  let text=''
- for(let i=match.index+match[0].length;i<source.length;i++){
+ for(let i=start;i<source.length;i++){
   const char=source[i]
   if(char==='"')break
   if(char!=='\\'){text+=char;continue}

@@ -7,7 +7,7 @@ const coachReplySchema = {type:'ARRAY',items:{type:'OBJECT',properties:{
  },required:['text']}}
 },required:['kind','spans']}}
 
-function validatedCoachFormat(format){
+function validatedCoachFormat(format,fullText){
  if(!Array.isArray(format)||!format.length||format.length>24)return null
  let length=0
  for(const block of format){
@@ -20,7 +20,13 @@ function validatedCoachFormat(format){
    length+=span.text.length
   }
  }
- return length>0&&length<=8000?format:null
+ if(!length||length>8000)return null
+ if(fullText!==undefined){
+  const plain=format.map(block=>block.spans.map(span=>span.text).join('')).join(' ')
+  const normalize=text=>text.trim().replace(/(?:^|\n)\s*(?:#{1,3}|[-*•])\s+/g,' ').replace(/\s+/g,' ').trim()
+  if(normalize(plain)!==normalize(fullText))return null
+ }
+ return format
 }
 
 function renderCoachText(text,format){

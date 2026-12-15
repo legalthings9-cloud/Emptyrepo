@@ -37,16 +37,30 @@ with sync_playwright() as p:
  js("window.confirm = message => { window.duplicateWarning=message; return false }")
  click('Copy selected')
  assert js("D().food.length===1 && duplicateWarning.includes('already logged')")
- js("closeSheet();openLibrary('dish')")
+ js("closeSheet();openLibrary('dish');window.firstFoodRow=document.querySelector('#libList .actionRow')")
+ click('Show more')
+ assert js("firstFoodRow===document.querySelector('#libList .actionRow') && document.querySelectorAll('#libList .actionRow').length===40")
+ # Interruption must return a finger-following row to its starting position.
+ js("""window.swipeRow=firstFoodRow;
+ window.swipeEvent=(type,x,y)=>swipeRow.querySelector('.actionFront button').dispatchEvent(
+  new PointerEvent(type,{bubbles:true,isPrimary:true,pointerId:11,button:0,clientX:x,clientY:y}));
+ swipeEvent('pointerdown',240,30);swipeEvent('pointermove',170,35)""")
+ a.wait_for_function("swipeRow.classList.contains('actionsDragging')")
+ assert js("parseFloat(swipeRow.style.getPropertyValue('--row-shift'))===-70")
+ js("swipeEvent('pointercancel',170,35)")
+ assert js("!swipeRow.classList.contains('actionsDragging') && !swipeRow.classList.contains('actionsOpen')")
+ js("swipeEvent('pointerdown',240,30);swipeEvent('pointermove',225,95);swipeEvent('pointerup',225,95)")
+ assert js("!swipeRow.classList.contains('actionsDragging') && !swipeRow.classList.contains('actionsOpen')")
  a.fill('#libSearch','dosa')
  item=a.locator('#libList .catalogItem').first
  item.scroll_into_view_if_needed()
- before=js('dlg.scrollTop')
+ before=js("window.openedFoodRow=document.querySelector('#libList .catalogItem');dlg.scrollTop")
  item.click()
  assert a.locator('.dishHero').is_visible()
- js('backPage();backPage()')
+ js("backPage();if(document.querySelector('.dishHero'))backPage()")
  a.wait_for_function("!!document.querySelector('#libList')")
  assert abs(js('dlg.scrollTop')-before)<4
+ assert js("openedFoodRow===document.querySelector('#libList .catalogItem')")
  a.emulate_media(reduced_motion='reduce')
  item.click()
  assert a.locator('.dishHero').is_visible()
@@ -116,9 +130,79 @@ with sync_playwright() as p:
  assert a.locator('.coachLiveText').inner_text()=='Live words'
  assert js("$('#chatHistory').scrollTop===14")
  js("""pending=null;render()""")
- assert js("!diaryQuestion(" + repr("I have an Indian diet. How can my carbs be less? Can I eat egg whites?") + ")")
- assert js("!diaryQuestion(" + repr("I am 16. Review yesterday's diet, macros, steps and activity. How can I lose fat?") + ")")
- assert js("diaryQuestion('Show my food diary for yesterday').text.includes('Dal')")
+ for message in ["I have an Indian diet. How can my carbs be less? Can I eat egg whites?",
+                 "I am 16. Review yesterday’s diet, macros, steps and activity. How can I lose fat?",
+                 "Show my food diary for yesterday and help me eat better"]:
+  assert js("!diaryNavigation("+repr(message)+")")
+ assert js("diaryNavigation('Show my food diary for yesterday')===shift(today(),-1)")
+ # Exercise both native bridge entry points with synthetic streaming chunks.
+ js("""resetCoachChat([]); window.hotfixCalls=[];
+ window.Phone={askNvidiaStream:(...args)=>hotfixCalls.push(['NIM',...args]),
+ askStream:(...args)=>hotfixCalls.push(['Gemini',...args])};
+ nvidiaKey='nvapi-synthetic'; sessionKey='synthetic';
+ D().food=[{name:'Synthetic dal',meal:'Lunch',kcal:260,p:13,c:32,f:8}];render()""")
+ for provider,bridge in [('NVIDIA NIM','NIM'),('Gemini','Gemini')]:
+  js(f"db.aiProvider={provider!r};render()")
+  for question,shared in [('What do i do about my calories',True),
+                          ('And what about protein?',True),
+                          ('What do i do about my calories',False),
+                          ('Any advice on my daily calorie intake?',False),
+                          ('How should I manage my calories?',True)]:
+   a.locator('#coachAccessSummary').click()
+   a.locator('#readLogs').set_checked(shared)
+   a.fill('#chatText',question)
+   click('Send')
+   assert js(f"pending && hotfixCalls.at(-1)[0]==={bridge!r} && hotfixCalls.at(-1)[1]===pending.id")
+   assert js("pending.results.some(r=>r.panel==='food')") == shared, (provider,question,js("({day,today:today(),access:pending.access})"))
+   assert js("hotfixCalls.at(-1).some(value=>typeof value==='string' && value.includes('Synthetic dal'))") == shared
+   js("""aiStreamChunk(JSON.stringify({id:pending.id,value:'{"nutritionSources":[],"text":"Start with regular meals'}))""")
+   assert a.locator('.coachLiveText').inner_text()=='Start with regular meals'
+   ending=' and adjust based on your needs.'
+   if shared:ending+=' Your Synthetic dal is part of the logged total.'
+   a.evaluate("""ending=>{
+    aiStreamChunk(JSON.stringify({id:pending.id,value:ending+'" }'}))
+    aiStreamDone(JSON.stringify({id:pending.id,value:pending.rawStream}))
+   }""",ending)
+   assert 'adjust based on your needs' in a.locator('.coachBubble').last.inner_text()
+   if shared:
+    assert a.locator('.coachBubble').last.get_by_role('button',name='Open food diary').is_visible()
+    assert 'Typical estimate' not in a.locator('.coachBubble').last.inner_text()
+    assert js("coachMessages().at(-1).sources.some(s=>s.startsWith('Food diary'))")
+  a.fill('#chatText','Can you help with dinner?')
+  click('Send')
+  js("""aiStreamFailure(JSON.stringify({id:pending.id,value:"Provider unavailable."}))""")
+  assert 'To retry' in a.locator('.coachBubble').last.inner_text()
+  assert a.locator('#chatText').input_value()=='Can you help with dinner?'
+  # A tool request for unshared data returns an error and the model still finishes.
+  a.locator('#coachAccessSummary').click()
+  a.uncheck('#readLogs')
+  a.fill('#chatText','How much did I eat? What would help next?')
+  click('Send')
+  js("""aiStreamDone(JSON.stringify({id:pending.id,value:JSON.stringify({read:[{panel:'food'}]})}))""")
+  a.wait_for_function("pending.results.some(r=>r.error==='Panel unavailable')")
+  assert js("!hotfixCalls.at(-1).some(value=>typeof value==='string' && value.includes('Synthetic dal'))")
+  js("""aiStreamDone(JSON.stringify({id:pending.id,value:JSON.stringify({text:'I can offer general guidance while the log is unavailable.'})}))""")
+  assert 'general guidance' in a.locator('.coachBubble').last.inner_text()
+  assert 'Panel unavailable' in a.locator('.coachBubble').last.inner_text()
+ # Revoking record sharing also discards the in-flight reply and prevents more lookups.
+ a.locator('#coachAccessSummary').click()
+ a.check('#readLogs')
+ a.fill('#chatText','What do i do about my calories')
+ click('Send')
+ a.locator('#coachAccessSummary').click()
+ a.uncheck('#readLogs')
+ assert js("pending.discard && !document.querySelector('#readLogs').checked")
+ js("aiStreamDone(JSON.stringify({id:pending.id,value:JSON.stringify({text:'Discard this synthetic reply.'})}))")
+ assert a.get_by_text('Discard this synthetic reply.').count()==0
+ js("window.beforeNav=hotfixCalls.length")
+ a.fill('#chatText','Open food diary')
+ click('Send')
+ assert js("page===1 && hotfixCalls.length===beforeNav")
+ js("go(8);nvidiaKey='';sessionKey=''")
+ a.fill('#chatText','Can you help me with my calories?')
+ click('Send')
+ assert a.get_by_text('Check your AI settings, then tap Send to retry.',exact=False).is_visible()
+ assert a.locator('#chatText').input_value()=='Can you help me with my calories?'
  assert not errors,errors
  print('320px Food repeat, duplicate protection and Undo; reversible card navigation; Train resume and prefill; Coach history and attachments, scroll and mixed routing passed')
  b.close()

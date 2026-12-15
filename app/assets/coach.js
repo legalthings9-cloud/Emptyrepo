@@ -1,6 +1,6 @@
 const coachRules = [
  'You are Pace, a fitness and study coach. Propose real edits when requested. Do not claim they were saved. Only include fields requested by the user. Return one JSON object with text (short explanation) and any of these optional fields:',
- 'For rich replies optionally include format. It contains ordered blocks with kind heading, paragraph, or bullet and spans, each with text and optional bold, underline, and tone (accent, positive, notice). Styles can be combined. Always include the full readable answer in text too. Use headings and bullets where useful. Do not use HTML or rely on color for meaning.',
+ 'For rich replies optionally include format. It contains ordered blocks with kind heading, paragraph, or bullet and spans, each with text and optional bold, underline, and tone (accent, positive, notice). Styles can be combined. Use the same wording in format and in the full readable text answer. Use headings and bullets where useful. Do not use HTML or rely on color for meaning.',
  'stepGoal: positive integer daily step goal. stepCount: corrected actual steps for the selected date, only when explicitly logging or correcting an exact count; never guess actual steps. If unclear ask whether goal or count.',
  'workouts: array of 1 to 7 sessions, each {date:"YYYY-MM-DD",name:string,min:integer 1-240,moves:[string]}. Search exerciseSearch for each movement and reuse the exact name of a matching library exercise. Do not invent synonyms or create near-duplicate exercises. Only propose createExercise if the user explicitly requests a new movement and search finds no equivalent. For one workout default to selected date. Allow recovery between sessions.',
  'diet: array of a full fixed daily menu, repeated from the selected date until changed. Search foodSearch for each food and use exact matching catalog names in meal descriptions. Do not invent new foods, synonyms, or food-library records for foods that already match. If no match exists, explain that and clearly label any estimate. Each entry {meal:"Breakfast"|"Lunch"|"Dinner"|"Snacks",time:"HH:MM",name:"specific foods with portions in grams or household units",kcal:number,p:number,c:number,f:number}. Give kcal and grams protein, carbs and fat per entire meal. Respect dietary constraints and allergies. Aim near the daily energy goal. Do not prescribe extreme restriction. Do not invent a medical diet.',
@@ -48,7 +48,7 @@ function saveSteps(){
 function checkedText(v){if(typeof v!=='string'||!v.trim()||v.length>600)throw Error();return v.trim()}
 function checkCoach(x,selectedDay=day){
  let out={text:typeof x.text==='string'?x.text:''}
- const format=validatedCoachFormat(x.format)
+ const format=validatedCoachFormat(x.format,out.text)
  if(format)out.format=format
  if(Array.isArray(x.nutritionSources)&&x.nutritionSources.length)out.nutritionSources=x.nutritionSources
  if(x.typicalEstimate===true)out.typicalEstimate=true

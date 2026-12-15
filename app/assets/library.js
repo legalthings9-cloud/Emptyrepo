@@ -98,18 +98,19 @@ function openLibrary(type,resume=false){
  (food?'':select('libGear','Equipment',values(3,'All equipment'),library.gear))+btn(I('bookmark')+' Saved','library.fav=!library.fav;this.className=library.fav?"primary":"soft";filterLibrary()' ,library.fav?'primary':'soft')+'</div>'+
  (!food?'<details '+(library.level!=='All levels'||library.kind!=='All types'?'open':'')+'><summary>Level & type</summary><div class="grid">'+select('libLevel','Difficulty',values(4,'All levels'),library.level)+select('libKind','Exercise type',values(5,'All types'),library.kind)+'</div></details>':'')+
  '<div class="between"><small id="libCount"></small>'+link('Reset','openLibrary(library.type)')+'</div></div>'+
- '<div id="libList"></div><div id="libNext"></div>'+(food?'':btn('+ Create exercise','exerciseEditor()','soft')+btn('Build workout · '+building.length,'workoutBasket()','primary libBuild')))
- $('#libSearch').oninput=()=>filterLibrary()
- dlg.querySelectorAll('#libTop select').forEach(x=>x.onchange=()=>filterLibrary())
- filterLibrary(true)
+ '<div id="libList"></div><div id="libNext"></div>'+(food?'':btn('+ Create exercise','exerciseEditor()','soft')+btn('Build workout · '+building.length,'workoutBasket()','primary libBuild')),{prepare(){
+  $('#libSearch').oninput=()=>filterLibrary()
+  dlg.querySelectorAll('#libTop select').forEach(x=>x.onchange=()=>filterLibrary())
+  filterLibrary(true)
+ }})
  if(resume)dlg.scrollTop=library.scroll
 }
-function filterLibrary(append=false){
+function filterLibrary(keepLimit=false,more=false){
  const f=library.type==='dish',rows=f?dishIndex:moveIndex
  library.q=val('libSearch');library.group=val('libGroup')
  if(f)library.cuisine=val('libCuisine')
  if(!f){library.level=val('libLevel');library.gear=val('libGear');library.kind=val('libKind')}
- if(!append)library.limit=20
+ if(!keepLimit)library.limit=20
  const favs=new Set(db.librarySaved?.[library.type])
  const filtered=rows.filter(({id,i,group,western,staple})=>{
   if(library.fav&&!favs.has(id))return false
@@ -119,7 +120,9 @@ function filterLibrary(append=false){
  })
  const found=smartSearch.rank(filtered,library.q,library.type,r=>f?dishes[r.i][1]:r.id)
  $('#libCount').textContent=found.length+' '+(f?'dishes · per 100 g':'exercises · primary muscle')
- $('#libList').innerHTML=(f?'':muscleDefs())+found.slice(0,library.limit).map(({i,id})=>{
+ const list=$('#libList')
+ const start=more?list.querySelectorAll('.actionRow').length:0
+ const items=found.slice(start,library.limit).map(({i,id})=>{
   const x=f?dishes[i]:movementDB[i]
   const sub=f?fmt(x[2])+' kcal · '+x[3]+'g protein':titleCase(x[1].join(', '))+' · '+x[3]
   const content=btn((f?dishArt(i):'<span class="muscleThumb">'+muscleArt(i,true)+'</span>')+'<span class="fill"><b>'+esc(x[f?1:0])+'</b><br><small>'+esc(sub)+'</small></span>'+I(favs.has(id)?'bookmark':'chevron-right'),'library.scroll=dlg.scrollTop;'+(f?'dishDetail('+i+',this)':'moveDetail('+i+')'),'item full left catalogItem')
@@ -129,8 +132,10 @@ function filterLibrary(append=false){
    [['Edit','exerciseEditor('+i+')'],['Delete','deleteLibraryExercise('+i+')',true]]:
    [['Guide',detail],saveAction]
   return actionRow(content,x[f?1:0],actions)
- }).join('')+(found.length?'':'<p>No matches. Try a different search or reset the filters.</p>')
- $('#libNext').innerHTML=found.length>library.limit?btn('Show more','library.limit+=20;filterLibrary(true)','soft full'):''
+ }).join('')
+ if(more)list.insertAdjacentHTML('beforeend',items)
+ else list.innerHTML=(f?'':muscleDefs())+items+(found.length?'':'<p>No matches. Try a different search or reset the filters.</p>')
+ $('#libNext').innerHTML=found.length>library.limit?btn('Show more','library.limit+=20;filterLibrary(true,true)','soft full'):''
 }
 function toggleLibrarySaved(type,i){
  const saved=db.librarySaved??={}
@@ -148,29 +153,39 @@ function libTop(type,i,back){
  return '<div class="between">'+link('‹ '+(type==='dish'?'Foods':'Exercises'),back)+'<button id="saveLibrary" class="link" onclick="saveLibrary(\''+type+'\','+i+')">'+(db.librarySaved?.[type]?.includes(id)?'Saved ✓':'Save')+'</button></div>'
 }
 function dishDetail(i,trigger){
+ const list=dlg.querySelector('#libList')&&library.type==='dish'?dlg.firstElementChild:null
+ const scroll=list?dlg.scrollTop:0
+ const focused=trigger||document.activeElement?.closest('.actionRow')?.querySelector('.catalogItem')
  const source=paceMotion.captureCard(trigger)
  const [id,name,k,p,c,f,unit,g,fibre]=dishes[i]
  const portion=unit?(/^[¼½¾]/.test(unit)?unit:'1 '+unit)+' · ~'+g+' g':'100 g'
+ const wasSaved=db.librarySaved?.dish?.includes(id)||false
+ const namesBefore=db.nicknames?.dish?.[name]
  sheet('Food details',libTop('dish',i,'if(!paceMotion.collapseCard())openLibrary("dish",true)')+
  '<section class="dishHero">'+dishArt(i,true)+'<div><small>'+dishByIndex.get(i).group+'</small><h2>'+esc(name)+'</h2></div></section>'+
  select('dishMeal','Meal',meals,meals[mealIndex])+
  '<div class="grid">'+input('dishQuantity','Quantity',1)+select('dishUnit','Portion',[portion,...(unit?['100 g']:[]),'Grams'],portion)+'</div>'+
  '<div id="dishValues" class="stack"></div>'+btn('Add to diary','logDish('+i+')','primary')+
- smartSearch.editor('dish',i)+'<small>'+(stapleFoods[id]?fdcLink(stapleFoods[id].fdc,'nutrition reference')+' · Typical values. Household portions and product labels vary.':'Approximate values · '+(id.startsWith('P')?'Pace estimate':'Indian Nutrient Databank · '+esc(id))+'. Serving weights, oils and ingredients vary.')+'</small>'+photoCredit(id))
+ smartSearch.editor('dish',i)+'<small>'+(stapleFoods[id]?fdcLink(stapleFoods[id].fdc,'nutrition reference')+' · Typical values. Household portions and product labels vary.':'Approximate values · '+(id.startsWith('P')?'Pace estimate':'Indian Nutrient Databank · '+esc(id))+'. Serving weights, oils and ingredients vary.')+'</small>'+photoCredit(id),{morph:!!source})
  function update(){
   const amount=dishGrams(i),m=portionValues(i,amount)
   $('#dishValues').innerHTML='<div class="between"><b>'+fmt(amount)+' g</b><h2>'+fmt(m.kcal)+' kcal</h2></div>'+
    '<div class="grid three">'+['Protein','Carbs','Fat'].map((v,n)=>'<div class="macroBox"><b>'+m[['p','c','f'][n]]+' g</b><br><small>'+v+'</small></div>').join('')+'</div>'+
    (fibre==null?'':'<small>Fibre · '+Math.round(fibre*amount/10)/10+' g</small>')
  }
- if(source)paceMotion.expandCard(source,$('.dishHero'),()=>{
-  openLibrary('dish',true)
-  const row=[...dlg.querySelectorAll('.catalogItem')].find(x=>x.getAttribute('onclick')===trigger.getAttribute('onclick'))
-  row?.focus({preventScroll:true})
- })
  $('#dishQuantity').oninput=update
  $('#dishUnit').onchange=()=>{$('#dishQuantity').value=val('dishUnit')==='Grams'?g:1;update()}
  update()
+ if(list)paceMotion.expandCard(source,$('.dishHero'),()=>{
+  dlg.replaceChildren(list)
+  if(wasSaved!==(db.librarySaved?.dish?.includes(id)||false)||namesBefore!==db.nicknames?.dish?.[name]){
+   filterLibrary(true)
+  }
+  dlg.scrollTop=scroll
+  const row=focused?.isConnected?focused:
+   [...dlg.querySelectorAll('.catalogItem')].find(el=>el.getAttribute('onclick')===trigger?.getAttribute('onclick'))
+  row?.focus({preventScroll:true})
+ })
 }
 function dishGrams(i){return num('dishQuantity')*(val('dishUnit')==='Grams'?1:val('dishUnit')==='100 g'?100:dishes[i][7])}
 function portionValues(i,grams){

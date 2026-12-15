@@ -225,8 +225,8 @@ function trainingWorkoutDetails(trigger){
   moveGuides(workout)+
   (entry.timer?'':(!future&&workout.min?btn('Start workout','startWorkout()','primary'):'')+btn('Change workout','chooseWorkout()','soft'))+
   btn('Reschedule',entry.timer?"if(confirm('Reschedule this workout? Its timer and checkmarks will reset. Logged sets will stay.'))movePlan()":'movePlan()','soft')+
-  (!future&&workout.min?btn('Skip session',"skipTrainingSession()",'warn'):''))
- if(source)paceMotion.expandCard(source,$('.workoutDetailHero'),()=>{
+  (!future&&workout.min?btn('Skip session',"skipTrainingSession()",'warn'):''),{morph:!!source})
+ if(trigger)paceMotion.expandCard(source,$('.workoutDetailHero'),()=>{
   closeSheet()
   trigger.focus({preventScroll:true})
  })

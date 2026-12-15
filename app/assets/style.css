@@ -204,11 +204,8 @@ nav:before{content:"";position:absolute;pointer-events:none;top:0;left:8px;width
 .motion button:active{transform:scale(.962);opacity:.8;transition-duration:65ms}
 .motion .study .bar i{transition:width .52s linear}
 .motion #toast:not(:empty){animation:toastIn .22s ease-out}
-.motion dialog[open]::backdrop{animation:veilIn .18s ease-out}
 @keyframes toastIn{from{transform:translateY(-12px);opacity:0}}
-@keyframes veilIn{from{background:#0a102600}}
 .motion dialog.leaving>*{pointer-events:none}
-.motion dialog.leaving::backdrop{animation:veilIn .145s ease-in reverse forwards}
 
 /* Bound both short sheets and scrolling forms to the keyboard-safe area. */
 dialog{overflow-y:auto;overflow-x:hidden;bottom:var(--imeGap,0px);max-height:calc(var(--visibleH,100dvh) - 14px);scroll-padding:18px 0 24px}
@@ -363,6 +360,8 @@ nav:before{width:calc((100% - 16px) / 6)}
  .coachBubble{background:#19243a;color:#f2f5ff;--coach-accent:#b6c7ff;--coach-positive:#9be5b6;--coach-notice:#ffc2a1}
  .coachBubble small{color:#d0d8ed}
 }
+.actionFront:active{opacity:.87}
+html:not(.motion) .actionFront{transition:none}
 @media(prefers-reduced-motion:reduce){.actionFront{transition:none}}
 
 /* Train */
